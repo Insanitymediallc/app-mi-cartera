@@ -1,6 +1,6 @@
 # Avance · Vitrina navegable
 
-Repo: `E:\APPS\Mi Cartera App\web` (rama `main`). Entrega: `docs/index.html` **v0.5.0** en un solo fichero
+Repo: `E:\APPS\Mi Cartera App\web` (rama `main`). Entrega: `docs/index.html` **v0.5.1** en un solo fichero
 (CSS y JS inline, sin CDN).
 
 ## Estado
@@ -16,6 +16,8 @@ Repo: `E:\APPS\Mi Cartera App\web` (rama `main`). Entrega: `docs/index.html` **v
   - Botones `No pagó` / `Mover fecha` en **Hoy (04)** (en fila igualada con `Registrar pago`) y en **Ficha (07)** debajo de `Registrar pago` cuando la cuota es de hoy o atrasada.
   - Hoja inferior **No pagó (10)** interactiva: título exacto según el caso, 5 chips de recargo (`No aumentar`, `$ 2,00`, `$ 5,00`, `$ 10,00`, `Otro monto` validado entre `$ 0,01` y `$ 1.000,00`), tarjeta `Así queda el calendario` con fechas tachadas y montos actualizados en vivo, interruptor `Escribirle por WhatsApp al guardar` (el envío por WhatsApp se activa en etapa 5), y guardado que corre fechas en orden sin juntar cuotas.
   - Vista **Avances** y pie actualizados a `v0.5.0` (etapa 4 completada, etapa 5 siguiente, sin APK por orden del dueño).
+- [x] **v0.5.1 (ajuste visual en Hoy, 2026-12-07)**:
+  - Reubicado `+ Nuevo deudor` en el encabezado de **Hoy (04)** (en línea propia junto a `Hoy`, debajo de la fecha y la campana), quitando el flotante superpuesto para que no quede atravesado sobre las tarjetas al hacer scroll en desktop ni en celular.
 
 ## Datos de ejemplo fijados (hoy de la demo = lun 7 dic 2026)
 

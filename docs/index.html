@@ -34,8 +34,7 @@
   .pantalla.demo { width: 100%; max-width: 420px; height: 100%; min-height: 0; display: flex; flex-direction: column;
                     position: relative; border: 1px solid #E3E0D6; border-radius: 24px; overflow: hidden; background: #F4F3EE;
                     container-type: inline-size; }
-  .cuerpo-demo { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 16px 20px 16px; }
-  .cuerpo-demo.con-fab { padding-bottom: 84px; }
+  .cuerpo-demo { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 16px 20px 20px; }
 
   h1 { font-size: 32px; font-weight: 800; }
   .chip { display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: 999px;
@@ -214,9 +213,14 @@
   .boton-texto.secundario { color: #5A655F; font-weight: 600; }
 
   /* Hoy (04) */
-  .cabecera-hoy { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .cabecera-hoy { display: flex; flex-direction: column; gap: 2px; }
+  .cabecera-hoy-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
+  .cabecera-hoy-tit { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 2px; }
   .fecha-hoy { font-size: 12px; font-weight: 700; color: #5A655F; letter-spacing: 0.02em; }
   .btn-campana { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #17211C; flex: none; margin-right: -8px; }
+  .btn-nuevo-hoy { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+                   background: #17211C; color: #FFFFFF; border-radius: 999px; padding: 10px 16px; min-height: 44px;
+                   font-size: 14px; font-weight: 700; white-space: nowrap; }
   .tarjetas-hoy { margin-top: 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .tarjeta-hoy-verde { background: #0F5A3C; border-radius: 16px; padding: 14px; color: #FFFFFF; display: flex; flex-direction: column; text-align: left; min-width: 0; }
   .tarjeta-hoy-blanca { background: #FFFFFF; border: 1px solid #E3E0D6; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; min-width: 0; }
@@ -276,9 +280,6 @@
   .btn-confirmar-oscuro { margin-top: 14px; width: 100%; min-height: 56px; border-radius: 14px; background: #17211C; color: #FFFFFF;
                           font-size: 17px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
   .btn-cancelar-hoja { margin-top: 6px; width: 100%; min-height: 48px; border-radius: 12px; font-size: 15px; font-weight: 600; color: #5A655F; }
-  .fab-nuevo { position: absolute; right: 20px; bottom: 88px; z-index: 3; background: #17211C; color: #FFFFFF;
-               border-radius: 999px; padding: 14px 18px; min-height: 48px; display: inline-flex; align-items: center; gap: 6px;
-               font-size: 14px; font-weight: 700; box-shadow: 0 6px 16px rgba(23,33,28,0.2); }
 
   /* Registrar pago (09) */
   .resumen-pago { margin-top: 8px; display: flex; align-items: center; gap: 12px; }
@@ -377,7 +378,6 @@
       <div class="pantalla demo">
         <div class="cuerpo-demo" id="pantalla" tabindex="-1"></div>
         <div class="pie-fijo-accion" id="pieAccion" hidden></div>
-        <button class="fab-nuevo" id="fabNuevo" hidden><span aria-hidden="true">+</span> Nuevo deudor</button>
         <nav class="barra" id="barra" aria-label="Pestañas"></nav>
       </div>
     </div>
@@ -429,7 +429,7 @@
     <button class="volver-demo" id="btnVolverDemo">Volver a la demo</button>
   </section>
 
-  <div class="pie">v0.5.0 · build 7 dic 2026 · demo navegable · etapa 4 completada · vista previa, no es la app final</div>
+  <div class="pie">v0.5.1 · build 7 dic 2026 · demo navegable · etapa 4 completada · vista previa, no es la app final</div>
 
 <script>
 'use strict';
@@ -707,7 +707,6 @@ var pila = [{ v: 'pestana', tab: 'hoy' }];
 var elPantalla = document.getElementById('pantalla');
 var elBarra = document.getElementById('barra');
 var elPieAccion = document.getElementById('pieAccion');
-var elFab = document.getElementById('fabNuevo');
 var ultimaFoco = '';
 var timerToast = null;
 
@@ -761,8 +760,6 @@ function render() {
         return '<button class="item' + (a ? ' activo' : '') + '" data-act="pestana" data-tab="' + it[0] + '"' + (a ? ' aria-current="page"' : '') + '>' + it[2] + it[1] + '</button>';
       }).join('');
   }
-  elFab.hidden = !(esPestana && s.tab === 'hoy');
-  elPantalla.classList.toggle('con-fab', esPestana && s.tab === 'hoy');
   elPieAccion.hidden = s.v !== 'pago';
   if (s.v === 'pago') elPieAccion.innerHTML = '<button class="boton-principal" id="btnGuardarPago" data-act="guardar-pago">Guardar y crear voucher</button>';
 
@@ -787,10 +784,16 @@ function render() {
 
 /* ========================= Hoy (04) ========================= */
 function renderHoy() {
-  var h = '<div class="cabecera-hoy"><div>' +
-    '<div class="fecha-hoy">' + esc(fechaLarga(HOY).toUpperCase()) + '</div>' +
-    '<div class="titulo">Hoy</div></div>' +
-    '<button class="btn-campana" data-act="interna" data-titulo="Alertas y sonido" aria-label="Alertas y sonido">' + ICON.bell + '</button></div>';
+  var h = '<div class="cabecera-hoy">' +
+    '<div class="cabecera-hoy-top">' +
+      '<div class="fecha-hoy">' + esc(fechaLarga(HOY).toUpperCase()) + '</div>' +
+      '<button class="btn-campana" data-act="interna" data-titulo="Alertas y sonido" aria-label="Alertas y sonido">' + ICON.bell + '</button>' +
+    '</div>' +
+    '<div class="cabecera-hoy-tit">' +
+      '<div class="titulo">Hoy</div>' +
+      '<button class="btn-nuevo-hoy" data-act="nuevo"><span aria-hidden="true">+</span> Nuevo deudor</button>' +
+    '</div>' +
+  '</div>';
 
   if (!clientes.length) {
     return h + '<div class="vacio">Aún no tienes deudores<button data-act="nuevo">Agregar mi primer deudor</button></div>';
@@ -1643,7 +1646,6 @@ function cerrarDialogo() {
 }
 
 /* ========================= eventos ========================= */
-elFab.addEventListener('click', function () { irEn(formNuevo(null)); });
 document.querySelector('.pantalla.demo').addEventListener('click', function (e) {
   var t = e.target.closest('[data-act]'); if (!t) return;
   var a = t.dataset.act, s = pantallaActual();
