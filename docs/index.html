@@ -53,7 +53,9 @@
                   min-height: 68px; text-align: left; }
   .fila-ajustes .caja-icono { flex: none; width: 40px; height: 40px; border-radius: 12px; background: #E3F0E8;
                               display: flex; align-items: center; justify-content: center; color: #0F5A3C; }
-  .fila-ajustes .nombre { flex: 1; font-size: 17px; font-weight: 700; }
+  .fila-ajustes .txt-ajustes { flex: 1; min-width: 0; }
+  .fila-ajustes .nombre { font-size: 17px; font-weight: 700; display: block; }
+  .fila-ajustes .sub { font-size: 13px; font-weight: 600; color: #5A655F; display: block; margin-top: 2px; }
   .fila-ajustes .flecha { color: #17211C; }
   .version-app { margin: 16px 0 12px; text-align: center; font-size: 14px; color: #5A655F; }
   .barra { display: flex; background: #FFFFFF; border-top: 1px solid #E3E0D6; padding: 8px 0; flex: none; }
@@ -88,6 +90,7 @@
   .fila-deudor .plan { font-size: 13px; font-weight: 600; color: #5A655F; }
   .fila-deudor .montos { text-align: right; flex: none; }
   .fila-deudor .monto { font-size: 16px; font-weight: 800; }
+  .fila-deudor .monto-bs { font-size: 12px; font-weight: 600; color: #5A655F; }
   .chip-estado { display: inline-block; margin-top: 4px; border-radius: 999px; padding: 3px 10px;
                  font-size: 12px; font-weight: 700; }
   .chip-estado.atrasado { background: #FFF0D9; color: #8A4B00; }
@@ -229,7 +232,75 @@
   .tarjeta-hoy-blanca .tarjeta-hoy-etiq, .tarjeta-hoy-blanca .tarjeta-hoy-sub { color: #5A655F; }
   .tarjeta-hoy-monto { margin: 6px 0 4px; font-size: clamp(19px, 5.8cqi, 24px); font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.15; }
   .tarjeta-hoy-blanca .tarjeta-hoy-monto { color: #0F5A3C; }
+  .tarjeta-hoy-bs { font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.9); margin-bottom: 2px; }
   .tarjeta-hoy-sub { font-size: 12px; font-weight: 600; margin-top: auto; }
+  .tarjeta-tasas { margin-top: 12px; width: 100%; background: #FFFFFF; border: 1px solid #E3E0D6; border-radius: 16px; padding: 12px 14px; text-align: left; }
+  .grid-tasas-hoy { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .celda-tasa-hoy { min-width: 0; }
+  .celda-tasa-hoy + .celda-tasa-hoy { border-left: 1px solid #EEEBE2; padding-left: 8px; }
+  .celda-tasa-hoy .tn { font-size: 11px; font-weight: 600; color: #5A655F; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .celda-tasa-hoy .tv { margin-top: 2px; font-size: 14px; font-weight: 800; color: #17211C; white-space: nowrap; }
+  .estado-tasas-hoy { margin-top: 8px; padding-top: 8px; border-top: 1px solid #EEEBE2; display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #5A655F; }
+  .punto-tasa { width: 8px; height: 8px; border-radius: 999px; background: #0F5A3C; flex: none; }
+  .punto-tasa.ambar { background: #8A4B00; }
+  .total-col { margin-left: auto; text-align: right; flex: none; }
+  .total-seccion { font-size: 14px; font-weight: 800; white-space: nowrap; display: block; }
+  .total-seccion-bs { font-size: 12px; font-weight: 600; color: #5A655F; white-space: nowrap; display: block; }
+  .monto-col { text-align: right; flex: none; }
+  .monto-bs { display: block; font-size: 12px; font-weight: 600; color: #5A655F; white-space: nowrap; margin-top: 1px; }
+  .btn-wa-hoy { flex: none; width: 44px; min-height: 44px; border-radius: 12px; background: #E3F0E8; color: #0F5A3C;
+                display: flex; align-items: center; justify-content: center; }
+  .btn-wa-ficha { flex: 1; min-width: 0; min-height: 48px; border-radius: 12px; background: #E3F0E8; color: #0F5A3C;
+                  font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 10px; }
+  .fila-ficha-sec { margin-top: 8px; display: flex; gap: 8px; align-items: stretch; }
+  .fila-ficha-sec .btn-nopago-ficha { flex: 1; margin-top: 0; min-width: 0; }
+  .fila-tasa-form { margin-top: 12px; width: 100%; background: #FFFFFF; border: 1.5px solid #CFCBBF; border-radius: 14px;
+                    padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; min-height: 58px; }
+  .fila-tasa-form .izq { flex: 1; min-width: 0; }
+  .fila-tasa-form .tit { font-size: 15px; font-weight: 700; color: #17211C; }
+  .fila-tasa-form .sub { margin-top: 2px; font-size: 13px; font-weight: 600; color: #5A655F; }
+  .fila-tasa-form .cam { flex: none; font-size: 14px; font-weight: 700; color: #0F5A3C; display: inline-flex; align-items: center; gap: 2px; }
+  .div-verde { margin: 12px 0 8px; border-top: 1px solid rgba(255,255,255,0.22); }
+  .bs-verde-etiq { font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.9); }
+  .bs-verde-val { margin-top: 2px; font-size: 17px; font-weight: 800; color: #FFFFFF; }
+  .bs-verde-cuota { font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.9); margin-top: 2px; }
+
+  /* Pantallas 19, 20, 22 y Hojas 08, 21 */
+  .tarjeta-tasa-19 { margin-top: 10px; background: #FFFFFF; border: 1px solid #E3E0D6; border-radius: 16px; padding: 14px;
+                     display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .tarjeta-tasa-19.principal { background: #0F5A3C; border-color: #0F5A3C; color: #FFFFFF; }
+  .tarjeta-tasa-19 .nom { font-size: 15px; font-weight: 700; }
+  .tarjeta-tasa-19 .chip-19 { display: inline-block; margin-top: 4px; border-radius: 999px; padding: 2px 9px; font-size: 11px; font-weight: 700; background: #E3F0E8; color: #0F5A3C; }
+  .tarjeta-tasa-19.principal .chip-19 { background: rgba(255,255,255,0.2); color: #FFFFFF; }
+  .tarjeta-tasa-19 .val { font-size: 22px; font-weight: 800; white-space: nowrap; }
+  .btn-actualizar-19 { margin-top: 12px; width: 100%; min-height: 48px; border-radius: 14px; background: #FFFFFF;
+                       border: 1.5px solid #0F5A3C; color: #0F5A3C; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .opcion-radio { margin-top: 8px; width: 100%; min-height: 56px; border-radius: 14px; background: #FFFFFF; border: 1.5px solid #CFCBBF;
+                  padding: 12px 14px; display: flex; align-items: center; gap: 12px; text-align: left; }
+  .opcion-radio.elegido { background: #E3F0E8; border: 2px solid #0F5A3C; }
+  .opcion-radio.deshabilitado { opacity: 0.45; cursor: not-allowed; }
+  .circ-radio { flex: none; width: 20px; height: 20px; border-radius: 999px; border: 2px solid #8D897C; display: flex; align-items: center; justify-content: center; }
+  .opcion-radio.elegido .circ-radio { border-color: #0F5A3C; }
+  .opcion-radio.elegido .circ-radio::after { content: ''; width: 10px; height: 10px; border-radius: 999px; background: #0F5A3C; }
+  .opcion-radio .txt { flex: 1; min-width: 0; }
+  .opcion-radio .tit { font-size: 15px; font-weight: 700; color: #17211C; }
+  .opcion-radio .sub { margin-top: 2px; font-size: 13px; font-weight: 600; color: #5A655F; }
+  .opcion-radio .der { flex: none; text-align: right; font-size: 14px; font-weight: 700; color: #0F5A3C; display: inline-flex; align-items: center; gap: 4px; }
+  .btn-borde-verde { margin-top: 12px; width: 100%; min-height: 48px; border-radius: 14px; background: #FFFFFF; border: 1.5px solid #0F5A3C;
+                     color: #0F5A3C; font-size: 15px; font-weight: 700; padding: 10px 14px; display: flex; align-items: center; justify-content: center; }
+  .btn-borde-verde:disabled { opacity: 0.45; cursor: not-allowed; }
+  .chips-vars { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip-var { min-height: 44px; padding: 0 12px; border-radius: 999px; background: #E3F0E8; color: #0F5A3C; font-size: 13px; font-weight: 700; }
+  .caja-msg { width: 100%; min-height: 92px; border-radius: 14px; background: #FFFFFF; border: 1.5px solid #CFCBBF; padding: 12px 14px;
+              font: inherit; font-size: 15px; line-height: 1.45; color: #17211C; resize: vertical; }
+  .caja-msg:focus { outline: none; border-color: #0F5A3C; }
+  .chips-partir { margin-top: 8px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .chip-partir { min-height: 48px; border-radius: 12px; background: #FFFFFF; border: 1.5px solid #CFCBBF; padding: 6px; text-align: center; font-size: 12px; font-weight: 600; color: #5A655F; }
+  .chip-partir b { display: block; font-size: 14px; font-weight: 800; color: #17211C; margin-top: 1px; }
+  .fila-cuenta-22 { display: flex; justify-content: space-between; align-items: center; padding: 9px 14px; font-size: 15px; }
+  .fila-cuenta-22 + .fila-cuenta-22 { border-top: 1px solid #EEEBE2; }
+  .btn-borde-gris { margin-top: 10px; width: 100%; min-height: 48px; border-radius: 14px; background: #FFFFFF; border: 1.5px solid #CFCBBF;
+                    color: #17211C; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
   .encabezado-seccion { margin-top: 20px; display: flex; align-items: center; gap: 8px; }
   .encabezado-seccion h2 { font-size: 20px; font-weight: 800; }
   .chip-conteo { border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 700; background: #E3F0E8; color: #0F5A3C; }
@@ -409,15 +480,21 @@
         <li>Hoja «No pagó» con recargos rápidos o «Otro monto», vista previa del calendario en vivo y guardado de preferencia para WhatsApp.</li>
         <li>34 pruebas automáticas verdes y doble auditoría independiente aprobada (10 de 10 puntos), sin generar APK hasta la etapa final.</li>
       </ul>
-      <div class="etapa curso">Etapa 5 · Tasas en vivo, bolívares y WhatsApp — SIGUIENTE</div>
+      <div class="etapa">Etapa 5 · Tasas en vivo, bolívares y WhatsApp — COMPLETADA ✓</div>
       <ul>
-        <li>Llegan las tasas BCV y USDT en vivo, conversión en bolívares y envío real por WhatsApp.</li>
+        <li>Tasas Dólar BCV, Euro BCV, USDT y Tasa manual con cuentas en bolívares en Hoy, Deudores, Nuevo/Editar deudor, Ficha, Registrar pago, Hoja No pagó y Voucher.</li>
+        <li>Pantallas Tasas del dólar y euro (19), Mensajes de WhatsApp (20), Tasa manual (22) y hojas Tasa de esta deuda (21) y Escribirle por WhatsApp (08).</li>
+        <li>42 pruebas automáticas verdes y doble auditoría independiente aprobada (12 de 12 puntos).</li>
+      </ul>
+      <div class="etapa curso">Etapa 6 · Alertas y recordatorios — SIGUIENTE</div>
+      <ul>
+        <li>Notificaciones diarias de cobro y atrasados con sonido propio del teléfono y prueba en vivo.</li>
       </ul>
     </div>
     <div class="tarjeta">
       <h2>Lo que sigue</h2>
       <ul>
-        <li>Etapas 5 a 10 · tasas en vivo, WhatsApp, alertas, seguridad, PDF, reportes y respaldos.</li>
+        <li>Etapas 6 a 10 · alertas, seguridad, PDF, reportes y respaldos.</li>
         <li>Etapa 11 · pulido y app final de teléfono (única entrega instalable).</li>
       </ul>
     </div>
@@ -429,7 +506,7 @@
     <button class="volver-demo" id="btnVolverDemo">Volver a la demo</button>
   </section>
 
-  <div class="pie">v0.5.1 · build 7 dic 2026 · demo navegable · etapa 4 completada · vista previa, no es la app final</div>
+  <div class="pie">v0.6.0 · build 7 dic 2026 · demo navegable · etapa 5 completada · vista previa, no es la app final</div>
 
 <script>
 'use strict';
@@ -551,13 +628,72 @@ var METODOS = [
 function infoMetodo(nombre) { return METODOS.find(function (m) { return m.nombre === nombre; }) || METODOS[1]; }
 
 var seq = 3, seqPago = 2, siguienteVoucher = 3, whatsappNoPago = false;
+var tasas = { dolarBcv: 93548, euroBcv: 101207, usdt: 108500, manual: null, predeterminada: 'DOLAR_BCV', horaTxt: '12:01 p.' + NB + 'm.', enVivo: true };
+var PLANTILLAS_ORIG = {
+  recordatorio: 'Hola {nombre}, te recuerdo que tu cuota {cuota} por {monto} ({bolivares}) vence {cuando}. Quedo atento, gracias.',
+  atraso: 'Hola {nombre}, tienes pendiente la cuota {cuota} del {fecha} por {monto} ({bolivares}). Avísame cuando puedas resolver, gracias.',
+  enBlanco: 'Hola {nombre}, te escribo por tu cuota {cuota} de {monto} ({bolivares}).'
+};
+var plantillasWa = { recordatorio: PLANTILLAS_ORIG.recordatorio, atraso: PLANTILLAS_ORIG.atraso, enBlanco: PLANTILLAS_ORIG.enBlanco };
+function nombreTasa(tipo) {
+  return tipo === 'EURO_BCV' ? 'Euro BCV' : tipo === 'USDT' ? 'USDT' : tipo === 'MANUAL' ? 'Tasa manual' : 'Dólar BCV';
+}
+function valorTasa(tipo, tasaManualCent) {
+  if (tipo === 'DOLAR_BCV') return tasas.dolarBcv;
+  if (tipo === 'EURO_BCV') return tasas.euroBcv;
+  if (tipo === 'USDT') return tasas.usdt;
+  return (tasaManualCent != null && tasaManualCent > 0) ? tasaManualCent : tasas.manual;
+}
+function valorTasaPrestamo(p) { return valorTasa(p.tasaTipo || 'DOLAR_BCV', p.tasaManualCent); }
+function bolivaresDe(usdCent, tasaCent) {
+  if (usdCent === 0) return 0;
+  if (tasaCent == null || tasaCent <= 0) return null;
+  return Math.round(usdCent * tasaCent / 100);
+}
+function bolivaresTotales(lista, montoFn) {
+  var total = 0;
+  for (var i = 0; i < lista.length; i++) {
+    var usd = montoFn(lista[i]);
+    if (usd === 0) continue;
+    var bs = bolivaresDe(usd, valorTasaPrestamo(lista[i].prestamo));
+    if (bs == null) return null;
+    total += bs;
+  }
+  return total;
+}
+function normalizarTelWa(tel) {
+  var d = (tel || '').replace(/\D/g, '');
+  if (d.length === 11 && d[0] === '0') return '58' + d.slice(1);
+  if (d.length === 10 && d[0] === '4') return '58' + d;
+  if (d.length === 12 && d.slice(0, 2) === '58') return d;
+  if (d.length >= 10 && d.length <= 15) return d;
+  return null;
+}
+function fechaSinDia(f) { return f.getDate() + ' ' + MESES_C[f.getMonth()]; }
+function cuandoTexto(f) {
+  var d = diasEntre(HOY, f);
+  if (d === 0) return 'hoy';
+  if (d === 1) return 'mañana';
+  return 'el ' + fechaCorta(f);
+}
+function construirMensajeWa(tpl, nombre, cuotaN, totalCuotas, montoCent, tasaCent, fechaCuota, fechaCuando) {
+  var nom = (nombre || '').trim().split(/\s+/)[0] || '';
+  var bs = montoCent > 0 ? bolivaresDe(montoCent, tasaCent) : null;
+  var txt = tpl.replace(/\{nombre\}/g, nom)
+    .replace(/\{cuota\}/g, cuotaN + ' de ' + totalCuotas)
+    .replace(/\{monto\}/g, fmtM(montoCent))
+    .replace(/\{fecha\}/g, fechaSinDia(fechaCuota))
+    .replace(/\{cuando\}/g, cuandoTexto(fechaCuando || fechaCuota));
+  if (bs != null) return txt.replace(/\{bolivares\}/g, fmtBs(bs));
+  return txt.replace(/\s*\(\{bolivares\}\)/g, '').replace(/\{bolivares\}/g, '');
+}
 function cuota(n, f, pagadoCent, pagadaEn, desp, recargoCent) {
   return { n: n, fecha: f, pagadoCent: pagadoCent || 0, pagadaEn: pagadaEn || null, desp: desp || 0, recargoCent: recargoCent || 0 };
 }
 var clientes = [
   { id: 1, nombre: 'Luis', apellido: 'Torres', cedula: 'V-16402338', telefono: '04245550187', direccion: 'Calle 5, San Diego',
     prestamo: { numero: 1, fecha: new Date(2026, 9, 15), fechaPrimera: new Date(2026, 9, 30), capitalCent: 20000, montoCent: 27000, plan: 'Quincenal',
-      ultimoMetodo: 'Efectivo en dólares', terminadoEn: null,
+      tasaTipo: 'USDT', tasaManualCent: null, ultimoMetodo: 'Efectivo en dólares', terminadoEn: null,
       cuotas: [
         cuota(1, new Date(2026, 9, 30), 4500, new Date(2026, 9, 30)),
         cuota(2, new Date(2026, 10, 13), 4500, new Date(2026, 10, 13)),
@@ -566,14 +702,14 @@ var clientes = [
       ] } },
   { id: 2, nombre: 'María', apellido: 'Pérez', cedula: 'V-12345678', telefono: '04141234567', direccion: 'Av. Bolívar, casa 12, Valencia',
     prestamo: { numero: 1, fecha: new Date(2026, 10, 30), fechaPrimera: new Date(2026, 11, 7), capitalCent: 25000, montoCent: 32000, plan: 'Semanal',
-      ultimoMetodo: 'Efectivo en dólares', terminadoEn: null,
+      tasaTipo: 'DOLAR_BCV', tasaManualCent: null, ultimoMetodo: 'Efectivo en dólares', terminadoEn: null,
       cuotas: [
         cuota(1, new Date(2026, 11, 7)), cuota(2, new Date(2026, 11, 14)), cuota(3, new Date(2026, 11, 21)), cuota(4, new Date(2026, 11, 28)),
         cuota(5, new Date(2027, 0, 4)), cuota(6, new Date(2027, 0, 11)), cuota(7, new Date(2027, 0, 18)), cuota(8, new Date(2027, 0, 25))
       ] } },
   { id: 3, nombre: 'Pedro', apellido: 'Martínez', cedula: 'V-24887105', telefono: '04126678890', direccion: 'Barrio El Palotal, callejón 3, Valencia',
     prestamo: { numero: 1, fecha: new Date(2026, 10, 10), fechaPrimera: new Date(2026, 11, 10), capitalCent: 36000, montoCent: 45000, plan: 'Mensual',
-      ultimoMetodo: 'Efectivo en dólares', terminadoEn: null,
+      tasaTipo: 'EURO_BCV', tasaManualCent: null, ultimoMetodo: 'Efectivo en dólares', terminadoEn: null,
       cuotas: [
         cuota(1, new Date(2026, 11, 10)), cuota(2, new Date(2027, 0, 10)), cuota(3, new Date(2027, 1, 10)),
         cuota(4, new Date(2027, 2, 10)), cuota(5, new Date(2027, 3, 10)), cuota(6, new Date(2027, 4, 10))
@@ -643,7 +779,7 @@ function pagosDeCuota(clienteId, cuotaN) {
     return dt !== 0 ? dt : (a.voucher - b.voucher);
   });
 }
-function ejecutarRegistroPago(cliente, montoCent, metodoNombre, ref, tasaCent, fechaPago) {
+function ejecutarRegistroPago(cliente, montoCent, metodoNombre, ref, tasaCent, tasaEtiqueta, fechaPago) {
   var p = cliente.prestamo, queda = montoCent, apps = [], tocadas = [];
   p.cuotas.forEach(function (q) {
     if (queda <= 0) return;
@@ -663,6 +799,8 @@ function ejecutarRegistroPago(cliente, montoCent, metodoNombre, ref, tasaCent, f
   var obj = saldoRest > 0 ? objetivoDe(cliente) : null;
   var ahora = new Date();
   var fechaHora = new Date(fechaPago.getFullYear(), fechaPago.getMonth(), fechaPago.getDate(), ahora.getHours(), ahora.getMinutes());
+  var sTasaVal = valorTasaPrestamo(p);
+  var sBs = bolivaresDe(saldoRest, sTasaVal);
   var pago = {
     id: ++seqPago,
     clienteId: cliente.id,
@@ -672,11 +810,14 @@ function ejecutarRegistroPago(cliente, montoCent, metodoNombre, ref, tasaCent, f
     metodo: metodoNombre,
     referencia: ref || null,
     tasaCent: tasaCent || null,
+    tasaEtiqueta: tasaEtiqueta || (tasaCent ? 'Otra tasa' : null),
     montoBsCent: tasaCent ? Math.round(montoCent * tasaCent / 100) : null,
     anulado: false,
     textoCuota: construirTextoCuota(tocadas, p.cuotas.length),
     pagadoHastaCent: pagado(cliente),
     saldoRestanteCent: saldoRest,
+    saldoRestanteBsCent: sBs,
+    saldoTasaEtiqueta: sBs != null ? (nombreTasa(p.tasaTipo || 'DOLAR_BCV') + ' ' + fmtTasa(sTasaVal)) : null,
     proximaFecha: obj ? obj.fecha : null,
     proximaMontoCent: obj ? cuotaSaldo(obj, p) : null,
     aplicaciones: apps
@@ -744,11 +885,10 @@ var AJUSTES = [
   ['PDF de deudores', '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5"/><path d="M9 12h6M9 16h6"/></svg>'],
   ['Alertas y sonido', ICON.bell],
   ['Seguridad y bloqueo', '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'],
-  ['Tasas del dólar y euro', '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>'],
-  ['Mensajes de WhatsApp', ICON.chat]
+  ['Tasas del dólar y euro', '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>', 'BCV, euro, USDT o tasa manual'],
+  ['Mensajes de WhatsApp', ICON.chat, 'Textos para cobrar']
 ];
 
-/* ========================= render ========================= */
 function render() {
   var s = pantallaActual();
   var esPestana = s.v === 'pestana';
@@ -768,6 +908,9 @@ function render() {
   else if (s.v === 'ficha') h = renderFicha(clientes.find(function (c) { return c.id === s.id; }));
   else if (s.v === 'pago') h = renderRegistrarPago(s);
   else if (s.v === 'voucher') h = renderVoucher(s);
+  else if (s.v === 'tasas') h = renderTasas();
+  else if (s.v === 'tasa-manual') h = renderTasaManual(s);
+  else if (s.v === 'mensajes') h = renderMensajes(s);
   else if (s.v === 'interna') h = '<div class="encabezado-interno"><button class="volver" data-act="atras" aria-label="Volver">' + ICON.back + '</button>' + esc(s.titulo) + '</div>';
   else h = renderForm(s);
 
@@ -780,6 +923,19 @@ function render() {
   if (esPestana && s.tab === 'deudores') bindBuscar();
   if (s.v === 'form') bindForm(s);
   if (s.v === 'pago') bindRegistrarPago(s);
+  if (s.v === 'tasa-manual') bindTasaManual(s);
+  if (s.v === 'mensajes') bindMensajes(s);
+}
+
+function renderTarjetaTasasHoy() {
+  return '<button class="tarjeta-tasas" data-act="ir-tasas">' +
+    '<div class="grid-tasas-hoy">' +
+      '<div class="celda-tasa-hoy"><div class="tn">Dólar BCV</div><div class="tv">' + fmtTasa(tasas.dolarBcv) + '</div></div>' +
+      '<div class="celda-tasa-hoy"><div class="tn">Euro BCV</div><div class="tv">' + fmtTasa(tasas.euroBcv) + '</div></div>' +
+      '<div class="celda-tasa-hoy"><div class="tn">USDT</div><div class="tv">' + fmtTasa(tasas.usdt) + '</div></div>' +
+    '</div>' +
+    '<div class="estado-tasas-hoy"><span class="punto-tasa' + (tasas.enVivo ? '' : ' ambar') + '" aria-hidden="true"></span>' +
+    '<span>' + esc(sinCortes('Bolívares por 1 unidad · en vivo · ' + tasas.horaTxt)) + '</span></div></button>';
 }
 
 /* ========================= Hoy (04) ========================= */
@@ -793,7 +949,7 @@ function renderHoy() {
       '<div class="titulo">Hoy</div>' +
       '<button class="btn-nuevo-hoy" data-act="nuevo"><span aria-hidden="true">+</span> Nuevo deudor</button>' +
     '</div>' +
-  '</div>';
+  '</div>' + renderTarjetaTasasHoy();
 
   if (!clientes.length) {
     return h + '<div class="vacio">Aún no tienes deudores<button data-act="nuevo">Agregar mi primer deudor</button></div>';
@@ -801,6 +957,7 @@ function renderHoy() {
 
   var activos = clientes.filter(function (c) { var e = estadoDe(c); return e !== 'TERMINADO' && e !== 'PERDIDO'; });
   var teDeben = activos.reduce(function (sum, c) { return sum + debe(c); }, 0);
+  var teDebenBs = bolivaresTotales(activos, debe);
   var pagosMes = pagos.filter(function (p) {
     return !p.anulado && p.fechaHora.getFullYear() === HOY.getFullYear() && p.fechaHora.getMonth() === HOY.getMonth();
   });
@@ -810,6 +967,7 @@ function renderHoy() {
     '<button class="tarjeta-hoy-verde" data-act="pestana" data-tab="deudores">' +
       '<span class="tarjeta-hoy-etiq">Te deben en total</span>' +
       '<span class="tarjeta-hoy-monto">' + fmtM(teDeben) + '</span>' +
+      '<span class="tarjeta-hoy-bs">' + (teDebenBs != null ? fmtBs(teDebenBs) : 'Bs' + NB + '—') + '</span>' +
       '<span class="tarjeta-hoy-sub">' + activos.length + ' ' + (activos.length === 1 ? 'deudor' : 'deudores') + '</span>' +
     '</button>' +
     '<div class="tarjeta-hoy-blanca">' +
@@ -825,44 +983,50 @@ function renderHoy() {
   });
 
   var totHoy = filasHoy.reduce(function (s, c) { return s + cuotaSaldo(objetivoDe(c), c.prestamo); }, 0);
+  var totHoyBs = bolivaresTotales(filasHoy, function (c) { return cuotaSaldo(objetivoDe(c), c.prestamo); });
   h += '<div class="encabezado-seccion"><h2>Toca cobrar hoy</h2>' +
-    (filasHoy.length ? '<span class="chip-conteo">' + filasHoy.length + '</span><span class="total-seccion">' + fmtM(totHoy) + '</span>' : '') +
+    (filasHoy.length ? '<span class="chip-conteo">' + filasHoy.length + '</span><span class="total-col"><span class="total-seccion">' + fmtM(totHoy) + '</span><span class="total-seccion-bs">' + (totHoyBs != null ? fmtBs(totHoyBs) : 'Bs' + NB + '—') + '</span></span>' : '') +
     '</div>';
   if (!filasHoy.length) {
     h += '<div class="tarjeta" style="margin-top:8px;font-size:15px;font-weight:700;">Hoy no le toca pagar a nadie.</div>';
   } else {
     h += '<div class="lista-hoy">' + filasHoy.map(function (c) {
       var o = objetivoDe(c), monto = cuotaSaldo(o, c.prestamo);
+      var mBs = bolivaresDe(monto, valorTasaPrestamo(c.prestamo));
       return '<div class="tarjeta-hoy-fila">' +
         '<button class="fila-hoy-tocar" data-act="abrir-ficha" data-id="' + c.id + '">' +
           '<span class="iniciales" aria-hidden="true">' + esc(inicialesDe(c)) + '</span>' +
           '<span class="datos"><div class="nombre">' + esc(c.nombre + ' ' + c.apellido) + '</div>' +
           '<div class="segunda">Cuota ' + o.n + ' de ' + c.prestamo.cuotas.length + ' · ' + c.prestamo.plan.toLowerCase() + '</div></span>' +
-          '<span class="monto">' + fmtM(monto) + '</span>' +
+          '<span class="monto-col"><span class="monto">' + fmtM(monto) + '</span><span class="monto-bs">' + (mBs != null ? fmtBs(mBs) : 'Bs' + NB + '—') + '</span></span>' +
         '</button>' +
         '<div class="fila-hoy-botones">' +
           '<button class="btn-registrar-hoy" data-act="ir-pago" data-id="' + c.id + '">Registrar pago</button>' +
           '<button class="btn-nopago-hoy" data-act="no-pago" data-id="' + c.id + '">No pagó</button>' +
+          '<button class="btn-wa-hoy" data-act="whatsapp" data-id="' + c.id + '" aria-label="Escribirle por WhatsApp a ' + esc(c.nombre) + '">' + ICON.chat + '</button>' +
         '</div></div>';
     }).join('') + '</div>';
   }
 
   if (filasAtr.length) {
     var totAtr = filasAtr.reduce(function (s, c) { return s + atrasadoTotalDe(c); }, 0);
+    var totAtrBs = bolivaresTotales(filasAtr, atrasadoTotalDe);
     h += '<div class="encabezado-seccion"><h2>Atrasados</h2>' +
-      '<span class="chip-conteo atrasado">' + filasAtr.length + '</span><span class="total-seccion">' + fmtM(totAtr) + '</span></div>';
+      '<span class="chip-conteo atrasado">' + filasAtr.length + '</span><span class="total-col"><span class="total-seccion">' + fmtM(totAtr) + '</span><span class="total-seccion-bs">' + (totAtrBs != null ? fmtBs(totAtrBs) : 'Bs' + NB + '—') + '</span></span></div>';
     h += '<div class="lista-hoy">' + filasAtr.map(function (c) {
       var o = objetivoDe(c), d = atrasoDe(c), monto = atrasadoTotalDe(c);
+      var mBs = bolivaresDe(monto, valorTasaPrestamo(c.prestamo));
       return '<div class="tarjeta-hoy-fila">' +
         '<button class="fila-hoy-tocar" data-act="abrir-ficha" data-id="' + c.id + '">' +
           '<span class="iniciales atrasado" aria-hidden="true">' + esc(inicialesDe(c)) + '</span>' +
           '<span class="datos"><div class="nombre">' + esc(c.nombre + ' ' + c.apellido) + '</div>' +
           '<div class="segunda atrasada">Atrasado ' + d + ' ' + (d === 1 ? 'día' : 'días') + ' · Cuota ' + o.n + ' de ' + c.prestamo.cuotas.length + '</div></span>' +
-          '<span class="monto">' + fmtM(monto) + '</span>' +
+          '<span class="monto-col"><span class="monto">' + fmtM(monto) + '</span><span class="monto-bs">' + (mBs != null ? fmtBs(mBs) : 'Bs' + NB + '—') + '</span></span>' +
         '</button>' +
         '<div class="fila-hoy-botones">' +
           '<button class="btn-registrar-hoy" data-act="ir-pago" data-id="' + c.id + '">Registrar pago</button>' +
           '<button class="btn-nopago-hoy" data-act="no-pago" data-id="' + c.id + '">Mover fecha</button>' +
+          '<button class="btn-wa-hoy" data-act="whatsapp" data-id="' + c.id + '" aria-label="Escribirle por WhatsApp a ' + esc(c.nombre) + '">' + ICON.chat + '</button>' +
         '</div></div>';
     }).join('') + '</div>';
   }
@@ -877,8 +1041,10 @@ var NOMBRE_CHIP = { ATRASADO: 'Atrasado', HOY: 'Hoy', AL_DIA: 'Al día', TERMINA
 function cabeceraDeudores() {
   var activos = clientes.filter(function (c) { var e = estadoDe(c); return e !== 'TERMINADO' && e !== 'PERDIDO'; });
   var total = activos.reduce(function (s, c) { return s + debe(c); }, 0);
+  var totalBs = bolivaresTotales(activos, debe);
   return '<div class="fila-nuevo"><div><div class="titulo">Deudores</div>' +
-    (clientes.length ? '<div class="subtitulo">' + activos.length + ' ' + (activos.length === 1 ? 'activo' : 'activos') + ' · te deben <b>' + fmtM(total) + '</b></div>' : '') +
+    (clientes.length ? '<div class="subtitulo">' + activos.length + ' ' + (activos.length === 1 ? 'activo' : 'activos') + ' · te deben <b>' + fmtM(total) + '</b>' +
+      '<br>En bolívares: <b>' + (totalBs != null ? fmtBs(totalBs) : 'Bs' + NB + '—') + '</b></div>' : '') +
     '</div><button class="boton-nuevo" data-act="nuevo">+ Nuevo</button></div>';
 }
 function renderDeudores() {
@@ -925,13 +1091,15 @@ function zonaDeudores() {
   });
   if (!lista.length) return h + '<div class="vacio" aria-live="polite">' + (buscando ? 'No encontré deudores con ese nombre o cédula.' : 'No hay deudores en este grupo.') + '</div>';
   return h + lista.map(function (c) {
-    var e = estadoDe(c), o = objetivoDe(c);
+    var e = estadoDe(c), o = objetivoDe(c), deb = debe(c);
+    var debBs = e === 'TERMINADO' ? 0 : bolivaresDe(deb, valorTasaPrestamo(c.prestamo));
     var sub = e === 'TERMINADO' ? (c.prestamo.plan + ' · terminado') : (c.prestamo.plan + ' · cuota ' + o.n + ' de ' + c.prestamo.cuotas.length);
     return '<button class="fila-deudor" data-act="abrir-ficha" data-id="' + c.id + '">' +
       '<span class="iniciales' + (e === 'ATRASADO' ? ' atrasado' : '') + '" aria-hidden="true">' + esc(inicialesDe(c)) + '</span>' +
       '<span class="datos"><span class="nombre">' + esc(c.nombre + ' ' + c.apellido) + '</span><br>' +
       '<span class="plan">' + sub + '</span></span>' +
-      '<span class="montos"><span class="monto">' + fmtM(debe(c)) + '</span><br>' +
+      '<span class="montos"><span class="monto">' + fmtM(deb) + '</span><br>' +
+      '<span class="monto-bs">' + (debBs != null ? fmtBs(debBs) : 'Bs' + NB + '—') + '</span><br>' +
       '<span class="chip-estado ' + CLASE_CHIP[e] + '">' + NOMBRE_CHIP[e] + '</span></span></button>';
   }).join('');
 }
@@ -964,12 +1132,19 @@ function renderFicha(c) {
     '<span style="flex:1;min-width:0;"><span class="nombre-ficha">' + esc(c.nombre + ' ' + c.apellido) + '</span><br>' +
     '<span class="chips-cabecera"><span class="chip-estado ' + CLASE_CHIP[e] + '" style="margin-top:0;">' + NOMBRE_CHIP[e] + '</span>' +
     '<span class="chip-plan">Plan ' + p.plan.toLowerCase() + '</span></span></span></div>';
+  var tasaVal = valorTasaPrestamo(p), debC = debe(c), debBs = bolivaresDe(debC, tasaVal);
+  var tasaRowVal = tasaVal != null ? (nombreTasa(p.tasaTipo || 'DOLAR_BCV') + ' · ' + fmtTasa(tasaVal)) : 'Sin tasa · Tocar para elegir';
   h += '<div class="tarjeta" style="padding:0;margin-top:12px;">' +
     '<div class="fila-dato"><span class="et">Cédula</span><span class="va">' + fmtCedula(c.cedula) + '</span></div>' +
     '<div class="fila-dato"><span class="et">Teléfono</span><span class="va">' + fmtTelefono(c.telefono) + '</span></div>' +
-    (c.direccion.trim() ? '<div class="fila-dato"><span class="et">Dirección</span><span class="va">' + esc(c.direccion) + '</span></div>' : '') + '</div>';
+    (c.direccion.trim() ? '<div class="fila-dato"><span class="et">Dirección</span><span class="va">' + esc(c.direccion) + '</span></div>' : '') +
+    '<button class="fila-dato" style="width:100%;align-items:center;" data-act="tasa-ficha" data-id="' + c.id + '">' +
+      '<span class="et">Tasa de la deuda</span>' +
+      '<span class="va" style="color:' + (tasaVal != null ? '#0F5A3C' : '#8A4B00') + ';display:inline-flex;align-items:center;gap:4px;">' +
+      esc(tasaRowVal) + ICON.next + '</span></button></div>';
   h += '<div class="tarjeta-verde"><div class="rotulo">Préstamo N.º' + NB + p.numero + ' · debe ahora</div>' +
-    '<div class="flex" style="margin-top:6px;"><div style="flex:1;"><div class="monto-grande">' + fmtM(debe(c)) + '</div>' +
+    '<div class="flex" style="margin-top:6px;"><div style="flex:1;"><div class="monto-grande">' + fmtM(debC) + '</div>' +
+    '<div style="font-size:13px;font-weight:600;color:rgba(255,255,255,0.9);margin-top:2px;">' + (debBs != null ? fmtBs(debBs) : 'Bs' + NB + '—') + '</div>' +
     '<div class="avance"><div class="relleno" style="width:' + pct + '%;"></div></div></div>' +
     '<div class="lado">' + n + ' ' + (n === 1 ? 'cuota' : 'cuotas') + ' de ' + fmtM(baseCuota(p)) + '<br>' + frecuenciaDe(p) + '</div></div>' +
     '<div class="pie-verde">Pagado ' + fmtM(pagado(c)) + ' de ' + fmtM(p.montoCent) + '</div></div>';
@@ -981,10 +1156,15 @@ function renderFicha(c) {
     if (e === 'HOY') linea += ' · HOY';
     else if (e === 'ATRASADO') { var d = atrasoDe(c); linea += ' · ATRASADA ' + d + ' ' + (d === 1 ? 'DÍA' : 'DÍAS'); }
     else linea += ' · PRÓXIMA';
+    var salObj = cuotaSaldo(o, p), salObjBs = bolivaresDe(salObj, tasaVal);
     h += '<div class="proxima"><div class="proxima-top"><div><div class="linea' + (e === 'ATRASADO' ? ' atrasada' : '') + '">' + linea + '</div>' +
-      '<div class="fecha">' + fechaLarga(o.fecha) + '</div></div><div class="monto">' + fmtM(cuotaSaldo(o, p)) + '</div></div>' +
+      '<div class="fecha">' + fechaLarga(o.fecha) + '</div></div>' +
+      '<div class="monto-col"><div class="monto">' + fmtM(salObj) + '</div>' +
+      '<span class="monto-bs">' + (salObjBs != null ? fmtBs(salObjBs) : 'Bs' + NB + '—') + '</span></div></div>' +
       '<button class="btn-registrar-ficha" data-act="ir-pago" data-id="' + c.id + '">Registrar pago</button>' +
+      '<div class="fila-ficha-sec">' +
       (e === 'HOY' || e === 'ATRASADO' ? '<button class="btn-nopago-ficha" data-act="no-pago" data-id="' + c.id + '">' + (e === 'ATRASADO' ? 'Mover fecha' : 'No pagó') + '</button>' : '') +
+      '<button class="btn-wa-ficha" data-act="whatsapp" data-id="' + c.id + '">' + ICON.chat + 'WhatsApp</button></div>' +
       '</div>';
   }
 
@@ -1020,15 +1200,20 @@ function renderFicha(c) {
 /* ========================= Registrar pago (09) ========================= */
 function pagoNuevo(clienteId) {
   var c = clientes.find(function (x) { return x.id === clienteId; });
-  var obj = c ? objetivoDe(c) : null;
-  var iniCent = (c && obj) ? cuotaSaldo(obj, c.prestamo) : 0;
+  var obj = c ? objetivoDe(c) : null, p = c ? c.prestamo : null;
+  var iniCent = (c && obj) ? cuotaSaldo(obj, p) : 0;
+  var tTipo = (p && p.tasaTipo) || 'DOLAR_BCV';
+  var tVal = p ? valorTasaPrestamo(p) : null;
+  var idx = tTipo === 'DOLAR_BCV' ? 0 : tTipo === 'EURO_BCV' ? 1 : tTipo === 'USDT' ? 2 : 3;
+  if (tTipo === 'MANUAL' && tasas.manual == null && (!p || p.tasaManualCent == null)) idx = 3;
+  if (idx < 3 && (tVal == null || tVal <= 0)) idx = 3;
   return {
     v: 'pago',
     id: clienteId,
     monto: iniCent > 0 ? fmtNum(iniCent) : '',
-    metodo: (c && c.prestamo.ultimoMetodo) || 'Efectivo en dólares',
-    tasaIdx: 3, // 0=BCV, 1=Euro, 2=USDT (sin tasa aún en etapa 3), 3=Otra tasa
-    otraTasa: '',
+    metodo: (p && p.ultimoMetodo) || 'Efectivo en dólares',
+    tasaIdx: idx,
+    otraTasa: tTipo === 'MANUAL' && tVal != null ? fmtNum(tVal) : '',
     referencia: '',
     fecha: new Date(HOY)
   };
@@ -1071,19 +1256,27 @@ function renderRegistrarPago(s) {
         '<span>' + esc(m.nombre) + '</span>' + (el ? '<span class="check-circ" aria-hidden="true">' + ICON.check + '</span>' : '') + '</button>';
     }).join('') + '</div>';
 
+  var nomCl = esc(c.nombre.trim().split(/\s+/)[0] || c.nombre);
+  var tDeuda = c.prestamo.tasaTipo || 'DOLAR_BCV', valDeuda = valorTasaPrestamo(c.prestamo);
+  var notaTasa = (valDeuda == null)
+    ? '<div class="nota-tasa-ambar">Sin tasa guardada: escribe la tasa</div>'
+    : '<div class="ayuda-campo" id="notaTasaPago">La deuda de ' + nomCl + ' es a ' +
+      (tDeuda === 'MANUAL' ? 'tasa manual' : 'tasa ' + nombreTasa(tDeuda)) + ', por eso viene marcada. Puedes usar otra solo para este pago.</div>';
+  var vals09 = [tasas.dolarBcv, tasas.euroBcv, tasas.usdt, null];
   h += '<div id="zonaBs"' + (mInf.bs ? '' : ' hidden') + '>' +
     '<div class="titulo-bloque-pago">Tasa para pasar a bolívares</div>' +
     '<div class="selector-tasa">' +
       ['Dólar BCV', 'Euro BCV', 'USDT', 'Otra tasa'].map(function (nom, idx) {
-        var disp = idx === 3, el = s.tasaIdx === idx;
+        var disp = idx === 3 || (vals09[idx] != null && vals09[idx] > 0), el = s.tasaIdx === idx;
+        var valTxt = idx === 3 ? (leerNumero(s.otraTasa) > 0 ? fmtTasa(leerNumero(s.otraTasa)) : 'Escribir') : (vals09[idx] != null ? fmtTasa(vals09[idx]) : 'Sin tasa');
         return '<button class="tasa-item' + (!disp ? ' deshabilitado' : '') + (el ? ' elegido' : '') + '"' +
-          (disp ? '' : ' disabled') + '><span class="tn">' + nom + '</span><span class="tv" id="tv-' + idx + '">' +
-          (disp ? 'Escribir' : 'Sin tasa') + '</span></button>';
+          (disp ? (' data-act="sel-tasa-pago" data-idx="' + idx + '"') : ' disabled') + '><span class="tn">' + nom + '</span><span class="tv" id="tv-' + idx + '">' +
+          valTxt + '</span></button>';
       }).join('') +
     '</div>' +
     '<div class="caja-bs" id="cajaBsLive"></div>' +
-    '<div class="nota-tasa-ambar">Sin tasa guardada: escribe la tasa</div>' +
-    '<div class="campo"><label class="etiqueta" for="fpagoTasa">Bolívares por 1 dólar</label>' +
+    notaTasa +
+    '<div class="campo" id="cajaOtraTasa"' + (s.tasaIdx === 3 ? '' : ' hidden') + '><label class="etiqueta" for="fpagoTasa">Bolívares por 1 dólar</label>' +
       '<div class="prefijo-caja"><span class="prefijo">Bs' + NB + '</span><input id="fpagoTasa" inputmode="decimal" autocomplete="off" value="' + esc(s.otraTasa) + '"></div></div></div>';
 
   h += '<div id="zonaRef"' + (mInf.ref ? '' : ' hidden') + '>' +
@@ -1126,9 +1319,15 @@ function refrescarRegistrarPago(s) {
   if (zBs) zBs.hidden = !mInf.bs;
   if (zRef) zRef.hidden = !mInf.ref;
 
-  var tasaCent = leerNumero(s.otraTasa);
+  var tasaOtro = leerNumero(s.otraTasa);
+  var tasaCent = s.tasaIdx === 0 ? tasas.dolarBcv : s.tasaIdx === 1 ? tasas.euroBcv : s.tasaIdx === 2 ? tasas.usdt : tasaOtro;
   var tv3 = document.getElementById('tv-3');
-  if (tv3) tv3.textContent = (tasaCent != null && tasaCent > 0) ? fmtTasa(tasaCent) : 'Escribir';
+  if (tv3) tv3.textContent = (tasaOtro != null && tasaOtro > 0) ? fmtTasa(tasaOtro) : 'Escribir';
+  var cOtra = document.getElementById('cajaOtraTasa');
+  if (cOtra) cOtra.hidden = s.tasaIdx !== 3;
+  Array.prototype.forEach.call(document.querySelectorAll('.tasa-item'), function (b) {
+    if (b.dataset.idx != null) b.classList.toggle('elegido', +b.dataset.idx === s.tasaIdx);
+  });
 
   var cajaBs = document.getElementById('cajaBsLive');
   if (cajaBs && mInf.bs) {
@@ -1181,11 +1380,16 @@ function bindRegistrarPago(s) {
 }
 function guardarPago(s) {
   var c = clientes.find(function (x) { return x.id === s.id; }); if (!c) return;
-  var mInf = infoMetodo(s.metodo), montoCent = leerNumero(s.monto), tasaCent = mInf.bs ? leerNumero(s.otraTasa) : null;
+  var mInf = infoMetodo(s.metodo), montoCent = leerNumero(s.monto);
+  var tasaCent = null, tasaEtiq = null;
+  if (mInf.bs) {
+    tasaCent = s.tasaIdx === 0 ? tasas.dolarBcv : s.tasaIdx === 1 ? tasas.euroBcv : s.tasaIdx === 2 ? tasas.usdt : leerNumero(s.otraTasa);
+    tasaEtiq = ['Dólar BCV', 'Euro BCV', 'USDT', 'Otra tasa'][s.tasaIdx];
+  }
   if (montoCent == null || montoCent <= 0 || montoCent > debe(c)) return;
   if (mInf.bs && (tasaCent == null || tasaCent <= 0)) return;
   if (mInf.ref && !refValida(s.referencia)) return;
-  var pago = ejecutarRegistroPago(c, montoCent, s.metodo, mInf.ref ? s.referencia.trim() : null, tasaCent, s.fecha);
+  var pago = ejecutarRegistroPago(c, montoCent, s.metodo, mInf.ref ? s.referencia.trim() : null, tasaCent, tasaEtiq, s.fecha);
   reemplazarEn({ v: 'voucher', pagoId: pago.id, recienCreado: true });
 }
 
@@ -1217,10 +1421,11 @@ function renderVoucher(s) {
       '<div class="fila-voucher"><span class="et">Método</span><span class="va">' + esc(pago.metodo) + '</span></div>' +
       (pago.referencia ? '<div class="fila-voucher"><span class="et">Referencia</span><span class="va">' + esc(refMostrar(pago.referencia)) + '</span></div>' : '') +
       (pago.montoBsCent != null ? '<div class="fila-voucher"><span class="et">Pagó en bolívares</span><span class="va">' + fmtBs(pago.montoBsCent) + '</span></div>' : '') +
-      (pago.tasaCent != null ? '<div class="fila-voucher"><span class="et">Otra tasa</span><span class="va sec">' + fmtTasa(pago.tasaCent) + '</span></div>' : '') +
+      (pago.tasaCent != null ? '<div class="fila-voucher"><span class="et">' + esc(pago.tasaEtiqueta || 'Tasa') + '</span><span class="va sec">' + fmtTasa(pago.tasaCent) + '</span></div>' : '') +
     '</div><div class="linea-punteada"></div>' +
     '<div class="fila-voucher"><span class="et">Pagado hasta hoy</span><span class="va">' + fmtM(pago.pagadoHastaCent) + '</span></div>' +
     '<div class="fila-voucher grande"><span class="et">Saldo restante</span><span class="va">' + fmtM(pago.saldoRestanteCent) + '</span></div>' +
+    (pago.saldoRestanteBsCent != null ? '<div class="fila-voucher"><span class="et">En bolívares (' + esc(pago.saldoTasaEtiqueta || '') + ')</span><span class="va sec">' + fmtBs(pago.saldoRestanteBsCent) + '</span></div>' : '') +
     '<div class="fila-voucher"><span class="et">Próxima cuota</span><span class="va">' + esc(proxTxt) + '</span></div>' +
     '<div class="gracias-voucher">Gracias por su pago.</div></div>';
 
@@ -1230,12 +1435,117 @@ function renderVoucher(s) {
   return h;
 }
 
-/* ========================= Ajustes (12) ========================= */
+/* ========================= Ajustes (12), Tasas (19, 22) y Mensajes (20) ========================= */
 function renderAjustes() {
   return '<div class="titulo">Ajustes</div>' + AJUSTES.map(function (a) {
-    return '<button class="fila-ajustes" data-act="interna" data-titulo="' + esc(a[0]) + '">' +
-      '<span class="caja-icono">' + a[1] + '</span><span class="nombre">' + a[0] + '</span><span class="flecha">' + ICON.next + '</span></button>';
+    var act = a[0] === 'Tasas del dólar y euro' ? ' data-act="ir-tasas"' : a[0] === 'Mensajes de WhatsApp' ? ' data-act="ir-mensajes"' : (' data-act="interna" data-titulo="' + esc(a[0]) + '"');
+    return '<button class="fila-ajustes"' + act + '>' +
+      '<span class="caja-icono">' + a[1] + '</span>' +
+      '<span class="txt-ajustes"><span class="nombre">' + esc(a[0]) + '</span>' +
+      (a[2] ? '<span class="sub">' + esc(a[2]) + '</span>' : '') + '</span>' +
+      '<span class="flecha">' + ICON.next + '</span></button>';
   }).join('') + '<div class="version-app">Mi Cartera · versión 1.0</div>';
+}
+
+function renderTasas() {
+  var activos = clientes.filter(function (c) { var e = estadoDe(c); return e !== 'TERMINADO' && e !== 'PERDIDO'; });
+  var pred = tasas.predeterminada;
+  var opts = [
+    ['DOLAR_BCV', 'Dólar BCV', 'Recomendada · Bs ' + fmtTasa(tasas.dolarBcv) + ' por dólar', null],
+    ['EURO_BCV', 'Euro BCV', 'Bs ' + fmtTasa(tasas.euroBcv) + ' por dólar', null],
+    ['USDT', 'USDT', 'Bs ' + fmtTasa(tasas.usdt) + ' por dólar', null],
+    ['MANUAL', 'Tasa manual', 'Fija, no cambia con internet', tasas.manual != null ? ('Bs' + NB + fmtTasa(tasas.manual)) : 'Escribir']
+  ];
+  return '<div class="encabezado-interno"><button class="volver" data-act="atras" aria-label="Volver">' + ICON.back + '</button>Tasas del dólar y euro</div>' +
+    '<div class="estado-tasas-hoy" style="border-top:0;padding-top:4px;margin-top:8px;"><span class="punto-tasa" aria-hidden="true"></span>' +
+      '<span>' + esc(sinCortes('Actualizadas hoy · ' + tasas.horaTxt)) + '</span></div>' +
+    '<div class="tarjeta-tasa-19 principal"><div><div class="nom">Dólar BCV</div><span class="chip-19">Oficial</span></div><div class="val">' + fmtBs(tasas.dolarBcv) + '</div></div>' +
+    '<div class="tarjeta-tasa-19"><div><div class="nom">Euro BCV</div><span class="chip-19">Oficial</span></div><div class="val">' + fmtBs(tasas.euroBcv) + '</div></div>' +
+    '<div class="tarjeta-tasa-19"><div><div class="nom">USDT</div><span class="chip-19">En vivo</span></div><div class="val">' + fmtBs(tasas.usdt) + '</div></div>' +
+    '<button class="btn-actualizar-19" data-act="actualizar-tasas">Actualizar ahora</button>' +
+    '<div class="seccion" style="margin-top:20px;">Tasa para las deudas nuevas</div>' +
+    '<div class="ayuda-campo" style="margin-top:0;margin-bottom:4px;">Con esta tasa la app calcula cuánto te deben en bolívares.</div>' +
+    opts.map(function (op) {
+      var sel = pred === op[0];
+      return '<button class="opcion-radio' + (sel ? ' elegido' : '') + '" data-act="' + (op[0] === 'MANUAL' ? 'ir-manual' : 'elegir-pred') + '" data-tipo="' + op[0] + '">' +
+        '<span class="circ-radio" aria-hidden="true"></span>' +
+        '<span class="txt"><div class="tit">' + esc(op[1]) + '</div><div class="sub">' + esc(sinCortes(op[2])) + '</div></span>' +
+        (op[3] ? '<span class="der">' + esc(op[3]) + ICON.next + '</span>' : '') + '</button>';
+    }).join('') +
+    '<div class="ayuda-campo" style="margin-top:10px;">Cada deudor puede tener su propia tasa: se cambia en su ficha, en &laquo;Tasa de la deuda&raquo;.</div>' +
+    '<button class="btn-borde-verde" data-act="pedir-todas-tasas"' + (activos.length ? '' : ' disabled') + '>Usar esta tasa en todas las deudas</button>' +
+    '<div class="ayuda-campo" style="margin-top:14px;">Fuentes: Banco Central de Venezuela (dólar y euro) y Binance (USDT).</div>';
+}
+
+function renderTasaManual(s) {
+  var cantManual = clientes.filter(function (c) { var e = estadoDe(c); return e !== 'TERMINADO' && e !== 'PERDIDO' && c.prestamo.tasaTipo === 'MANUAL'; }).length;
+  return '<div class="encabezado-interno"><button class="volver" data-act="atras" aria-label="Volver">' + ICON.back + '</button>Tasa manual</div>' +
+    '<div class="campo" style="margin-top:14px;"><label class="etiqueta" for="fTasaMan">1 dólar =</label>' +
+      '<div class="prefijo-caja"><span class="prefijo">Bs' + NB + '</span><input id="fTasaMan" inputmode="decimal" autocomplete="off" placeholder="0,00" value="' + esc(s.txt) + '"></div>' +
+      '<div class="error-campo" id="e-tasaMan" hidden></div></div>' +
+    '<div class="seccion">Partir de una tasa de hoy</div>' +
+    '<div class="chips-partir">' +
+      '<button class="chip-partir" data-act="partir-tasa" data-val="' + tasas.dolarBcv + '">Dólar BCV<b>' + fmtTasa(tasas.dolarBcv) + '</b></button>' +
+      '<button class="chip-partir" data-act="partir-tasa" data-val="' + tasas.euroBcv + '">Euro BCV<b>' + fmtTasa(tasas.euroBcv) + '</b></button>' +
+      '<button class="chip-partir" data-act="partir-tasa" data-val="' + tasas.usdt + '">USDT<b>' + fmtTasa(tasas.usdt) + '</b></button>' +
+    '</div>' +
+    '<div class="seccion">Así quedan las cuentas</div>' +
+    '<div class="tarjeta" style="padding:0;margin-top:8px;" id="cuentasTasaMan"></div>' +
+    (cantManual > 0 ? '<button type="button" class="fila-switch" id="swManTodas" data-act="toggle-man-todas" role="switch" aria-checked="' + s.todas + '">' +
+      '<span class="txt">Cambiar también las deudas que ya usan tasa manual</span>' +
+      '<span class="switch-pista' + (s.todas ? ' on' : '') + '"><span class="switch-circ"></span></span></button>' : '') +
+    '<div class="ayuda-campo" style="margin-top:10px;">Esta tasa no cambia sola con internet. Queda igual hasta que tú la cambies.</div>' +
+    '<button class="boton-principal" data-act="guardar-tasa-man">Guardar tasa</button>';
+}
+function refrescarTasaManual(s) {
+  var v = leerNumero(s.txt);
+  var caja = document.getElementById('cuentasTasaMan');
+  if (caja) {
+    caja.innerHTML = [100, 4000, 10000, 32000].map(function (usd) {
+      var bs = (v != null && v > 0) ? bolivaresDe(usd, v) : null;
+      return '<div class="fila-cuenta-22"><span>' + fmtM(usd) + '</span><b>' + (bs != null ? fmtBs(bs) : 'Bs' + NB + '—') + '</b></div>';
+    }).join('');
+  }
+  var er = document.getElementById('e-tasaMan');
+  if (er) { er.hidden = !s.err; if (s.err) er.textContent = s.err; }
+}
+function bindTasaManual(s) {
+  var inp = document.getElementById('fTasaMan');
+  if (inp) {
+    inp.addEventListener('input', function () { s.txt = inp.value; s.err = null; refrescarTasaManual(s); });
+    inp.addEventListener('blur', function () { var v = leerNumero(s.txt); if (v != null && v > 0) { s.txt = fmtNum(v); inp.value = s.txt; } refrescarTasaManual(s); });
+  }
+  refrescarTasaManual(s);
+}
+
+function renderMensajes(s) {
+  var vars = ['{nombre}', '{cuota}', '{monto}', '{fecha}', '{bolivares}', '{cuando}'];
+  return '<div class="encabezado-interno"><button class="volver" data-act="atras" aria-label="Volver">' + ICON.back + '</button>Mensajes de WhatsApp</div>' +
+    '<div class="ayuda-campo" style="margin-top:8px;">Toca un dato para insertarlo en el mensaje que estás editando:</div>' +
+    '<div class="chips-vars">' + vars.map(function (vr) {
+      return '<button type="button" class="chip-var" data-act="ins-var" data-var="' + esc(vr) + '">' + esc(vr) + '</button>';
+    }).join('') + '</div>' +
+    '<div class="campo" style="margin-top:14px;"><label class="etiqueta" for="msgRec">Recordatorio de cuota</label>' +
+      '<textarea class="caja-msg" id="msgRec">' + esc(s.rec) + '</textarea><div class="error-campo" id="em-rec" hidden></div></div>' +
+    '<div class="campo"><label class="etiqueta" for="msgAtr">Cobro por atraso</label>' +
+      '<textarea class="caja-msg" id="msgAtr">' + esc(s.atr) + '</textarea><div class="error-campo" id="em-atr" hidden></div></div>' +
+    '<div class="campo"><label class="etiqueta" for="msgBla">Mensaje en blanco</label>' +
+      '<textarea class="caja-msg" id="msgBla">' + esc(s.bla) + '</textarea><div class="error-campo" id="em-bla" hidden></div></div>' +
+    '<button class="boton-principal" data-act="guardar-msgs">Guardar cambios</button>' +
+    '<button class="btn-borde-gris" data-act="pedir-orig-msgs">Volver a los textos originales</button>';
+}
+function bindMensajes(s) {
+  var mapa = { msgRec: 'rec', msgAtr: 'atr', msgBla: 'bla' };
+  Object.keys(mapa).forEach(function (id) {
+    var el = document.getElementById(id); if (!el) return;
+    var k = mapa[id];
+    el.addEventListener('focus', function () { s.ultimoCampo = id; });
+    el.addEventListener('input', function () {
+      s[k] = el.value;
+      var er = document.getElementById('em-' + k);
+      if (er && s[k].trim()) er.hidden = true;
+    });
+  });
 }
 
 /* ========================= formulario 06 / Editar deudor ========================= */
@@ -1249,10 +1559,12 @@ function formNuevo(clienteId) {
     m = { nombre: c.nombre, apellido: c.apellido, cedula: fmtCedula(c.cedula), telefono: c.telefono, direccion: c.direccion,
       capital: fmtNum(p.capitalCent), ganancia: fmtPctCampo(g), total: fmtNum(p.montoCent),
       unidad: '%', plan: p.plan, cuotas: String(p.cuotas.length), primera: new Date(p.cuotas[0].fecha),
-      primeraTocada: true, manda: 'total', bloqueado: bloq };
+      primeraTocada: true, manda: 'total', bloqueado: bloq,
+      tasaTipo: p.tasaTipo || 'DOLAR_BCV', tasaManualCent: p.tasaManualCent };
   } else {
     m = { nombre: '', apellido: '', cedula: '', telefono: '', direccion: '', capital: '', ganancia: '', total: '',
-      unidad: '%', plan: 'Semanal', cuotas: '', primera: addPeriodos(HOY, 1, 'Semanal'), primeraTocada: false, manda: null, bloqueado: false };
+      unidad: '%', plan: 'Semanal', cuotas: '', primera: addPeriodos(HOY, 1, 'Semanal'), primeraTocada: false, manda: null, bloqueado: false,
+      tasaTipo: tasas.predeterminada || 'DOLAR_BCV', tasaManualCent: tasas.manual };
   }
   return { v: 'form', id: clienteId != null ? clienteId : null, m: m, tocado: {}, saveAttempt: false, _errores: {} };
 }
@@ -1300,6 +1612,9 @@ function renderForm(s) {
     '<div class="caja-fecha"><button class="boton-fecha" id="fbtFecha" tabindex="-1"' + (b ? ' disabled' : '') + '>' + fechaCorta(m.primera) + '</button>' +
     '<input type="date" id="ffecha" value="' + iso(m.primera) + '" aria-labelledby="lblFecha"' + (b ? ' disabled' : '') + '></div>' +
     '<div class="error-campo" id="e-fecha" hidden></div></div></div>' +
+    '<button type="button" class="fila-tasa-form" id="filaTasaForm" data-act="tasa-form">' +
+      '<span class="izq"><div class="tit" id="tasaFormTit"></div><div class="sub" id="tasaFormSub"></div></span>' +
+      '<span class="cam">Cambiar' + ICON.next + '</span></button>' +
     '<div class="tarjeta-verde" id="cardCuotas" hidden></div>' +
     '<button class="boton-principal" data-act="guardar">' + (edit ? 'Guardar cambios' : 'Guardar deudor') + '</button>';
   if (edit) h += '<button class="boton-texto-ambar" data-act="pedir-borrar" data-id="' + s.id + '">Eliminar deudor</button>';
@@ -1375,14 +1690,30 @@ function refrescarForm(s) {
     nota.hidden = !listo;
     if (listo) nota.innerHTML = 'Ganas <b>' + fmtM(tot - cap) + '</b> (' + fmtPctNota((tot - cap) / cap * 100) + ' sobre el capital). Si cambias el total, la ganancia se calcula sola.';
   }
+  var titTF = document.getElementById('tasaFormTit'), subTF = document.getElementById('tasaFormSub');
+  var tFormVal = valorTasa(m.tasaTipo || 'DOLAR_BCV', m.tasaManualCent);
+  if (titTF && subTF) {
+    titTF.textContent = nombreTasa(m.tasaTipo || 'DOLAR_BCV');
+    subTF.textContent = m.tasaTipo === 'MANUAL'
+      ? (tFormVal != null ? sinCortes('Bs ' + fmtTasa(tFormVal) + ' por dólar · Fija, la escribiste tú') : 'Fija, la escribiste tú')
+      : (tFormVal != null ? sinCortes('Bs ' + fmtTasa(tFormVal) + ' por dólar · cambia cada día') : 'Sin tasa guardada');
+  }
   if (card) {
     card.hidden = !listo;
     if (listo) {
       var base = Math.floor(tot / n), ult = tot - base * (n - 1), ultima = addPeriodos(m.primera, n - 1, m.plan);
+      var totBsF = bolivaresDe(tot, tFormVal), cuotaBsF = bolivaresDe(base, tFormVal);
+      var etiqTasaF = m.tasaTipo === 'MANUAL'
+        ? ('tasa manual ' + (tFormVal != null ? fmtTasa(tFormVal) : '—'))
+        : (nombreTasa(m.tasaTipo || 'DOLAR_BCV') + ' ' + (tFormVal != null ? fmtTasa(tFormVal) : '—'));
       card.innerHTML = '<div class="flex"><div><div class="rotulo">Así quedan las cuotas</div>' +
         '<div class="grande">' + n + ' de ' + fmtM(base) + '</div>' +
         (base !== ult ? '<div class="ultima-chica">La última de ' + fmtM(ult) + '</div>' : '') + '</div>' +
-        '<div class="lado">Primera: ' + fechaCorta(m.primera) + '<br>Última: ' + fechaCorta(ultima) + '</div></div>';
+        '<div class="lado">Primera: ' + fechaCorta(m.primera) + '<br>Última: ' + fechaCorta(ultima) + '</div></div>' +
+        '<div class="div-verde"></div>' +
+        '<div class="bs-verde-etiq">' + esc(sinCortes('En bolívares hoy (' + etiqTasaF + ')')) + '</div>' +
+        '<div class="bs-verde-val">' + (totBsF != null ? fmtBs(totBsF) : 'Bs' + NB + '—') + '</div>' +
+        '<div class="bs-verde-cuota">cada cuota ' + (cuotaBsF != null ? fmtBs(cuotaBsF) : 'Bs' + NB + '—') + '</div>';
     }
   }
   var aviso = document.getElementById('avisoCedula');
@@ -1454,7 +1785,9 @@ function guardarForm(s) {
   var tel = (m.telefono.trim().charAt(0) === '+' ? '+' : '') + m.telefono.replace(/\D/g, '');
   var datos = { nombre: m.nombre.trim(), apellido: m.apellido.trim(), cedula: ced, telefono: tel, direccion: m.direccion.trim() };
   if (s.id == null) {
-    var c = { id: ++seq, prestamo: { numero: 1, fecha: new Date(HOY), fechaPrimera: new Date(m.primera), capitalCent: cap, montoCent: tot, plan: m.plan, ultimoMetodo: 'Efectivo en dólares', terminadoEn: null, cuotas: [] } };
+    var c = { id: ++seq, prestamo: { numero: 1, fecha: new Date(HOY), fechaPrimera: new Date(m.primera), capitalCent: cap, montoCent: tot, plan: m.plan,
+      tasaTipo: m.tasaTipo || 'DOLAR_BCV', tasaManualCent: m.tasaTipo === 'MANUAL' ? m.tasaManualCent : null,
+      ultimoMetodo: 'Efectivo en dólares', terminadoEn: null, cuotas: [] } };
     for (var i = 0; i < n; i++) c.prestamo.cuotas.push(cuota(i + 1, addPeriodos(m.primera, i, m.plan)));
     Object.assign(c, datos);
     clientes.push(c);
@@ -1462,6 +1795,8 @@ function guardarForm(s) {
   } else {
     var cl = clientes.find(function (x) { return x.id === s.id; });
     Object.assign(cl, datos);
+    cl.prestamo.tasaTipo = m.tasaTipo || 'DOLAR_BCV';
+    cl.prestamo.tasaManualCent = m.tasaTipo === 'MANUAL' ? m.tasaManualCent : null;
     if (!m.bloqueado) {
       cl.prestamo.capitalCent = cap; cl.prestamo.montoCent = tot; cl.prestamo.plan = m.plan;
       cl.prestamo.fechaPrimera = new Date(m.primera);
@@ -1543,9 +1878,13 @@ function renderHojaNoPago() {
   var chips = [['0', 'No aumentar'], ['1', sinCortes('$ 2,00')], ['2', sinCortes('$ 5,00')], ['3', sinCortes('$ 10,00')], ['4', 'Otro monto']];
   var errOtro = hojaNoPago.chip === 4 && hojaNoPago.intentoError && recargoOtroValido(hojaNoPago.otroTexto) == null ? 'Escribe un monto válido.' : null;
   var vis = res.filas.slice(0, 4), rest = res.filas.length - vis.length;
+  var tasaValH = valorTasaPrestamo(c.prestamo);
+  var bsAntesH = bolivaresDe(res.debeAntes, tasaValH), bsDespH = bolivaresDe(res.debeDespues, tasaValH);
+  var finAntes = bsAntesH != null ? (' (' + fmtBs(bsAntesH) + ').') : '.';
+  var finDesp = bsDespH != null ? (' (' + fmtBs(bsDespH) + ').') : '.';
   var cierre = res.recargoCent > 0
-    ? sinCortes('Lo que debe pasa de ' + fmtM(res.debeAntes) + ' a ' + fmtM(res.debeDespues) + '.')
-    : sinCortes('Lo que debe sigue en ' + fmtM(res.debeAntes) + '.');
+    ? sinCortes('Lo que debe pasa de ' + fmtM(res.debeAntes) + ' a ' + fmtM(res.debeDespues) + finDesp)
+    : sinCortes('Lo que debe sigue en ' + fmtM(res.debeAntes) + finAntes);
 
   var capa = document.createElement('div');
   capa.className = 'hoja-capa';
@@ -1594,14 +1933,17 @@ function renderHojaNoPago() {
       }
       var finalRes = calcularCorrimientoDemo(c, recargoDeHoja(hojaNoPago));
       if (!finalRes) { cerrarHojaNoPago(); return; }
+      var antFechaObj = new Date(finalRes.objetivo.fecha);
       finalRes.actualizadas.forEach(function (u) {
         var q = c.prestamo.cuotas.find(function (x) { return x.n === u.n; });
         if (q) { q.desp = u.desp; q.fecha = u.fecha; q.recargoCent = u.recargoCent; }
       });
       cerrarHojaNoPago(); render();
-      mostrarToast(whatsappNoPago
-        ? 'Corrimiento guardado. El envío por WhatsApp llega en la etapa 5.'
-        : (finalRes.esMover ? 'Fecha movida en orden.' : 'No pagó registrado.'));
+      if (whatsappNoPago) {
+        abrirHojaWhatsapp(c.id, 1, antFechaObj);
+      } else {
+        mostrarToast(finalRes.esMover ? 'Fecha movida en orden.' : 'No pagó registrado.');
+      }
     }
   });
   var inpO = document.getElementById('hOtro');
@@ -1615,15 +1957,174 @@ function renderHojaNoPago() {
       var cards = capa.querySelectorAll('.cal-monto'), nvis = nres.filas.slice(0, 4);
       nvis.forEach(function (f2, i2) { if (cards[i2]) cards[i2].textContent = fmtM(f2.monto); });
       var parr = capa.querySelector('.cal-parr b');
-      if (parr) parr.textContent = nres.recargoCent > 0
-        ? sinCortes('Lo que debe pasa de ' + fmtM(nres.debeAntes) + ' a ' + fmtM(nres.debeDespues) + '.')
-        : sinCortes('Lo que debe sigue en ' + fmtM(nres.debeAntes) + '.');
+      if (parr) {
+        var nBsA = bolivaresDe(nres.debeAntes, tasaValH), nBsD = bolivaresDe(nres.debeDespues, tasaValH);
+        parr.textContent = nres.recargoCent > 0
+          ? sinCortes('Lo que debe pasa de ' + fmtM(nres.debeAntes) + ' a ' + fmtM(nres.debeDespues) + (nBsD != null ? ' (' + fmtBs(nBsD) + ').' : '.'))
+          : sinCortes('Lo que debe sigue en ' + fmtM(nres.debeAntes) + (nBsA != null ? ' (' + fmtBs(nBsA) + ').' : '.'));
+      }
     });
     inpO.addEventListener('blur', function () {
       var v = recargoOtroValido(inpO.value);
       if (v != null) { hojaNoPago.otroTexto = fmtNum(v); inpO.value = hojaNoPago.otroTexto; }
     });
   }
+}
+
+/* ========================= Hoja Tasa de esta deuda (21) ========================= */
+function abrirHojaTasaDeuda(opts) {
+  var st = {
+    nombre: opts.nombre || '',
+    montoCent: opts.montoCent,
+    tipo: opts.tipo || 'DOLAR_BCV',
+    manualTxt: opts.manualCent != null ? fmtNum(opts.manualCent) : (tasas.manual != null ? fmtNum(tasas.manual) : ''),
+    err: null
+  };
+  function renderH21() {
+    var prev = document.querySelector('.hoja-capa'); if (prev) prev.remove();
+    var sub;
+    if (st.nombre && st.montoCent != null) sub = st.nombre + ' debe ' + fmtM(st.montoCent) + '. Elige con qué tasa calcular los bolívares.';
+    else if (st.montoCent != null) sub = 'Esta deuda es de ' + fmtM(st.montoCent) + '. Elige con qué tasa calcular los bolívares.';
+    else sub = 'Elige con qué tasa calcular los bolívares.';
+
+    var fijos = [
+      ['DOLAR_BCV', 'Dólar BCV', tasas.dolarBcv],
+      ['EURO_BCV', 'Euro BCV', tasas.euroBcv],
+      ['USDT', 'USDT', tasas.usdt]
+    ];
+    var mCent = leerNumero(st.manualTxt);
+    var mBs = (st.montoCent != null && mCent != null && mCent > 0) ? bolivaresDe(st.montoCent, mCent) : null;
+
+    var capa = document.createElement('div');
+    capa.className = 'hoja-capa'; capa.setAttribute('role', 'dialog'); capa.setAttribute('aria-modal', 'true');
+    capa.innerHTML = '<div class="hoja-panel">' +
+      '<div class="hoja-manija"></div>' +
+      '<div class="hoja-tit">Tasa de esta deuda</div>' +
+      '<div class="hoja-sub">' + esc(sinCortes(sub)) + '</div>' +
+      '<div style="margin-top:12px;">' +
+        fijos.map(function (it) {
+          var disp = it[2] != null && it[2] > 0, sel = st.tipo === it[0], des = !disp && !sel;
+          var totBs = (st.montoCent != null && disp) ? fmtBs(bolivaresDe(st.montoCent, it[2])) : '';
+          return '<button type="button" class="opcion-radio' + (sel ? ' elegido' : '') + (des ? ' deshabilitado' : '') + '"' +
+            (des ? ' disabled' : (' data-h21="sel" data-t="' + it[0] + '"')) + '>' +
+            '<span class="circ-radio" aria-hidden="true"></span>' +
+            '<span class="txt"><div class="tit">' + esc(it[1]) + '</div>' +
+            '<div class="sub">' + (disp ? esc(sinCortes('Bs ' + fmtTasa(it[2]) + ' por dólar')) : 'Sin tasa') + '</div></span>' +
+            (totBs ? '<span class="der" style="color:#17211C;">' + esc(totBs) + '</span>' : '') + '</button>';
+        }).join('') +
+        '<button type="button" class="opcion-radio' + (st.tipo === 'MANUAL' ? ' elegido' : '') + '" data-h21="sel" data-t="MANUAL">' +
+          '<span class="circ-radio" aria-hidden="true"></span>' +
+          '<span class="txt"><div class="tit">Tasa manual</div></span>' +
+          '<span class="der" style="font-size:13px;">La escribes tú</span></button>' +
+      '</div>' +
+      (st.tipo === 'MANUAL' ? '<div class="campo" style="margin-top:12px;"><label class="etiqueta" for="h21Man">Bolívares por 1 dólar</label>' +
+        '<div class="prefijo-caja"><span class="prefijo">Bs' + NB + '</span><input id="h21Man" inputmode="decimal" autocomplete="off" placeholder="0,00" value="' + esc(st.manualTxt) + '"></div>' +
+        '<div id="h21Calc" class="ayuda-campo" style="color:#0F5A3C;font-weight:700;">' +
+          (st.montoCent != null ? esc(sinCortes(fmtM(st.montoCent) + ' × ' + (mCent > 0 ? fmtTasa(mCent) : '—') + ' = ' + (mBs != null ? fmtBs(mBs) : 'Bs —'))) : '') +
+        '</div>' +
+        (st.err ? '<div class="error-campo">' + esc(st.err) + '</div>' : '') + '</div>' : '') +
+      '<div class="nota-nopago" style="margin-top:12px;">Si cambias la tasa, las cuentas en bolívares se actualizan con la nueva tasa.</div>' +
+      '<button type="button" class="btn-confirmar-oscuro" data-h21="usar">Usar esta tasa</button>' +
+      '<button type="button" class="btn-cancelar-hoja" data-h21="cerrar">Cancelar</button>' +
+    '</div>';
+
+    document.querySelector('.pantalla.demo').appendChild(capa);
+    capa.addEventListener('mousedown', function (ev) { if (ev.target === capa) capa.remove(); });
+    capa.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-h21]'); if (!b) return;
+      var a = b.dataset.h21;
+      if (a === 'sel') { st.tipo = b.dataset.t; st.err = null; renderH21(); }
+      else if (a === 'cerrar') capa.remove();
+      else if (a === 'usar') {
+        var mVal = null;
+        if (st.tipo === 'MANUAL') {
+          mVal = leerNumero(st.manualTxt);
+          if (mVal == null || mVal <= 0 || mVal > 100000000) {
+            st.err = 'Escribe un número mayor que 0.'; renderH21(); return;
+          }
+        }
+        capa.remove();
+        opts.onAplicar(st.tipo, mVal);
+      }
+    });
+    var inp21 = document.getElementById('h21Man');
+    if (inp21) {
+      inp21.addEventListener('input', function () {
+        st.manualTxt = inp21.value; st.err = null;
+        var mv = leerNumero(st.manualTxt);
+        var calc = document.getElementById('h21Calc');
+        if (calc && st.montoCent != null) {
+          var mb = mv > 0 ? bolivaresDe(st.montoCent, mv) : null;
+          calc.textContent = sinCortes(fmtM(st.montoCent) + ' × ' + (mv > 0 ? fmtTasa(mv) : '—') + ' = ' + (mb != null ? fmtBs(mb) : 'Bs —'));
+        }
+      });
+      inp21.addEventListener('blur', function () {
+        var mv = leerNumero(inp21.value);
+        if (mv != null && mv > 0) { st.manualTxt = fmtNum(mv); inp21.value = st.manualTxt; }
+      });
+    }
+  }
+  renderH21();
+}
+
+/* ========================= Hoja Escribirle por WhatsApp (08) ========================= */
+function abrirHojaWhatsapp(clienteId, opcionInicial, fechaAnteriorObj) {
+  var c = clientes.find(function (x) { return x.id === clienteId; });
+  if (!c) return;
+  var p = c.prestamo, e = estadoDe(c), obj = objetivoDe(c), n = p.cuotas.length;
+  var nom = c.nombre.trim().split(/\s+/)[0] || c.nombre;
+  var op = opcionInicial != null ? opcionInicial : (e === 'ATRASADO' ? 1 : 0);
+  var saldoObj = cuotaSaldo(obj, p), tasaVal = valorTasaPrestamo(p);
+  var fCuota = (op === 1 && fechaAnteriorObj) ? fechaAnteriorObj : obj.fecha;
+
+  function textoDeOpcion(idx) {
+    if (idx === 0) return construirMensajeWa(plantillasWa.recordatorio, c.nombre, obj.n, n, saldoObj, tasaVal, obj.fecha, obj.fecha);
+    if (idx === 1) return construirMensajeWa(plantillasWa.atraso, c.nombre, obj.n, n, saldoObj, tasaVal, fCuota, obj.fecha);
+    return construirMensajeWa(plantillasWa.enBlanco, c.nombre, obj.n, n, saldoObj, tasaVal, obj.fecha, obj.fecha);
+  }
+  var st = { op: op, texto: textoDeOpcion(op), err: null };
+
+  function renderH08() {
+    var prev = document.querySelector('.hoja-capa'); if (prev) prev.remove();
+    var capa = document.createElement('div');
+    capa.className = 'hoja-capa'; capa.setAttribute('role', 'dialog'); capa.setAttribute('aria-modal', 'true');
+    var ops = [[0, 'Recordatorio de cuota'], [1, 'Cobro por atraso'], [2, 'Mensaje en blanco']];
+    capa.innerHTML = '<div class="hoja-panel">' +
+      '<div class="hoja-manija"></div>' +
+      '<div class="hoja-tit">Escribirle a ' + esc(nom) + '</div>' +
+      '<div class="hoja-sub">' + esc('WhatsApp · ' + fmtTelefono(c.telefono)) + '</div>' +
+      '<div style="margin-top:12px;">' + ops.map(function (it) {
+        var sel = st.op === it[0];
+        return '<button type="button" class="opcion-radio' + (sel ? ' elegido' : '') + '" style="min-height:48px;padding:10px 14px;" data-h08="op" data-idx="' + it[0] + '">' +
+          '<span class="circ-radio" aria-hidden="true"></span>' +
+          '<span class="txt"><div class="tit">' + esc(it[1]) + '</div></span></button>';
+      }).join('') + '</div>' +
+      '<div class="campo" style="margin-top:12px;"><label class="etiqueta" for="h08Txt">Vista previa del mensaje</label>' +
+        '<textarea class="caja-msg" id="h08Txt">' + esc(st.texto) + '</textarea></div>' +
+      '<button type="button" class="btn-confirmar-oscuro" style="background:#0F5A3C;" data-h08="abrir">' + ICON.chat + '<span style="margin-left:8px;">Abrir WhatsApp</span></button>' +
+      (st.err ? '<div class="error-campo" style="margin-top:8px;">' + esc(st.err) + '</div>' : '') +
+      '<div class="nota-nopago" style="text-align:center;">Se abre WhatsApp con el mensaje listo. Tú tocas enviar.</div>' +
+      '<button type="button" class="btn-cancelar-hoja" data-h08="cerrar">Cancelar</button>' +
+    '</div>';
+
+    document.querySelector('.pantalla.demo').appendChild(capa);
+    capa.addEventListener('mousedown', function (ev) { if (ev.target === capa) capa.remove(); });
+    capa.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-h08]'); if (!b) return;
+      var a = b.dataset.h08;
+      if (a === 'op') { st.op = +b.dataset.idx; st.texto = textoDeOpcion(st.op); st.err = null; renderH08(); }
+      else if (a === 'cerrar') capa.remove();
+      else if (a === 'abrir') {
+        var telWa = normalizarTelWa(c.telefono);
+        if (!telWa) { st.err = 'Revisa el teléfono de este deudor.'; renderH08(); return; }
+        capa.remove();
+        mostrarToast('En la app de teléfono abre WhatsApp con el mensaje listo para ' + fmtTelefono(c.telefono) + '.');
+      }
+    });
+    var tx = document.getElementById('h08Txt');
+    if (tx) tx.addEventListener('input', function () { st.texto = tx.value; });
+  }
+  renderH08();
 }
 
 /* ========================= diálogo ========================= */
@@ -1659,6 +2160,93 @@ document.querySelector('.pantalla.demo').addEventListener('click', function (e) 
   } else if (a === 'abrir-ficha') irEn({ v: 'ficha', id: +t.dataset.id });
   else if (a === 'ir-pago') irEn(pagoNuevo(+t.dataset.id));
   else if (a === 'no-pago') abrirHojaNoPago(+t.dataset.id);
+  else if (a === 'whatsapp') abrirHojaWhatsapp(+t.dataset.id);
+  else if (a === 'ir-tasas') irEn({ v: 'tasas' });
+  else if (a === 'ir-mensajes') irEn({ v: 'mensajes', rec: plantillasWa.recordatorio, atr: plantillasWa.atraso, bla: plantillasWa.enBlanco, ultimoCampo: 'msgRec' });
+  else if (a === 'ir-manual') irEn({ v: 'tasa-manual', txt: tasas.manual != null ? fmtNum(tasas.manual) : '', todas: false, err: null });
+  else if (a === 'actualizar-tasas') {
+    var ahoraD = new Date();
+    tasas.horaTxt = hora12(ahoraD.getHours(), ahoraD.getMinutes());
+    render();
+    mostrarToast('Tasas actualizadas.');
+  } else if (a === 'elegir-pred') {
+    tasas.predeterminada = t.dataset.tipo;
+    render();
+  } else if (a === 'pedir-todas-tasas') {
+    abrirDialogo('<h3>Usar en todas las deudas</h3><p>¿Cambiar todas las deudas activas a ' + esc(nombreTasa(tasas.predeterminada)) + '?</p>' +
+      '<div class="acciones-dialogo"><button class="boton-texto secundario" data-dlg="cancelar">Cancelar</button>' +
+      '<button class="boton-texto" data-dlg="confirmar-todas-tasas">Aplicar</button></div>');
+  } else if (a === 'partir-tasa' && s.v === 'tasa-manual') {
+    s.txt = fmtNum(+t.dataset.val); s.err = null;
+    var inpTM = document.getElementById('fTasaMan'); if (inpTM) inpTM.value = s.txt;
+    refrescarTasaManual(s);
+  } else if (a === 'toggle-man-todas' && s.v === 'tasa-manual') {
+    s.todas = !s.todas;
+    var swM = document.getElementById('swManTodas');
+    if (swM) {
+      swM.setAttribute('aria-checked', s.todas);
+      var pis = swM.querySelector('.switch-pista'); if (pis) pis.classList.toggle('on', s.todas);
+    }
+  } else if (a === 'guardar-tasa-man' && s.v === 'tasa-manual') {
+    var vM = leerNumero(s.txt);
+    if (vM == null || vM <= 0 || vM > 100000000) { s.err = 'Escribe un número mayor que 0.'; refrescarTasaManual(s); return; }
+    tasas.manual = vM; tasas.predeterminada = 'MANUAL';
+    if (s.todas) clientes.forEach(function (cl) {
+      var es = estadoDe(cl);
+      if (es !== 'TERMINADO' && es !== 'PERDIDO' && cl.prestamo.tasaTipo === 'MANUAL') cl.prestamo.tasaManualCent = vM;
+    });
+    atras();
+  } else if (a === 'ins-var' && s.v === 'mensajes') {
+    var cid = s.ultimoCampo || 'msgRec', elT = document.getElementById(cid);
+    if (elT) {
+      var stPos = elT.selectionStart != null ? elT.selectionStart : elT.value.length;
+      var enPos = elT.selectionEnd != null ? elT.selectionEnd : elT.value.length;
+      var vr = t.dataset.var;
+      elT.value = elT.value.slice(0, stPos) + vr + elT.value.slice(enPos);
+      var mapK = { msgRec: 'rec', msgAtr: 'atr', msgBla: 'bla' };
+      s[mapK[cid]] = elT.value;
+      elT.focus(); elT.setSelectionRange(stPos + vr.length, stPos + vr.length);
+    }
+  } else if (a === 'guardar-msgs' && s.v === 'mensajes') {
+    var okM = true;
+    [['rec', 'em-rec'], ['atr', 'em-atr'], ['bla', 'em-bla']].forEach(function (par) {
+      var eEl = document.getElementById(par[1]);
+      if (!s[par[0]].trim()) { okM = false; if (eEl) { eEl.hidden = false; eEl.textContent = 'Escribe el mensaje.'; } }
+      else if (eEl) eEl.hidden = true;
+    });
+    if (!okM) return;
+    plantillasWa.recordatorio = s.rec; plantillasWa.atraso = s.atr; plantillasWa.enBlanco = s.bla;
+    atras();
+  } else if (a === 'pedir-orig-msgs' && s.v === 'mensajes') {
+    abrirDialogo('<p>¿Volver a los textos originales? Se pierden tus cambios.</p>' +
+      '<div class="acciones-dialogo"><button class="boton-texto secundario" data-dlg="cancelar">Cancelar</button>' +
+      '<button class="boton-texto" data-dlg="confirmar-orig-msgs">Volver a los originales</button></div>');
+  } else if (a === 'tasa-form' && s.v === 'form') {
+    var nForm = (s.m.nombre.trim() + ' ' + s.m.apellido.trim()).trim();
+    var mForm = totalCents(s); if (s.m.bloqueado) { var clf = clientes.find(function (x) { return x.id === s.id; }); if (clf) mForm = debe(clf); }
+    abrirHojaTasaDeuda({
+      nombre: nForm,
+      montoCent: (mForm != null && mForm > 0) ? mForm : null,
+      tipo: s.m.tasaTipo,
+      manualCent: s.m.tasaManualCent,
+      onAplicar: function (tp, mc) { s.m.tasaTipo = tp; s.m.tasaManualCent = mc; refrescarForm(s); }
+    });
+  } else if (a === 'tasa-ficha') {
+    var cf = clientes.find(function (x) { return x.id === +t.dataset.id; });
+    if (cf) abrirHojaTasaDeuda({
+      nombre: cf.nombre + ' ' + cf.apellido,
+      montoCent: debe(cf),
+      tipo: cf.prestamo.tasaTipo,
+      manualCent: cf.prestamo.tasaManualCent,
+      onAplicar: function (tp, mc) {
+        cf.prestamo.tasaTipo = tp; cf.prestamo.tasaManualCent = mc;
+        render();
+        mostrarToast('Tasa de la deuda actualizada.');
+      }
+    });
+  } else if (a === 'sel-tasa-pago' && s.v === 'pago') {
+    s.tasaIdx = +t.dataset.idx; refrescarRegistrarPago(s);
+  }
   else if (a === 'nuevo') irEn(formNuevo(null));
   else if (a === 'editar') irEn(formNuevo(+t.dataset.id));
   else if (a === 'atras') atras();
@@ -1734,6 +2322,23 @@ document.querySelector('.pantalla.demo').addEventListener('click', function (e) 
     cerrarDialogo(); mostrarToast('En la app real exporta la imagen del comprobante en alta calidad.');
   } else if (d === 'demo-pdf') {
     cerrarDialogo(); mostrarToast('En la app real genera el PDF del comprobante listo para compartir.');
+  } else if (d === 'confirmar-todas-tasas') {
+    cerrarDialogo();
+    clientes.forEach(function (cl) {
+      var es = estadoDe(cl);
+      if (es !== 'TERMINADO' && es !== 'PERDIDO') {
+        cl.prestamo.tasaTipo = tasas.predeterminada;
+        cl.prestamo.tasaManualCent = tasas.predeterminada === 'MANUAL' ? tasas.manual : null;
+      }
+    });
+    mostrarToast('Tasa aplicada a todas las deudas activas.');
+  } else if (d === 'confirmar-orig-msgs') {
+    cerrarDialogo();
+    plantillasWa = { recordatorio: PLANTILLAS_ORIG.recordatorio, atraso: PLANTILLAS_ORIG.atraso, enBlanco: PLANTILLAS_ORIG.enBlanco };
+    if (s.v === 'mensajes') {
+      s.rec = plantillasWa.recordatorio; s.atr = plantillasWa.atraso; s.bla = plantillasWa.enBlanco;
+      render();
+    }
   } else cerrarDialogo();
 });
 

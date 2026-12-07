@@ -1,6 +1,6 @@
 # Avance · Vitrina navegable
 
-Repo: `E:\APPS\Mi Cartera App\web` (rama `main`). Entrega: `docs/index.html` **v0.5.1** en un solo fichero
+Repo: `E:\APPS\Mi Cartera App\web` (rama `main`). Entrega: `docs/index.html` **v0.6.0** en un solo fichero
 (CSS y JS inline, sin CDN).
 
 ## Estado
@@ -18,6 +18,10 @@ Repo: `E:\APPS\Mi Cartera App\web` (rama `main`). Entrega: `docs/index.html` **v
   - Vista **Avances** y pie actualizados a `v0.5.0` (etapa 4 completada, etapa 5 siguiente, sin APK por orden del dueño).
 - [x] **v0.5.1 (ajuste visual en Hoy, 2026-12-07)**:
   - Reubicado `+ Nuevo deudor` en el encabezado de **Hoy (04)** (en línea propia junto a `Hoy`, debajo de la fecha y la campana), quitando el flotante superpuesto para que no quede atravesado sobre las tarjetas al hacer scroll en desktop ni en celular.
+- [x] **v0.6.0 (Etapa 5 · Tasas en vivo, bolívares y WhatsApp, 2026-12-07)**:
+  - Tarjeta de tasas (`Dólar BCV`, `Euro BCV`, `USDT`) en **Hoy (04)**, conversión a bolívares en Hoy, Deudores, Nuevo/Editar deudor, Ficha, Registrar pago, Hoja No pagó y Voucher.
+  - Pantallas completas **Tasas del dólar y euro (19)**, **Tasa manual (22)** y **Mensajes de WhatsApp (20)** accesibles desde Hoy y Ajustes (con subtítulos reales en 12).
+  - Hojas inferiores **Tasa de esta deuda (21)** en 06/07 y **Escribirle por WhatsApp (08)** desde el globo de Hoy (04), botón `WhatsApp` en Ficha (07) e interruptor activo en Hoja No pagó (10).
 
 ## Datos de ejemplo fijados (hoy de la demo = lun 7 dic 2026)
 
