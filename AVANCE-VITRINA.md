@@ -1,17 +1,21 @@
 # Avance · Vitrina navegable
 
-Repo: `E:\APPS\Mi Cartera App\web` (rama `main`). Entrega: `docs/index.html` **v0.4.1** en un solo fichero
+Repo: `E:\APPS\Mi Cartera App\web` (rama `main`). Entrega: `docs/index.html` **v0.5.0** en un solo fichero
 (CSS y JS inline, sin CDN).
 
 ## Estado
 
 - [x] v0.3.1 (Etapa 2): demo navegable, Deudores 05 con buscador/filtros, Ficha 07 base, formulario 06 interactivo y Ajustes 12.
-- [x] **v0.4.0 (Etapa 3 · Cobros, 2026-12-07)**:
+- [x] **v0.4.1 (Etapa 3 · Cobros, 2026-12-07)**:
   - Arranque directo en la pestaña **Hoy (04)** igual que la app real: cabecera con fecha larga y campana, tarjeta verde `Te deben en total` (tocar abre Deudores), tarjeta blanca `Cobrado en diciembre`, secciones `Toca cobrar hoy` y `Atrasados` con totales y botón `Registrar pago`, más botón flotante `+ Nuevo deudor`.
   - Pantalla **Registrar pago (09)** completa: monto en dólares (validación `.` sin romper ni volverse 0), botones rápidos (`Esta cuota`, `2 cuotas`, `Todo`), 6 formas de pago, selector de tasa para bolívares (`Otra tasa` con cálculo en vivo `Paga en bolívares`), referencia con mínimo 4 caracteres alfanuméricos, fecha del pago y `Guardar y crear voucher`.
   - Pantalla **Voucher (11)** fiel a B10: `Pago registrado` / `Voucher`, `N.º 0001` en adelante sin reciclar números, `ANULADO` cuando aplica, monto, resumen exacto de cuotas, método, referencia `****XXXX`, bolívares/tasa, pagado hasta hoy, saldo restante, próxima cuota, botones de compartir con aviso de demo y `Listo`.
   - **Ficha (07)** actualizada: botón real `Registrar pago` en la próxima cuota, mensaje `Terminó de pagar el ...` al saldar, segunda línea de cuotas pagadas/con abono y diálogo de pagos por cuota con `Ver voucher` y `Anular pago`.
-  - Vista **Avances** y pie actualizados a `v0.4.0` (etapa 3 completada, etapa 4 siguiente).
+  - Vista **Avances** y pie actualizados (`d7dfb39`).
+- [x] **v0.5.0 (Etapa 4 · No pagó y Mover fecha, 2026-12-07)**:
+  - Botones `No pagó` / `Mover fecha` en **Hoy (04)** (en fila igualada con `Registrar pago`) y en **Ficha (07)** debajo de `Registrar pago` cuando la cuota es de hoy o atrasada.
+  - Hoja inferior **No pagó (10)** interactiva: título exacto según el caso, 5 chips de recargo (`No aumentar`, `$ 2,00`, `$ 5,00`, `$ 10,00`, `Otro monto` validado entre `$ 0,01` y `$ 1.000,00`), tarjeta `Así queda el calendario` con fechas tachadas y montos actualizados en vivo, interruptor `Escribirle por WhatsApp al guardar` (el envío por WhatsApp se activa en etapa 5), y guardado que corre fechas en orden sin juntar cuotas.
+  - Vista **Avances** y pie actualizados a `v0.5.0` (etapa 4 completada, etapa 5 siguiente, sin APK por orden del dueño).
 
 ## Datos de ejemplo fijados (hoy de la demo = lun 7 dic 2026)
 

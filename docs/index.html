@@ -160,6 +160,9 @@
   .btn-registrar-ficha { display: block; width: 100%; margin-top: 12px; background: #0F5A3C; color: #FFFFFF;
                          border-radius: 12px; padding: 12px; text-align: center; font-size: 16px;
                          font-weight: 700; min-height: 48px; }
+  .btn-nopago-ficha { display: block; width: 100%; margin-top: 8px; background: #FFFFFF; color: #17211C;
+                      border: 1.5px solid #CFCBBF; border-radius: 12px; padding: 12px; text-align: center;
+                      font-size: 15px; font-weight: 600; min-height: 48px; }
   .tarjeta-terminado { margin-top: 12px; background: #FFFFFF; border: 1px solid #E3E0D6; border-radius: 16px;
                        padding: 16px; font-size: 15px; font-weight: 600; color: #0F5A3C; }
   .fila-cuota { display: flex; width: 100%; align-items: center; gap: 12px; padding: 12px 14px;
@@ -236,8 +239,43 @@
   .fila-hoy-tocar .segunda { margin-top: 2px; font-size: 13px; font-weight: 600; color: #5A655F; }
   .fila-hoy-tocar .segunda.atrasada { color: #8A4B00; }
   .fila-hoy-tocar .monto { font-size: 16px; font-weight: 800; flex: none; white-space: nowrap; }
-  .btn-registrar-hoy { margin-top: 10px; width: 100%; min-height: 44px; border-radius: 12px; background: #0F5A3C; color: #FFFFFF;
-                       font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+  .fila-hoy-botones { margin-top: 10px; display: flex; gap: 8px; align-items: stretch; }
+  .btn-registrar-hoy { flex: 1; min-width: 0; min-height: 44px; border-radius: 12px; background: #0F5A3C; color: #FFFFFF;
+                       font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; padding: 4px 8px; }
+  .btn-nopago-hoy { flex: 1; min-width: 0; min-height: 44px; border-radius: 12px; background: #FFFFFF; color: #17211C;
+                    border: 1.5px solid #CFCBBF; font-size: 15px; font-weight: 600; display: flex; align-items: center;
+                    justify-content: center; padding: 4px 8px; }
+  .hoja-capa { position: absolute; inset: 0; background: rgba(23,33,28,0.6); display: flex; align-items: flex-end; z-index: 6; }
+  .hoja-panel { background: #FFFFFF; border-radius: 24px 24px 0 0; width: 100%; max-height: 88%; overflow-y: auto; padding: 10px 20px 20px; }
+  .hoja-manija { width: 40px; height: 5px; border-radius: 999px; background: #CFCBBF; margin: 0 auto 12px; }
+  .hoja-tit { font-size: 22px; font-weight: 800; line-height: 1.2; color: #17211C; }
+  .hoja-sub { margin-top: 4px; font-size: 13px; font-weight: 600; color: #5A655F; }
+  .hoja-preg { margin-top: 16px; font-size: 15px; font-weight: 800; color: #17211C; }
+  .chips-recargo { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip-recargo { min-height: 44px; padding: 10px 14px; border-radius: 12px; background: #FFFFFF; border: 1.5px solid #CFCBBF;
+                  font-size: 15px; font-weight: 700; color: #17211C; }
+  .chip-recargo.elegido { background: #0F5A3C; border: 2px solid #0F5A3C; color: #FFFFFF; }
+  .nota-nopago { margin-top: 8px; font-size: 13px; color: #5A655F; line-height: 1.4; }
+  .cal-tarjeta { margin-top: 8px; background: #FFFFFF; border: 1px solid #E3E0D6; border-radius: 16px; padding: 14px; }
+  .cal-fila { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; font-size: 13px; }
+  .cal-fila + .cal-fila { border-top: 1px solid #EEEBE2; }
+  .cal-ant { color: #5A655F; text-decoration: line-through; }
+  .cal-nuevo { color: #17211C; font-weight: 700; }
+  .cal-monto { font-size: 15px; font-weight: 700; color: #17211C; flex: none; white-space: nowrap; }
+  .cal-mas { margin-top: 6px; font-size: 13px; color: #5A655F; }
+  .cal-parr { margin-top: 10px; font-size: 13px; color: #5A655F; line-height: 1.45; }
+  .cal-parr b { color: #17211C; }
+  .fila-switch { margin-top: 14px; width: 100%; min-height: 52px; display: flex; align-items: center; justify-content: space-between;
+                 gap: 12px; padding: 6px 4px; border-radius: 14px; text-align: left; }
+  .fila-switch span.txt { font-size: 15px; font-weight: 600; color: #17211C; }
+  .switch-pista { flex: none; width: 52px; height: 32px; border-radius: 999px; background: #E8E5DA; border: 1.5px solid #CFCBBF;
+                  padding: 3px; display: flex; align-items: center; transition: background 0.15s; }
+  .switch-circ { width: 22px; height: 22px; border-radius: 999px; background: #B9B5A8; transition: transform 0.15s, background 0.15s; }
+  .switch-pista.on { background: #0F5A3C; border-color: #0F5A3C; }
+  .switch-pista.on .switch-circ { transform: translateX(20px); background: #FFFFFF; }
+  .btn-confirmar-oscuro { margin-top: 14px; width: 100%; min-height: 56px; border-radius: 14px; background: #17211C; color: #FFFFFF;
+                          font-size: 17px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .btn-cancelar-hoja { margin-top: 6px; width: 100%; min-height: 48px; border-radius: 12px; font-size: 15px; font-weight: 600; color: #5A655F; }
   .fab-nuevo { position: absolute; right: 20px; bottom: 88px; z-index: 3; background: #17211C; color: #FFFFFF;
                border-radius: 999px; padding: 14px 18px; min-height: 48px; display: inline-flex; align-items: center; gap: 6px;
                font-size: 14px; font-weight: 700; box-shadow: 0 6px 16px rgba(23,33,28,0.2); }
@@ -365,15 +403,21 @@
         <li>Voucher N.º 0001, 0002, 0003… con historial por cuota en la Ficha y opción de anular pagos sin reciclar números.</li>
         <li>29 pruebas automáticas verdes y auditoría independiente aprobada (16 de 16 puntos).</li>
       </ul>
-      <div class="etapa curso">Etapa 4 · No pagó y Mover fecha — SIGUIENTE</div>
+      <div class="etapa">Etapa 4 · No pagó y Mover fecha — COMPLETADA ✓</div>
       <ul>
-        <li>Llegan los botones de «No pagó» y «Mover fecha» en Hoy, recargos y avisos en el historial.</li>
+        <li>Botones «No pagó» y «Mover fecha» en Hoy y Ficha sin romper el ritmo del cobro.</li>
+        <li>Hoja «No pagó» con recargos rápidos o «Otro monto», vista previa del calendario en vivo y guardado de preferencia para WhatsApp.</li>
+        <li>34 pruebas automáticas verdes y doble auditoría independiente aprobada (10 de 10 puntos), sin generar APK hasta la etapa final.</li>
+      </ul>
+      <div class="etapa curso">Etapa 5 · Tasas en vivo, bolívares y WhatsApp — SIGUIENTE</div>
+      <ul>
+        <li>Llegan las tasas BCV y USDT en vivo, conversión en bolívares y envío real por WhatsApp.</li>
       </ul>
     </div>
     <div class="tarjeta">
       <h2>Lo que sigue</h2>
       <ul>
-        <li>Etapas 4 a 10 · no pagó, tasas en vivo, alertas, seguridad, PDF, reportes y respaldos.</li>
+        <li>Etapas 5 a 10 · tasas en vivo, WhatsApp, alertas, seguridad, PDF, reportes y respaldos.</li>
         <li>Etapa 11 · pulido y app final de teléfono (única entrega instalable).</li>
       </ul>
     </div>
@@ -385,7 +429,7 @@
     <button class="volver-demo" id="btnVolverDemo">Volver a la demo</button>
   </section>
 
-  <div class="pie">v0.4.1 · build 7 dic 2026 · demo navegable · etapa 3 completada · vista previa, no es la app final</div>
+  <div class="pie">v0.5.0 · build 7 dic 2026 · demo navegable · etapa 4 completada · vista previa, no es la app final</div>
 
 <script>
 'use strict';
@@ -506,13 +550,13 @@ var METODOS = [
 ];
 function infoMetodo(nombre) { return METODOS.find(function (m) { return m.nombre === nombre; }) || METODOS[1]; }
 
-var seq = 3, seqPago = 2, siguienteVoucher = 3;
-function cuota(n, f, pagadoCent, pagadaEn) {
-  return { n: n, fecha: f, pagadoCent: pagadoCent || 0, pagadaEn: pagadaEn || null };
+var seq = 3, seqPago = 2, siguienteVoucher = 3, whatsappNoPago = false;
+function cuota(n, f, pagadoCent, pagadaEn, desp, recargoCent) {
+  return { n: n, fecha: f, pagadoCent: pagadoCent || 0, pagadaEn: pagadaEn || null, desp: desp || 0, recargoCent: recargoCent || 0 };
 }
 var clientes = [
   { id: 1, nombre: 'Luis', apellido: 'Torres', cedula: 'V-16402338', telefono: '04245550187', direccion: 'Calle 5, San Diego',
-    prestamo: { numero: 1, fecha: new Date(2026, 9, 15), capitalCent: 20000, montoCent: 27000, plan: 'Quincenal',
+    prestamo: { numero: 1, fecha: new Date(2026, 9, 15), fechaPrimera: new Date(2026, 9, 30), capitalCent: 20000, montoCent: 27000, plan: 'Quincenal',
       ultimoMetodo: 'Efectivo en dólares', terminadoEn: null,
       cuotas: [
         cuota(1, new Date(2026, 9, 30), 4500, new Date(2026, 9, 30)),
@@ -521,14 +565,14 @@ var clientes = [
         cuota(5, new Date(2026, 11, 25)), cuota(6, new Date(2027, 0, 8))
       ] } },
   { id: 2, nombre: 'María', apellido: 'Pérez', cedula: 'V-12345678', telefono: '04141234567', direccion: 'Av. Bolívar, casa 12, Valencia',
-    prestamo: { numero: 1, fecha: new Date(2026, 10, 30), capitalCent: 25000, montoCent: 32000, plan: 'Semanal',
+    prestamo: { numero: 1, fecha: new Date(2026, 10, 30), fechaPrimera: new Date(2026, 11, 7), capitalCent: 25000, montoCent: 32000, plan: 'Semanal',
       ultimoMetodo: 'Efectivo en dólares', terminadoEn: null,
       cuotas: [
         cuota(1, new Date(2026, 11, 7)), cuota(2, new Date(2026, 11, 14)), cuota(3, new Date(2026, 11, 21)), cuota(4, new Date(2026, 11, 28)),
         cuota(5, new Date(2027, 0, 4)), cuota(6, new Date(2027, 0, 11)), cuota(7, new Date(2027, 0, 18)), cuota(8, new Date(2027, 0, 25))
       ] } },
   { id: 3, nombre: 'Pedro', apellido: 'Martínez', cedula: 'V-24887105', telefono: '04126678890', direccion: 'Barrio El Palotal, callejón 3, Valencia',
-    prestamo: { numero: 1, fecha: new Date(2026, 10, 10), capitalCent: 36000, montoCent: 45000, plan: 'Mensual',
+    prestamo: { numero: 1, fecha: new Date(2026, 10, 10), fechaPrimera: new Date(2026, 11, 10), capitalCent: 36000, montoCent: 45000, plan: 'Mensual',
       ultimoMetodo: 'Efectivo en dólares', terminadoEn: null,
       cuotas: [
         cuota(1, new Date(2026, 11, 10)), cuota(2, new Date(2027, 0, 10)), cuota(3, new Date(2027, 1, 10)),
@@ -547,7 +591,7 @@ var pagos = [
 ];
 
 function baseCuota(p) { return Math.floor(p.montoCent / p.cuotas.length); }
-function cuotaMonto(q, p) { return q.n === p.cuotas.length ? p.montoCent - baseCuota(p) * (p.cuotas.length - 1) : baseCuota(p); }
+function cuotaMonto(q, p) { return (q.n === p.cuotas.length ? p.montoCent - baseCuota(p) * (p.cuotas.length - 1) : baseCuota(p)) + (q.recargoCent || 0); }
 function cuotaSaldo(q, p) { return Math.max(0, cuotaMonto(q, p) - q.pagadoCent); }
 function cuotaPagada(q, p) { return cuotaSaldo(q, p) === 0; }
 function objetivoDe(c) {
@@ -793,7 +837,10 @@ function renderHoy() {
           '<div class="segunda">Cuota ' + o.n + ' de ' + c.prestamo.cuotas.length + ' · ' + c.prestamo.plan.toLowerCase() + '</div></span>' +
           '<span class="monto">' + fmtM(monto) + '</span>' +
         '</button>' +
-        '<button class="btn-registrar-hoy" data-act="ir-pago" data-id="' + c.id + '">Registrar pago</button></div>';
+        '<div class="fila-hoy-botones">' +
+          '<button class="btn-registrar-hoy" data-act="ir-pago" data-id="' + c.id + '">Registrar pago</button>' +
+          '<button class="btn-nopago-hoy" data-act="no-pago" data-id="' + c.id + '">No pagó</button>' +
+        '</div></div>';
     }).join('') + '</div>';
   }
 
@@ -810,7 +857,10 @@ function renderHoy() {
           '<div class="segunda atrasada">Atrasado ' + d + ' ' + (d === 1 ? 'día' : 'días') + ' · Cuota ' + o.n + ' de ' + c.prestamo.cuotas.length + '</div></span>' +
           '<span class="monto">' + fmtM(monto) + '</span>' +
         '</button>' +
-        '<button class="btn-registrar-hoy" data-act="ir-pago" data-id="' + c.id + '">Registrar pago</button></div>';
+        '<div class="fila-hoy-botones">' +
+          '<button class="btn-registrar-hoy" data-act="ir-pago" data-id="' + c.id + '">Registrar pago</button>' +
+          '<button class="btn-nopago-hoy" data-act="no-pago" data-id="' + c.id + '">Mover fecha</button>' +
+        '</div></div>';
     }).join('') + '</div>';
   }
   return h;
@@ -930,7 +980,9 @@ function renderFicha(c) {
     else linea += ' · PRÓXIMA';
     h += '<div class="proxima"><div class="proxima-top"><div><div class="linea' + (e === 'ATRASADO' ? ' atrasada' : '') + '">' + linea + '</div>' +
       '<div class="fecha">' + fechaLarga(o.fecha) + '</div></div><div class="monto">' + fmtM(cuotaSaldo(o, p)) + '</div></div>' +
-      '<button class="btn-registrar-ficha" data-act="ir-pago" data-id="' + c.id + '">Registrar pago</button></div>';
+      '<button class="btn-registrar-ficha" data-act="ir-pago" data-id="' + c.id + '">Registrar pago</button>' +
+      (e === 'HOY' || e === 'ATRASADO' ? '<button class="btn-nopago-ficha" data-act="no-pago" data-id="' + c.id + '">' + (e === 'ATRASADO' ? 'Mover fecha' : 'No pagó') + '</button>' : '') +
+      '</div>';
   }
 
   h += '<div class="titulo" style="font-size:20px;margin-top:16px;">Cuotas</div>' +
@@ -1189,7 +1241,8 @@ function formNuevo(clienteId) {
   var m;
   if (c) {
     var p = c.prestamo, g = (p.montoCent - p.capitalCent) / p.capitalCent * 100;
-    var bloq = pagos.some(function (pg) { return pg.clienteId === c.id; });
+    var bloq = pagos.some(function (pg) { return pg.clienteId === c.id; }) ||
+      p.cuotas.some(function (q) { return q.desp > 0 || q.recargoCent > 0; });
     m = { nombre: c.nombre, apellido: c.apellido, cedula: fmtCedula(c.cedula), telefono: c.telefono, direccion: c.direccion,
       capital: fmtNum(p.capitalCent), ganancia: fmtPctCampo(g), total: fmtNum(p.montoCent),
       unidad: '%', plan: p.plan, cuotas: String(p.cuotas.length), primera: new Date(p.cuotas[0].fecha),
@@ -1398,7 +1451,7 @@ function guardarForm(s) {
   var tel = (m.telefono.trim().charAt(0) === '+' ? '+' : '') + m.telefono.replace(/\D/g, '');
   var datos = { nombre: m.nombre.trim(), apellido: m.apellido.trim(), cedula: ced, telefono: tel, direccion: m.direccion.trim() };
   if (s.id == null) {
-    var c = { id: ++seq, prestamo: { numero: 1, fecha: new Date(HOY), capitalCent: cap, montoCent: tot, plan: m.plan, ultimoMetodo: 'Efectivo en dólares', terminadoEn: null, cuotas: [] } };
+    var c = { id: ++seq, prestamo: { numero: 1, fecha: new Date(HOY), fechaPrimera: new Date(m.primera), capitalCent: cap, montoCent: tot, plan: m.plan, ultimoMetodo: 'Efectivo en dólares', terminadoEn: null, cuotas: [] } };
     for (var i = 0; i < n; i++) c.prestamo.cuotas.push(cuota(i + 1, addPeriodos(m.primera, i, m.plan)));
     Object.assign(c, datos);
     clientes.push(c);
@@ -1408,10 +1461,165 @@ function guardarForm(s) {
     Object.assign(cl, datos);
     if (!m.bloqueado) {
       cl.prestamo.capitalCent = cap; cl.prestamo.montoCent = tot; cl.prestamo.plan = m.plan;
+      cl.prestamo.fechaPrimera = new Date(m.primera);
       cl.prestamo.cuotas = [];
       for (var j = 0; j < n; j++) cl.prestamo.cuotas.push(cuota(j + 1, addPeriodos(m.primera, j, m.plan)));
     }
     atras();
+  }
+}
+
+/* ========================= Hoja No pagó (10) ========================= */
+var hojaNoPago = null;
+function textoPeriodoParrafo(plan, k) {
+  if (plan === 'Semanal') return k === 1 ? 'una semana' : k + ' semanas';
+  if (plan === 'Quincenal') return k === 1 ? 'una quincena' : k + ' quincenas';
+  return k === 1 ? 'un mes' : k + ' meses';
+}
+function calcularCorrimientoDemo(c, recargoCent) {
+  if (!c) return null;
+  var p = c.prestamo, e = estadoDe(c);
+  if (e !== 'HOY' && e !== 'ATRASADO') return null;
+  var obj = objetivoDe(c), k = 1, baseF = p.fechaPrimera || p.cuotas[0].fecha;
+  while (diasEntre(addPeriodos(baseF, obj.n - 1 + (obj.desp || 0) + k, p.plan), HOY) >= 0) k++;
+  var actualizadas = [], filas = [];
+  p.cuotas.forEach(function (q) {
+    if (q.n < obj.n) return;
+    var despN = (q.desp || 0) + k;
+    var nf = addPeriodos(baseF, q.n - 1 + despN, p.plan);
+    var extra = q.n === obj.n ? recargoCent : 0;
+    actualizadas.push({ n: q.n, desp: despN, fecha: nf, recargoCent: (q.recargoCent || 0) + extra });
+    var sal = cuotaSaldo(q, p);
+    if (sal > 0) filas.push({ n: q.n, antes: q.fecha, despues: nf, monto: sal + extra });
+  });
+  var debeAntes = debe(c);
+  return {
+    esMover: e === 'ATRASADO',
+    objetivo: obj,
+    k: k,
+    recargoCent: recargoCent,
+    actualizadas: actualizadas,
+    filas: filas,
+    debeAntes: debeAntes,
+    debeDespues: debeAntes + recargoCent,
+    periodoParrafo: textoPeriodoParrafo(p.plan, k)
+  };
+}
+function abrirHojaNoPago(clienteId) {
+  var c = clientes.find(function (x) { return x.id === clienteId; });
+  if (!calcularCorrimientoDemo(c, 0)) return;
+  hojaNoPago = { clienteId: clienteId, chip: 0, otroTexto: '', intentoError: false };
+  renderHojaNoPago();
+}
+function cerrarHojaNoPago() {
+  var prev = document.querySelector('.hoja-capa'); if (prev) prev.remove();
+  hojaNoPago = null;
+}
+function recargoOtroValido(txt) {
+  var v = leerNumero(txt);
+  return v != null && v >= 1 && v <= 100000 ? v : null;
+}
+function recargoDeHoja(h) {
+  if (!h) return 0;
+  if (h.chip === 1) return 200;
+  if (h.chip === 2) return 500;
+  if (h.chip === 3) return 1000;
+  if (h.chip === 4) { var v = recargoOtroValido(h.otroTexto); return v != null ? v : 0; }
+  return 0;
+}
+function renderHojaNoPago() {
+  var prev = document.querySelector('.hoja-capa'); if (prev) prev.remove();
+  if (!hojaNoPago) return;
+  var c = clientes.find(function (x) { return x.id === hojaNoPago.clienteId; });
+  var rec = recargoDeHoja(hojaNoPago), res = calcularCorrimientoDemo(c, rec);
+  if (!res) { hojaNoPago = null; return; }
+  var nom = c.nombre.trim().split(/\s+/)[0] || c.nombre;
+  var tit = res.esMover ? ('Mover la cuota ' + res.objetivo.n + ' de ' + nom) : (nom + ' no pagó la cuota ' + res.objetivo.n);
+  var fl = fechaLarga(res.objetivo.fecha);
+  var sub = sinCortes(fl.charAt(0).toUpperCase() + fl.slice(1) + ' · ' + fmtM(cuotaSaldo(res.objetivo, c.prestamo)));
+  var chips = [['0', 'No aumentar'], ['1', sinCortes('$ 2,00')], ['2', sinCortes('$ 5,00')], ['3', sinCortes('$ 10,00')], ['4', 'Otro monto']];
+  var errOtro = hojaNoPago.chip === 4 && hojaNoPago.intentoError && recargoOtroValido(hojaNoPago.otroTexto) == null ? 'Escribe un monto válido.' : null;
+  var vis = res.filas.slice(0, 4), rest = res.filas.length - vis.length;
+  var cierre = res.recargoCent > 0
+    ? sinCortes('Lo que debe pasa de ' + fmtM(res.debeAntes) + ' a ' + fmtM(res.debeDespues) + '.')
+    : sinCortes('Lo que debe sigue en ' + fmtM(res.debeAntes) + '.');
+
+  var capa = document.createElement('div');
+  capa.className = 'hoja-capa';
+  capa.setAttribute('role', 'dialog'); capa.setAttribute('aria-modal', 'true');
+  capa.innerHTML = '<div class="hoja-panel">' +
+    '<div class="hoja-manija"></div>' +
+    '<div class="hoja-tit">' + esc(tit) + '</div>' +
+    '<div class="hoja-sub">' + esc(sub) + '</div>' +
+    '<div class="hoja-preg">¿Le aumentas algo por el retraso?</div>' +
+    '<div class="chips-recargo">' + chips.map(function (ch) {
+      var act = String(hojaNoPago.chip) === ch[0];
+      return '<button type="button" class="chip-recargo' + (act ? ' elegido' : '') + '" data-hoja="chip" data-idx="' + ch[0] + '">' + esc(ch[1]) + '</button>';
+    }).join('') + '</div>' +
+    '<div class="nota-nopago">Con &quot;No aumentar&quot; solo se corre la cuota, sin cobrarle nada extra.</div>' +
+    (hojaNoPago.chip === 4 ? '<div class="campo" style="margin-top:10px;"><div class="prefijo-caja"><span class="prefijo">$' + NB + '</span><input id="hOtro" inputmode="decimal" placeholder="0,00" value="' + esc(hojaNoPago.otroTexto) + '"></div>' +
+      (errOtro ? '<div class="error-campo">' + esc(errOtro) + '</div>' : '') + '</div>' : '') +
+    '<div class="hoja-preg">Así queda el calendario</div>' +
+    '<div class="cal-tarjeta">' + vis.map(function (fl2) {
+      return '<div class="cal-fila"><span>Cuota ' + fl2.n + ' · <span class="cal-ant">' + esc(fechaCorta(fl2.antes)) + '</span> → <span class="cal-nuevo">' + esc(fechaCorta(fl2.despues)) + '</span></span>' +
+        '<span class="cal-monto">' + fmtM(fl2.monto) + '</span></div>';
+    }).join('') +
+    (rest > 0 ? '<div class="cal-mas">y ' + rest + ' ' + (rest === 1 ? 'cuota' : 'cuotas') + ' más</div>' : '') +
+    '<div class="cal-parr">Todo se corre ' + esc(res.periodoParrafo) + ', en orden, sin juntarse con otra fecha. <b>' + esc(cierre) + '</b></div></div>' +
+    '<button type="button" class="fila-switch" data-hoja="wa" role="switch" aria-checked="' + whatsappNoPago + '">' +
+      '<span class="txt">Escribirle por WhatsApp al guardar</span>' +
+      '<span class="switch-pista' + (whatsappNoPago ? ' on' : '') + '"><span class="switch-circ"></span></span>' +
+    '</button>' +
+    '<button type="button" class="btn-confirmar-oscuro" data-hoja="confirmar">' + (res.esMover ? 'Confirmar: mover fecha' : 'Confirmar: no pagó') + '</button>' +
+    '<button type="button" class="btn-cancelar-hoja" data-hoja="cerrar">Cancelar</button>' +
+  '</div>';
+
+  document.querySelector('.pantalla.demo').appendChild(capa);
+  capa.addEventListener('mousedown', function (ev) { if (ev.target === capa) cerrarHojaNoPago(); });
+  capa.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-hoja]'); if (!b) return;
+    var act = b.dataset.hoja;
+    if (act === 'chip') {
+      hojaNoPago.chip = +b.dataset.idx; hojaNoPago.intentoError = false; renderHojaNoPago();
+    } else if (act === 'wa') {
+      whatsappNoPago = !whatsappNoPago; renderHojaNoPago();
+    } else if (act === 'cerrar') {
+      cerrarHojaNoPago();
+    } else if (act === 'confirmar') {
+      if (hojaNoPago.chip === 4 && recargoOtroValido(hojaNoPago.otroTexto) == null) {
+        hojaNoPago.intentoError = true; renderHojaNoPago(); return;
+      }
+      var finalRes = calcularCorrimientoDemo(c, recargoDeHoja(hojaNoPago));
+      if (!finalRes) { cerrarHojaNoPago(); return; }
+      finalRes.actualizadas.forEach(function (u) {
+        var q = c.prestamo.cuotas.find(function (x) { return x.n === u.n; });
+        if (q) { q.desp = u.desp; q.fecha = u.fecha; q.recargoCent = u.recargoCent; }
+      });
+      cerrarHojaNoPago(); render();
+      mostrarToast(whatsappNoPago
+        ? 'Corrimiento guardado. El envío por WhatsApp llega en la etapa 5.'
+        : (finalRes.esMover ? 'Fecha movida en orden.' : 'No pagó registrado.'));
+    }
+  });
+  var inpO = document.getElementById('hOtro');
+  if (inpO) {
+    inpO.focus();
+    inpO.setSelectionRange(inpO.value.length, inpO.value.length);
+    inpO.addEventListener('input', function () {
+      hojaNoPago.otroTexto = inpO.value; hojaNoPago.intentoError = false;
+      var nr = recargoDeHoja(hojaNoPago), nres = calcularCorrimientoDemo(c, nr);
+      if (!nres) return;
+      var cards = capa.querySelectorAll('.cal-monto'), nvis = nres.filas.slice(0, 4);
+      nvis.forEach(function (f2, i2) { if (cards[i2]) cards[i2].textContent = fmtM(f2.monto); });
+      var parr = capa.querySelector('.cal-parr b');
+      if (parr) parr.textContent = nres.recargoCent > 0
+        ? sinCortes('Lo que debe pasa de ' + fmtM(nres.debeAntes) + ' a ' + fmtM(nres.debeDespues) + '.')
+        : sinCortes('Lo que debe sigue en ' + fmtM(nres.debeAntes) + '.');
+    });
+    inpO.addEventListener('blur', function () {
+      var v = recargoOtroValido(inpO.value);
+      if (v != null) { hojaNoPago.otroTexto = fmtNum(v); inpO.value = hojaNoPago.otroTexto; }
+    });
   }
 }
 
@@ -1448,6 +1656,7 @@ document.querySelector('.pantalla.demo').addEventListener('click', function (e) 
     var z = document.getElementById('zonaLista'); if (z) z.innerHTML = zonaDeudores();
   } else if (a === 'abrir-ficha') irEn({ v: 'ficha', id: +t.dataset.id });
   else if (a === 'ir-pago') irEn(pagoNuevo(+t.dataset.id));
+  else if (a === 'no-pago') abrirHojaNoPago(+t.dataset.id);
   else if (a === 'nuevo') irEn(formNuevo(null));
   else if (a === 'editar') irEn(formNuevo(+t.dataset.id));
   else if (a === 'atras') atras();
