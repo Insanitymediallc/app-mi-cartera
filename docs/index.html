@@ -3,15 +3,38 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mi Cartera · vista previa</title>
+<link rel="icon" href="data:,">
+<title>Mi Cartera · demo interactiva</title>
 <style>
   @font-face { font-family: 'Inter'; src: url('assets/inter_regular.otf') format('opentype'); font-weight: 400; }
   @font-face { font-family: 'Inter'; src: url('assets/inter_semibold.otf') format('opentype'); font-weight: 600; }
   @font-face { font-family: 'Inter'; src: url('assets/inter_extrabold.otf') format('opentype'); font-weight: 800; }
   * { box-sizing: border-box; margin: 0; }
+  :root { color-scheme: light; }
   html, body { background: #F4F3EE; color: #17211C; font-family: 'Inter', system-ui, sans-serif; }
-  body { min-height: 100vh; display: flex; flex-direction: column; align-items: center; }
-  .marco { width: 100%; max-width: 430px; padding: 24px 20px 12px; flex: 1; }
+  body { min-height: 100vh; display: flex; flex-direction: column; align-items: center; font-feature-settings: "tnum"; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; text-align: inherit; }
+  input { font: inherit; color: inherit; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  :focus-visible { outline: 3px solid #0F5A3C; outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+
+  #vistaDemo { width: 100%; flex: 1; display: flex; flex-direction: column; align-items: center; min-height: 0; }
+  #vistaDemo[hidden] { display: none; }
+  .cinta { width: 100%; max-width: 460px; display: flex; align-items: center; justify-content: center;
+           flex-wrap: wrap; gap: 8px; padding: 12px 16px 6px; }
+  .cinta .aviso { font-size: 12px; font-weight: 600; color: #5A655F; background: #FFFFFF;
+                  border: 1px solid #E3E0D6; border-radius: 999px; padding: 8px 12px; }
+  .chip-avances { flex: none; font-size: 12px; font-weight: 700; color: #0F5A3C; background: #E3F0E8;
+                  border-radius: 999px; padding: 8px 14px; min-height: 44px; display: inline-flex; align-items: center; }
+  .escena { width: 100%; display: flex; justify-content: center; padding: 0 12px; flex: 1; min-height: 0;
+            height: calc(100vh - 132px); max-height: 900px; }
+  @supports (height: 100dvh) { .escena { height: calc(100dvh - 132px); } }
+
+  .pantalla.demo { width: 100%; max-width: 420px; height: 100%; min-height: 480px; display: flex; flex-direction: column;
+                    position: relative; border: 1px solid #E3E0D6; border-radius: 24px; overflow: hidden; background: #F4F3EE; }
+  .cuerpo-demo { flex: 1; overflow-y: auto; padding: 16px 20px 8px; }
+
   h1 { font-size: 32px; font-weight: 800; }
   .chip { display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: 999px;
           background: #E3F0E8; color: #0F5A3C; font-size: 12px; font-weight: 700; }
@@ -19,41 +42,42 @@
   .tarjeta h2 { font-size: 18px; font-weight: 800; }
   .tarjeta p { margin-top: 8px; font-size: 15px; line-height: 1.45; color: #3D4A43; }
   .etapa { margin-top: 12px; font-size: 15px; font-weight: 600; color: #0F5A3C; }
+  .etapa.curso { color: #8A4B00; }
   ul { margin-top: 12px; padding-left: 18px; font-size: 14px; line-height: 1.7; color: #5A655F; }
-  .pie { width: 100%; max-width: 430px; padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+  .pie { width: 100%; max-width: 430px; padding: 10px 20px calc(10px + env(safe-area-inset-bottom));
          font-size: 12px; color: #5A655F; text-align: center; }
-  .tarjeta.sin-relleno { padding: 0; overflow: hidden; }
-  .tarjeta.sin-relleno h2 { padding: 16px 16px 0; }
-  .tarjeta.sin-relleno p { padding: 0 16px 16px; }
-  .sin-relleno .pantalla { margin-top: 12px; border: 0; border-radius: 0; }
-  .pantalla { margin-top: 12px; border: 1px solid #E3E0D6; border-radius: 24px; overflow: hidden; background: #F4F3EE; }
-  .pantalla .cuerpo { padding: 16px 12px 8px; }
   .pantalla .titulo { font-size: 32px; font-weight: 800; }
-  .fila-ajustes { margin-top: 10px; display: flex; align-items: center; gap: 10px;
-                  background: #FFFFFF; border: 1px solid #E3E0D6; border-radius: 16px; padding: 14px; }
+  .fila-ajustes { margin-top: 10px; width: 100%; display: flex; align-items: center; gap: 10px;
+                  background: #FFFFFF; border: 1px solid #E3E0D6; border-radius: 16px; padding: 14px;
+                  min-height: 68px; text-align: left; }
   .fila-ajustes .caja-icono { flex: none; width: 40px; height: 40px; border-radius: 12px; background: #E3F0E8;
                               display: flex; align-items: center; justify-content: center; color: #0F5A3C; }
   .fila-ajustes .nombre { flex: 1; font-size: 17px; font-weight: 700; }
   .fila-ajustes .flecha { color: #17211C; }
   .version-app { margin: 16px 0 12px; text-align: center; font-size: 14px; color: #5A655F; }
-  .barra { display: flex; background: #FFFFFF; border-top: 1px solid #E3E0D6; padding: 8px 0; }
+  .barra { display: flex; background: #FFFFFF; border-top: 1px solid #E3E0D6; padding: 8px 0; flex: none; }
   .barra .item { flex: 1; margin: 0 4px; height: 56px; border-radius: 16px; display: flex; flex-direction: column;
                  align-items: center; justify-content: center; gap: 2px; color: #5A655F; font-size: 12px; font-weight: 600; }
   .barra .item.activo { background: #E3F0E8; color: #0F5A3C; font-weight: 700; }
   svg { display: block; }
   .subtitulo { margin-top: 4px; font-size: 15px; font-weight: 600; color: #5A655F; }
   .subtitulo b { color: #17211C; }
-  .fila-nuevo { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .boton-nuevo { flex: none; display: inline-flex; align-items: center; gap: 4px; background: #0F5A3C; color: #FFFFFF;
-                 border-radius: 999px; padding: 12px 18px; font-size: 15px; font-weight: 700; }
+  .fila-nuevo { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .boton-nuevo { flex: none; display: inline-flex; align-items: center; justify-content: center;
+                 background: #0F5A3C; color: #FFFFFF; border-radius: 999px; padding: 12px 18px;
+                 font-size: 15px; font-weight: 700; min-height: 44px; }
   .buscador { margin-top: 12px; display: flex; align-items: center; gap: 8px; background: #FFFFFF;
-              border: 1.5px solid #CFCBBF; border-radius: 14px; padding: 14px; color: #5A655F; font-size: 16px; }
+              border: 1.5px solid #CFCBBF; border-radius: 14px; padding: 0 14px; color: #5A655F; min-height: 52px; }
+  .buscador:focus-within { border-color: #0F5A3C; }
+  .buscador input { flex: 1; min-width: 0; border: 0; background: transparent; font-size: 16px; font-weight: 600;
+                    color: #17211C; padding: 14px 0; }
+  .buscador input::placeholder { color: #5A655F; font-weight: 600; }
   .chips-filtro { margin-top: 12px; display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
   .chip-filtro { flex: none; border-radius: 999px; padding: 9px 14px; font-size: 14px; font-weight: 600;
-                 background: #FFFFFF; border: 1.5px solid #CFCBBF; color: #17211C; }
+                 background: #FFFFFF; border: 1.5px solid #CFCBBF; color: #17211C; min-height: 44px; }
   .chip-filtro.elegido { background: #17211C; border-color: #17211C; color: #FFFFFF; font-weight: 700; }
-  .fila-deudor { margin-top: 10px; display: flex; align-items: center; gap: 12px; background: #FFFFFF;
-                 border: 1px solid #E3E0D6; border-radius: 16px; padding: 14px; }
+  .fila-deudor { margin-top: 10px; width: 100%; display: flex; align-items: center; gap: 12px; background: #FFFFFF;
+                 border: 1px solid #E3E0D6; border-radius: 16px; padding: 14px; min-height: 68px; text-align: left; }
   .iniciales { flex: none; width: 40px; height: 40px; border-radius: 999px; display: flex; align-items: center;
                justify-content: center; font-size: 15px; font-weight: 700; background: #E3F0E8; color: #0F5A3C; }
   .iniciales.atrasado { background: #FFF0D9; color: #8A4B00; }
@@ -67,40 +91,55 @@
   .chip-estado.atrasado { background: #FFF0D9; color: #8A4B00; }
   .chip-estado.hoy { background: #0F5A3C; color: #FFFFFF; }
   .chip-estado.aldia { background: #E8E5DA; color: #17211C; }
+  .vacio { margin-top: 16px; background: #FFFFFF; border: 1px solid #E3E0D6; border-radius: 16px;
+           padding: 20px 16px; font-size: 15px; font-weight: 600; color: #5A655F; text-align: center; }
+  .vacio button { display: block; margin: 14px auto 0; background: #0F5A3C; color: #FFFFFF; border-radius: 14px;
+                  padding: 14px 18px; font-size: 16px; font-weight: 700; min-height: 48px; }
   .encabezado-interno { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 800; }
-  .encabezado-interno .volver { color: #17211C; }
-  .encabezado-interno .editar { margin-left: auto; font-size: 15px; font-weight: 700; color: #0F5A3C; }
+  .encabezado-interno .volver { flex: none; width: 44px; height: 44px; display: flex; align-items: center;
+                                justify-content: center; color: #17211C; margin-left: -8px; border-radius: 12px; }
+  .encabezado-interno .editar { margin-left: auto; font-size: 15px; font-weight: 700; color: #0F5A3C;
+                                min-height: 44px; padding: 0 8px; border-radius: 12px; }
   .seccion { margin: 16px 0 6px; font-size: 13px; font-weight: 700; color: #5A655F; }
   .campo { margin-top: 10px; }
-  .campo .etiqueta { font-size: 13px; font-weight: 600; color: #5A655F; }
-  .campo .caja { margin-top: 6px; background: #FFFFFF; border: 1.5px solid #CFCBBF; border-radius: 14px;
-                 padding: 14px; font-size: 16px; font-weight: 600; }
-  .campo .caja .prefijo { color: #5A655F; }
+  .campo .etiqueta { font-size: 13px; font-weight: 600; color: #5A655F; display: block; margin-bottom: 6px; }
+  .campo .caja { width: 100%; background: #FFFFFF; border: 1.5px solid #CFCBBF; border-radius: 14px;
+                 padding: 14px; font-size: 16px; font-weight: 600; min-height: 52px; }
+  .campo .caja:focus { border-color: #0F5A3C; outline: none; }
+  .prefijo-caja { display: flex; align-items: center; gap: 8px; background: #FFFFFF;
+                  border: 1.5px solid #CFCBBF; border-radius: 14px; padding: 0 14px; min-height: 52px; }
+  .prefijo-caja:focus-within { border-color: #0F5A3C; }
+  .prefijo-caja .prefijo { color: #5A655F; font-size: 16px; font-weight: 600; flex: none; }
+  .prefijo-caja input { flex: 1; min-width: 0; border: 0; background: transparent; padding: 14px 0;
+                        font-size: 16px; font-weight: 600; }
+  .prefijo-caja input:focus { outline: none; }
   .dos-columnas { display: flex; gap: 12px; }
   .dos-columnas > * { flex: 1; min-width: 0; }
   .fila-ganancia { display: flex; gap: 12px; align-items: flex-end; }
-  .fila-ganancia .campo { flex: 1; }
+  .fila-ganancia .campo { flex: 1; min-width: 0; }
   .unidad { flex: none; display: flex; gap: 3px; background: #E8E5DA; border-radius: 12px; padding: 3px; }
-  .unidad span { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
-                 border-radius: 9px; font-size: 15px; font-weight: 700; color: #5A655F; }
-  .unidad span.elegido { background: #FFFFFF; color: #17211C; font-weight: 800; }
+  .unidad button { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+                   border-radius: 9px; font-size: 15px; font-weight: 700; color: #5A655F; }
+  .unidad button.elegido { background: #FFFFFF; color: #17211C; font-weight: 800; }
   .nota-verde { margin-top: 12px; background: #E3F0E8; border-radius: 12px; padding: 12px;
                 font-size: 13px; font-weight: 600; color: #3D4A43; line-height: 1.45; }
   .selector-plan { margin-top: 6px; display: flex; gap: 3px; background: #E8E5DA; border-radius: 14px; padding: 3px; }
-  .selector-plan span { flex: 1; text-align: center; border-radius: 10px; padding: 12px 4px;
-                        font-size: 15px; font-weight: 600; color: #5A655F; }
-  .selector-plan span.elegido { background: #FFFFFF; color: #17211C; font-weight: 700; }
+  .selector-plan button { flex: 1; text-align: center; border-radius: 10px; padding: 12px 4px; min-height: 46px;
+                          font-size: 15px; font-weight: 600; color: #5A655F; }
+  .selector-plan button.elegido { background: #FFFFFF; color: #17211C; font-weight: 700; }
   .tarjeta-verde { margin-top: 12px; background: #0F5A3C; border-radius: 16px; padding: 16px; color: #FFFFFF; }
   .tarjeta-verde .rotulo { font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.9); }
   .tarjeta-verde .grande { font-size: 22px; font-weight: 800; }
   .tarjeta-verde .monto-grande { font-size: 32px; font-weight: 800; }
+  .tarjeta-verde .ultima-chica { font-size: 15px; font-weight: 800; margin-top: 4px; }
   .tarjeta-verde .lado { text-align: right; font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.9); }
   .tarjeta-verde .flex { display: flex; gap: 12px; justify-content: space-between; }
   .avance { margin-top: 10px; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.25); }
   .avance .relleno { height: 6px; border-radius: 999px; background: #FFFFFF; }
   .tarjeta-verde .pie-verde { margin-top: 10px; font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.9); }
-  .boton-principal { margin-top: 12px; background: #0F5A3C; color: #FFFFFF; border-radius: 14px;
-                     padding: 17px 12px; text-align: center; font-size: 17px; font-weight: 700; }
+  .boton-principal { display: block; width: 100%; margin-top: 12px; background: #0F5A3C; color: #FFFFFF;
+                     border-radius: 14px; padding: 17px 12px; text-align: center; font-size: 17px;
+                     font-weight: 700; min-height: 52px; }
   .fila-dato { display: flex; justify-content: space-between; gap: 12px; padding: 12px 14px;
                border-bottom: 1px solid #EEEBE2; font-size: 15px; }
   .fila-dato:last-child { border-bottom: 0; }
@@ -109,6 +148,7 @@
   .proxima { margin-top: 12px; background: #FFFFFF; border: 2px solid #0F5A3C; border-radius: 16px; padding: 16px;
              display: flex; justify-content: space-between; gap: 12px; align-items: center; }
   .proxima .linea { font-size: 12px; font-weight: 700; color: #0F5A3C; }
+  .proxima .linea.atrasada { color: #8A4B00; }
   .proxima .fecha { margin-top: 4px; font-size: 15px; font-weight: 600; color: #5A655F; }
   .proxima .monto { font-size: 20px; font-weight: 800; }
   .fila-cuota { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid #EEEBE2; }
@@ -117,24 +157,74 @@
   .circulo-num { flex: none; width: 28px; height: 28px; border-radius: 999px; background: #E8E5DA; color: #5A655F;
                  display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; }
   .fila-cuota.objetivo .circulo-num { background: #0F5A3C; color: #FFFFFF; }
-  .fila-cuota .datos { flex: 1; }
+  .circulo-num.pagada { background: #0F5A3C; color: #FFFFFF; }
+  .fila-cuota .datos { flex: 1; min-width: 0; }
   .fila-cuota .nombre { font-size: 15px; font-weight: 700; }
   .fila-cuota .segunda { font-size: 13px; font-weight: 600; color: #5A655F; }
   .fila-cuota.objetivo .segunda { color: #0F5A3C; }
+  .fila-cuota .segunda.atrasada { color: #8A4B00; }
+  .fila-cuota .segunda.pagada { color: #0F5A3C; }
   .fila-cuota .monto { font-size: 15px; font-weight: 700; }
+  .fila-cuota .monto.pagada { color: #0F5A3C; }
   .chips-cabecera { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
   .chip-plan { display: inline-block; border-radius: 999px; padding: 3px 10px; background: #E8E5DA;
                color: #17211C; font-size: 12px; font-weight: 700; }
   .nombre-ficha { font-size: 26px; font-weight: 800; }
+  .error-campo { margin-top: 6px; font-size: 13px; font-weight: 600; color: #8A4B00; }
+  .aviso-ambar { margin-top: 10px; background: #FFF0D9; border-radius: 12px; padding: 12px;
+                 font-size: 13px; font-weight: 600; color: #8A4B00; line-height: 1.45; }
+  .aviso-ambar button { display: block; margin-top: 2px; color: #8A4B00; font-size: 14px; font-weight: 700;
+                        min-height: 44px; padding: 0 4px; border-radius: 10px; }
+  .nota-demo { margin-top: 10px; font-size: 13px; font-weight: 600; color: #5A655F; }
+  .boton-texto-ambar { display: block; margin: 18px auto 14px; color: #8A4B00; font-size: 17px; font-weight: 700;
+                       min-height: 48px; padding: 10px 18px; border-radius: 14px; }
+  .campo :disabled, .selector-plan button:disabled, .unidad button:disabled, .boton-fecha:disabled,
+  .caja-fecha input:disabled { opacity: 0.45; cursor: not-allowed; }
+  .boton-fecha { width: 100%; background: #FFFFFF; border: 1.5px solid #CFCBBF; border-radius: 14px;
+                 padding: 14px; font-size: 16px; font-weight: 600; min-height: 52px; text-align: left; }
+  .caja-fecha { position: relative; border-radius: 14px; }
+  .caja-fecha input[type="date"] { position: absolute; inset: 0; opacity: 0.01; width: 100%; height: 100%;
+                                   border: 0; padding: 0; cursor: pointer; background: transparent; }
+  .caja-fecha:focus-within { outline: 3px solid #0F5A3C; outline-offset: 2px; }
+  .capa { position: absolute; inset: 0; background: rgba(23,33,28,0.5); display: flex; align-items: center;
+          justify-content: center; padding: 24px; z-index: 5; }
+  .caja-dialogo { background: #FFFFFF; border-radius: 24px; padding: 20px; width: 100%; max-width: 340px; }
+  .caja-dialogo p { font-size: 15px; line-height: 1.5; color: #3D4A43; }
+  .acciones-dialogo { display: flex; justify-content: flex-end; gap: 4px; margin-top: 16px; }
+  .boton-texto { min-height: 48px; padding: 0 14px; border-radius: 12px; font-size: 15px; font-weight: 700; color: #0F5A3C; }
+  .boton-texto.peligro { color: #A12B1F; }
+
+  .marco { width: 100%; max-width: 430px; padding: 24px 20px 12px; }
+  .volver-demo { display: block; margin: 20px auto 4px; background: #0F5A3C; color: #FFFFFF; border-radius: 14px;
+                 padding: 15px 20px; font-size: 16px; font-weight: 700; min-height: 48px; }
 </style>
 </head>
 <body>
-  <div class="marco">
+  <h1 class="sr-only">Mi Cartera · demo interactiva con datos de ejemplo</h1>
+
+  <div id="vistaDemo">
+    <div class="cinta">
+      <span class="aviso">Demo interactiva con datos de ejemplo · no es la app real</span>
+      <button class="chip-avances" id="btnAvances">Avances</button>
+    </div>
+    <div class="escena">
+      <div class="pantalla demo">
+        <div class="cuerpo-demo" id="pantalla" tabindex="-1"></div>
+        <nav class="barra" id="barra" aria-label="Pestañas"></nav>
+      </div>
+    </div>
+  </div>
+
+  <section class="marco" id="vistaAvances" hidden>
     <h1>Mi Cartera</h1>
     <span class="chip">Vista previa de construcción</span>
     <div class="tarjeta">
       <h2>¿Qué es esta página?</h2>
-      <p>Es la vitrina web de la app Mi Cartera. Aquí verás las pantallas y los avances etapa por etapa, sin instalar nada. La app real de teléfono (Android) se entrega al final, cuando todo esté aprobado.</p>
+      <p>Es la vitrina de la app Mi Cartera, ahora como <b>demo interactiva</b>: al abrir, entras
+      directo a la app de ejemplo. Toca las 4 pestañas de abajo, busca deudores, ábrelos, agrega o
+      edita uno y mira Ajustes. Los datos son de ejemplo y solo viven en el navegador: al recargar,
+      todo vuelve al ejemplo. La app real de teléfono (Android) se entrega al final, cuando todo esté
+      aprobado.</p>
       <div class="etapa">Etapa 2 · Clientes y préstamos — COMPLETADA ✔</div>
       <ul>
         <li>Base de datos completa: deudores, préstamos con capital y tasa, cuotas, pagos y contador de vouchers.</li>
@@ -144,149 +234,639 @@
         <li>Compilación y pruebas automáticas en verde (14 pruebas de las reglas de cuotas y formatos).</li>
         <li>Auditoría independiente de la etapa: 16 de 16 puntos aprobados.</li>
       </ul>
-    </div>
-    <div class="tarjeta sin-relleno">
-      <h2>Así se ve la app en esta etapa</h2>
-      <div class="pantalla">
-        <div class="cuerpo">
-          <div class="fila-nuevo">
-            <div>
-              <div class="titulo">Deudores</div>
-              <div class="subtitulo">3 activos · te deben <b>$ 950,00</b></div>
-            </div>
-            <span class="boton-nuevo">+ Nuevo</span>
-          </div>
-          <div class="buscador"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Buscar por nombre o cédula</div>
-          <div class="chips-filtro">
-            <span class="chip-filtro elegido">Todos 3</span>
-            <span class="chip-filtro">Hoy 1</span>
-            <span class="chip-filtro">Atrasados 1</span>
-            <span class="chip-filtro">Al día 1</span>
-            <span class="chip-filtro">Terminados 0</span>
-            <span class="chip-filtro">Perdidos 0</span>
-          </div>
-          <div class="fila-deudor">
-            <span class="iniciales atrasado">LT</span>
-            <span class="datos"><span class="nombre">Luis Torres</span><br><span class="plan">Quincenal · cuota 3 de 6</span></span>
-            <span class="montos"><span class="monto">$ 180,00</span><br><span class="chip-estado atrasado">Atrasado</span></span>
-          </div>
-          <div class="fila-deudor">
-            <span class="iniciales">MP</span>
-            <span class="datos"><span class="nombre">María Pérez</span><br><span class="plan">Semanal · cuota 1 de 8</span></span>
-            <span class="montos"><span class="monto">$ 320,00</span><br><span class="chip-estado hoy">Hoy</span></span>
-          </div>
-          <div class="fila-deudor">
-            <span class="iniciales">PM</span>
-            <span class="datos"><span class="nombre">Pedro Martínez</span><br><span class="plan">Mensual · cuota 1 de 6</span></span>
-            <span class="montos"><span class="monto">$ 450,00</span><br><span class="chip-estado aldia">Al día</span></span>
-          </div>
-        </div>
-        <div class="barra">
-          <span class="item"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg>Hoy</span>
-          <span class="item activo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M4 19c0-3 2.5-5 5-5s5 2 5 5"/><path d="M15.5 5.5a2.5 2.5 0 1 1 1 4.8"/><path d="M17 14.5c2 .5 3.5 2.2 3.5 4.5"/></svg>Deudores</span>
-          <span class="item"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Reportes</span>
-          <span class="item"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h8M16 7h4M14 5v4M4 12h4M12 12h8M8 10v4M4 17h8M16 17h4M14 15v4"/></svg>Ajustes</span>
-        </div>
-      </div>
-      <div class="pantalla">
-        <div class="cuerpo">
-          <div class="encabezado-interno"><span class="volver"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></span>Nuevo deudor</div>
-          <div class="seccion">DATOS DE LA PERSONA</div>
-          <div class="dos-columnas">
-            <div class="campo"><div class="etiqueta">Nombre</div><div class="caja">Pablo</div></div>
-            <div class="campo"><div class="etiqueta">Apellido</div><div class="caja">Linares</div></div>
-          </div>
-          <div class="campo"><div class="etiqueta">Número de cédula</div><div class="caja">V-20.114.563</div></div>
-          <div class="campo"><div class="etiqueta">Teléfono (el de WhatsApp)</div><div class="caja">04245550123</div></div>
-          <div class="campo"><div class="etiqueta">Dirección</div><div class="caja">Calle 8, Los Guayos</div></div>
-          <div class="seccion">EL PRÉSTAMO</div>
-          <div class="campo"><div class="etiqueta">Capital (lo que le entregas o lo que te costó el producto)</div><div class="caja"><span class="prefijo">$ </span>250,00</div></div>
-          <div class="fila-ganancia">
-            <div class="campo"><div class="etiqueta">Ganancia</div><div class="caja">28</div></div>
-            <div class="unidad"><span class="elegido">%</span><span>$</span></div>
-          </div>
-          <div class="campo"><div class="etiqueta">Total a cobrar</div><div class="caja"><span class="prefijo">$ </span>320,00</div></div>
-          <div class="nota-verde">Ganas <b>$ 70,00</b> (28 % sobre el capital). Si cambias el total, la ganancia se calcula sola.</div>
-          <div class="campo"><div class="etiqueta">Plan de pago</div>
-            <div class="selector-plan"><span class="elegido">Semanal</span><span>Quincenal</span><span>Mensual</span></div>
-          </div>
-          <div class="dos-columnas">
-            <div class="campo"><div class="etiqueta">Número de cuotas</div><div class="caja">8</div></div>
-            <div class="campo"><div class="etiqueta">Primera cuota</div><div class="caja">vie 11 dic</div></div>
-          </div>
-          <div class="tarjeta-verde">
-            <div class="flex">
-              <div>
-                <div class="rotulo">Así quedan las cuotas</div>
-                <div class="grande">8 de $ 40,00</div>
-              </div>
-              <div class="lado">Primera: vie 11 dic<br>Última: vie 29 ene</div>
-            </div>
-          </div>
-          <div class="boton-principal">Guardar deudor</div>
-        </div>
-      </div>
-      <div class="pantalla">
-        <div class="cuerpo">
-          <div class="encabezado-interno"><span class="volver"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></span><span class="editar">Editar datos</span></div>
-          <div class="fila-deudor" style="border:0;padding:8px 0 0;">
-            <span class="iniciales">MP</span>
-            <span class="datos">
-              <span class="nombre-ficha">María Pérez</span>
-              <span class="chips-cabecera"><span class="chip-estado hoy">Hoy</span><span class="chip-plan">Plan semanal</span></span>
-            </span>
-          </div>
-          <div class="tarjeta" style="padding:0;margin-top:12px;">
-            <div class="fila-dato"><span class="et">Cédula</span><span class="va">V-12.345.678</span></div>
-            <div class="fila-dato"><span class="et">Teléfono</span><span class="va">0414-123 4567</span></div>
-            <div class="fila-dato"><span class="et">Dirección</span><span class="va">Av. Bolívar, casa 12, Valencia</span></div>
-          </div>
-          <div class="tarjeta-verde">
-            <div class="rotulo">Préstamo N.º 1 · debe ahora</div>
-            <div class="flex" style="margin-top:6px;">
-              <div style="flex:1;">
-                <div class="monto-grande">$ 320,00</div>
-                <div class="avance"><div class="relleno" style="width:0%;"></div></div>
-              </div>
-              <div class="lado">8 cuotas de $ 40,00<br>cada viernes</div>
-            </div>
-            <div class="pie-verde">Pagado $ 0,00 de $ 320,00</div>
-          </div>
-          <div class="proxima">
-            <div>
-              <div class="linea">CUOTA 1 DE 8 · HOY</div>
-              <div class="fecha">Viernes 4 de diciembre</div>
-            </div>
-            <div class="monto">$ 40,00</div>
-          </div>
-          <div class="titulo" style="font-size:20px;margin-top:16px;">Cuotas</div>
-          <div class="tarjeta" style="padding:0;margin-top:8px;">
-            <div class="fila-cuota objetivo"><span class="circulo-num">1</span><span class="datos"><span class="nombre">Cuota 1 · vie 4 dic</span><br><span class="segunda">Hoy toca cobrar</span></span><span class="monto">$ 40,00</span></div>
-            <div class="fila-cuota"><span class="circulo-num">2</span><span class="datos"><span class="nombre">Cuota 2 · vie 11 dic</span><br><span class="segunda">Pendiente</span></span><span class="monto">$ 40,00</span></div>
-            <div class="fila-cuota"><span class="circulo-num">3</span><span class="datos"><span class="nombre">Cuota 3 · vie 18 dic</span><br><span class="segunda">Pendiente</span></span><span class="monto">$ 40,00</span></div>
-            <div class="fila-cuota"><span class="circulo-num">4</span><span class="datos"><span class="nombre">Cuota 4 · vie 25 dic</span><br><span class="segunda">Pendiente</span></span><span class="monto">$ 40,00</span></div>
-            <div class="fila-cuota"><span class="circulo-num">5</span><span class="datos"><span class="nombre">Cuota 5 · vie 1 ene</span><br><span class="segunda">Pendiente</span></span><span class="monto">$ 40,00</span></div>
-            <div class="fila-cuota"><span class="circulo-num">6</span><span class="datos"><span class="nombre">Cuota 6 · vie 8 ene</span><br><span class="segunda">Pendiente</span></span><span class="monto">$ 40,00</span></div>
-            <div class="fila-cuota"><span class="circulo-num">7</span><span class="datos"><span class="nombre">Cuota 7 · vie 15 ene</span><br><span class="segunda">Pendiente</span></span><span class="monto">$ 40,00</span></div>
-            <div class="fila-cuota"><span class="circulo-num">8</span><span class="datos"><span class="nombre">Cuota 8 · vie 22 ene</span><br><span class="segunda">Pendiente</span></span><span class="monto">$ 40,00</span></div>
-          </div>
-        </div>
-      </div>
-      <p>Réplicas fieles de Deudores (05), Nuevo deudor (06) y la Ficha del deudor (07) de la etapa 2, con datos de ejemplo. Los pagos, los bolívares y las tasas llegan en las etapas 3 a 5: por eso aquí ninguna cuota aparece pagada y no hay montos en bolívares. La próxima cuota se ve sin botones: «Registrar pago» llega en la etapa 3. Ajustes sigue igual que en la etapa 1.</p>
+      <div class="etapa curso">Etapa 3 · Cobros — EN CURSO</div>
+      <ul>
+        <li>En la app real ya se están construyendo el registro de pagos, el voucher y la pantalla Hoy.</li>
+        <li>Por eso en esta demo la próxima cuota se ve sin botones: «Registrar pago» llega cuando la etapa 3 quede cerrada.</li>
+      </ul>
     </div>
     <div class="tarjeta">
       <h2>Lo que sigue</h2>
       <ul>
-        <li>Etapa 3 · Cobros: registrar pagos, voucher numerado y pantalla Hoy.</li>
         <li>Etapas 4 a 10 · no pagó, tasas, alertas, seguridad, PDF, reportes y exportar.</li>
         <li>Etapa 11 · pulido y app final de teléfono (única entrega instalable).</li>
       </ul>
     </div>
     <div class="tarjeta">
       <h2>Recarga para ver lo último</h2>
-      <p>Cada cambio que se sube al repositorio se publica solo en esta página. Si no ves lo nuevo, recarga: la versión y la fecha de abajo te confirman qué build estás viendo.</p>
+      <p>Cada cambio que se sube al repositorio se publica solo en esta página. Si no ves lo nuevo,
+      recarga: la versión y la fecha de abajo te confirman qué build estás viendo.</p>
     </div>
-  </div>
-  <div class="pie">v0.3.0 · build 7 dic 2026 · etapa 2 completada · vista previa, no es la app final</div>
+    <button class="volver-demo" id="btnVolverDemo">Volver a la demo</button>
+  </section>
+
+  <div class="pie">v0.3.1 · build 7 dic 2026 · demo navegable · etapa 2 completada · vista previa, no es la app final</div>
+
+<script>
+'use strict';
+/* ========================= formato (B4.5 y B4.6) ========================= */
+var NB = '\u00A0';
+var HOY = new Date(2026, 11, 7); // el "hoy" fijo de la demo: lun 7 dic 2026
+var LIM = 100000000; // $ 1.000.000,00 en centavos
+var DIAS_C = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+var MESES_C = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+var DIAS_L = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+var MESES_L = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+function diasEntre(a, b) { return Math.round((b - a) / 86400000); }
+function fechaCorta(f) {
+  var s = DIAS_C[f.getDay()] + ' ' + f.getDate() + ' ' + MESES_C[f.getMonth()];
+  if (f.getFullYear() !== HOY.getFullYear() && f.getFullYear() !== HOY.getFullYear() + 1) s += ' ' + f.getFullYear();
+  return s;
+}
+function fechaLarga(f) {
+  var s = DIAS_L[f.getDay()] + ' ' + f.getDate() + ' de ' + MESES_L[f.getMonth()];
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+function miles(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+function fmtNum(cents) { return miles(Math.floor(cents / 100)) + ',' + String(cents % 100).padStart(2, '0'); }
+function fmtM(cents) { return '$' + NB + fmtNum(cents); }
+function leerNumero(t) { // B4.6 → centavos; null = vacío o ilegible
+  t = (t || '').replace(/^[\s\u00A0]+/, '').replace(/[\s\u00A0]+$/, '');
+  if (t === '' || /\s/.test(t) || /[^0-9.,]/.test(t)) return null;
+  if ((t.match(/,/g) || []).length > 1) return null;
+  var ent = '', dec = '', ci = t.indexOf(',');
+  if (ci >= 0) {
+    ent = t.slice(0, ci).replace(/\./g, ''); dec = t.slice(ci + 1);
+    if (dec.length > 2) return null;
+  } else {
+    var p = t.indexOf('.');
+    if (p >= 0 && /^\d{1,2}$/.test(t.slice(p + 1))) { ent = t.slice(0, p); dec = t.slice(p + 1); }
+    else ent = t.replace(/\./g, '');
+  }
+  if (!/^\d*$/.test(ent) || !/^\d*$/.test(dec)) return null;
+  return parseInt(ent || '0', 10) * 100 + parseInt((dec + '00').slice(0, 2), 10);
+}
+function leerEntero(t) { t = (t || '').trim(); return /^\d{1,3}$/.test(t) ? parseInt(t, 10) : null; }
+function leerCedula(t) {
+  t = (t || '').replace(/[.\-\s\u00A0]/g, '').toUpperCase();
+  var letra = 'V';
+  if (/^[VE]/.test(t)) { letra = t[0]; t = t.slice(1); }
+  if (!/^\d{5,9}$/.test(t)) return null;
+  return letra + '-' + String(parseInt(t, 10));
+}
+function fmtCedula(c) { return c.slice(0, 2) + miles(c.slice(2)); }
+function fmtTelefono(t) {
+  var d = (t || '').replace(/\D/g, '');
+  if (/^58\d{10}$/.test(d)) d = d.slice(2);
+  if (/^4\d{9}$/.test(d)) d = '0' + d;
+  if (/^\d{11}$/.test(d) && d[0] === '0') return d.slice(0, 4) + '-' + d.slice(4, 7) + ' ' + d.slice(7);
+  return t || '';
+}
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function normalizar(s) { return (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[\s\u00A0]+/g, ' ').trim(); }
+function fmtPctCampo(g) { // campo ganancia en %: sin miles; entero sin decimales; si no, 2 (B4.6)
+  var red = Math.round(g * 100) / 100;
+  return Number.isInteger(red) ? String(red) : String(red).replace('.', ',');
+}
+function fmtPctNota(g) { return fmtPctCampo(g) + NB + '%'; }
+function pad2(n) { return String(n).padStart(2, '0'); }
+function iso(f) { return f.getFullYear() + '-' + pad2(f.getMonth() + 1) + '-' + pad2(f.getDate()); }
+function masDias(f, d) { var r = new Date(f); r.setDate(r.getDate() + d); return r; }
+function masMeses(f, k) {
+  var dia = f.getDate(), r = new Date(f.getFullYear(), f.getMonth() + k, 1);
+  r.setDate(Math.min(dia, new Date(r.getFullYear(), r.getMonth() + 1, 0).getDate()));
+  return r;
+}
+function addPeriodos(f, i, plan) { return plan === 'Mensual' ? masMeses(f, i) : masDias(f, i * (plan === 'Semanal' ? 7 : 15)); }
+
+/* ========================= datos de ejemplo (memoria) ========================= */
+var seq = 3;
+function cuota(n, f, pagada, metodo) { return { n: n, fecha: f, pagada: !!pagada, metodo: metodo || null }; }
+var clientes = [
+  { id: 1, nombre: 'Luis', apellido: 'Torres', cedula: 'V-16402338', telefono: '04245550187', direccion: 'Calle 5, San Diego',
+    prestamo: { numero: 1, capitalCent: 20000, montoCent: 27000, plan: 'Quincenal', cuotas: [
+      cuota(1, new Date(2026, 9, 30), true, 'Efectivo en dólares'), cuota(2, new Date(2026, 10, 13), true, 'Efectivo en dólares'),
+      cuota(3, new Date(2026, 10, 27)), cuota(4, new Date(2026, 11, 11)), cuota(5, new Date(2026, 11, 25)), cuota(6, new Date(2027, 0, 8))] } },
+  { id: 2, nombre: 'María', apellido: 'Pérez', cedula: 'V-12345678', telefono: '04141234567', direccion: 'Av. Bolívar, casa 12, Valencia',
+    prestamo: { numero: 1, capitalCent: 25000, montoCent: 32000, plan: 'Semanal', cuotas: [
+      cuota(1, new Date(2026, 11, 7)), cuota(2, new Date(2026, 11, 14)), cuota(3, new Date(2026, 11, 21)), cuota(4, new Date(2026, 11, 28)),
+      cuota(5, new Date(2027, 0, 4)), cuota(6, new Date(2027, 0, 11)), cuota(7, new Date(2027, 0, 18)), cuota(8, new Date(2027, 0, 25))] } },
+  { id: 3, nombre: 'Pedro', apellido: 'Martínez', cedula: 'V-24887105', telefono: '04126678890', direccion: 'Barrio El Palotal, callejón 3, Valencia',
+    prestamo: { numero: 1, capitalCent: 36000, montoCent: 45000, plan: 'Mensual', cuotas: [
+      cuota(1, new Date(2026, 11, 10)), cuota(2, new Date(2027, 0, 10)), cuota(3, new Date(2027, 1, 10)),
+      cuota(4, new Date(2027, 2, 10)), cuota(5, new Date(2027, 3, 10)), cuota(6, new Date(2027, 4, 10))] } }
+];
+function baseCuota(p) { return Math.floor(p.montoCent / p.cuotas.length); }
+function cuotaMonto(q, p) { return q.n === p.cuotas.length ? p.montoCent - baseCuota(p) * (p.cuotas.length - 1) : baseCuota(p); }
+function objetivoDe(c) {
+  for (var i = 0; i < c.prestamo.cuotas.length; i++) if (!c.prestamo.cuotas[i].pagada) return c.prestamo.cuotas[i];
+  return c.prestamo.cuotas[c.prestamo.cuotas.length - 1];
+}
+function estadoDe(c) {
+  if (c.prestamo.cuotas.every(function (q) { return q.pagada; })) return 'TERMINADO';
+  var d = diasEntre(objetivoDe(c).fecha, HOY);
+  return d > 0 ? 'ATRASADO' : d === 0 ? 'HOY' : 'AL_DIA';
+}
+function debe(c) { return c.prestamo.cuotas.reduce(function (s, q) { return s + (q.pagada ? 0 : cuotaMonto(q, c.prestamo)); }, 0); }
+function pagado(c) { return c.prestamo.montoCent - debe(c); }
+function atrasoDe(c) { return Math.max(0, diasEntre(objetivoDe(c).fecha, HOY)); }
+function inicialesDe(c) { return ((c.nombre.trim()[0] || '') + (c.apellido.trim()[0] || '')).toUpperCase(); }
+function frecuenciaDe(p) {
+  var f = p.cuotas[0].fecha;
+  if (p.plan === 'Semanal') return 'cada ' + DIAS_L[f.getDay()];
+  if (p.plan === 'Quincenal') return 'cada 15 días';
+  return 'cada mes, el día ' + f.getDate();
+}
+
+/* ========================= navegación (pila con history) ========================= */
+var filtro = 'todos', textoBusqueda = '';
+var pila = [{ v: 'pestana', tab: 'deudores' }];
+var elPantalla = document.getElementById('pantalla');
+var elBarra = document.getElementById('barra');
+var ultimaFoco = '';
+
+function pantallaActual() { return pila[pila.length - 1]; }
+function irEn(p) { pila.push(p); history.pushState({ d: pila.length }, ''); render(); }
+function reemplazarEn(p) { pila[pila.length - 1] = p; render(); }
+function atras() { if (pila.length > 1) history.back(); }
+window.addEventListener('popstate', function () { if (pila.length > 1) { pila.pop(); render(); } });
+
+var ICON = {
+  home: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg>',
+  users: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M4 19c0-3 2.5-5 5-5s5 2 5 5"/><path d="M15.5 5.5a2.5 2.5 0 1 1 1 4.8"/><path d="M17 14.5c2 .5 3.5 2.2 3.5 4.5"/></svg>',
+  chart: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>',
+  sliders: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h8M16 7h4M14 5v4M4 12h4M12 12h8M8 10v4M4 17h8M16 17h4M14 15v4"/></svg>',
+  back: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',
+  next: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
+  search: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+  check: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>'
+};
+var AJUSTES = [
+  ['Respaldo por correo', '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>'],
+  ['PDF de deudores', '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5"/><path d="M9 12h6M9 16h6"/></svg>'],
+  ['Alertas y sonido', '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 3H4z"/><path d="M10 21h4"/></svg>'],
+  ['Seguridad y bloqueo', '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'],
+  ['Tasas del dólar y euro', '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>'],
+  ['Mensajes de WhatsApp', '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H10l-6 4z"/></svg>']
+];
+
+/* ========================= render ========================= */
+function render() {
+  var s = pantallaActual();
+  var esPestana = s.v === 'pestana';
+  elBarra.style.display = esPestana ? 'flex' : 'none';
+  if (esPestana) {
+    elBarra.innerHTML = [['hoy', 'Hoy', ICON.home], ['deudores', 'Deudores', ICON.users], ['reportes', 'Reportes', ICON.chart], ['ajustes', 'Ajustes', ICON.sliders]]
+      .map(function (it) {
+        var a = s.tab === it[0];
+        return '<button class="item' + (a ? ' activo' : '') + '" data-act="pestana" data-tab="' + it[0] + '"' + (a ? ' aria-current="page"' : '') + '>' + it[2] + it[1] + '</button>';
+      }).join('');
+  }
+  var h;
+  if (s.v === 'pestana') h = s.tab === 'hoy' ? '<div class="titulo">Hoy</div>' : s.tab === 'reportes' ? '<div class="titulo">Reportes</div>' : s.tab === 'ajustes' ? renderAjustes() : renderDeudores();
+  else if (s.v === 'ficha') h = renderFicha(clientes.find(function (c) { return c.id === s.id; }));
+  else if (s.v === 'interna') h = '<div class="encabezado-interno"><button class="volver" data-act="atras" aria-label="Volver">' + ICON.back + '</button>' + esc(s.titulo) + '</div>';
+  else h = renderForm(s);
+  elPantalla.innerHTML = h;
+  elPantalla.scrollTop = 0;
+  var foco = s.v + '|' + (s.tab || '') + '|' + (s.id || '') + '|' + (s.titulo || '');
+  if (s.v !== 'pestana' && foco !== ultimaFoco) elPantalla.focus({ preventScroll: true });
+  ultimaFoco = foco;
+  if (esPestana && s.tab === 'deudores') bindBuscar();
+  if (s.v === 'form') bindForm(s);
+}
+
+var GRUPOS = [['todos', 'Todos'], ['hoy', 'Hoy'], ['atrasados', 'Atrasados'], ['aldia', 'Al día'], ['terminados', 'Terminados'], ['perdidos', 'Perdidos']];
+var CLASE_CHIP = { ATRASADO: 'atrasado', HOY: 'hoy', AL_DIA: 'aldia', TERMINADO: 'aldia', PERDIDO: 'atrasado' };
+var NOMBRE_CHIP = { ATRASADO: 'Atrasado', HOY: 'Hoy', AL_DIA: 'Al día', TERMINADO: 'Terminado', PERDIDO: 'Perdido' };
+
+function cabeceraDeudores() {
+  var activos = clientes.filter(function (c) { return estadoDe(c) !== 'TERMINADO' && estadoDe(c) !== 'PERDIDO'; });
+  var total = activos.reduce(function (s, c) { return s + debe(c); }, 0);
+  return '<div class="fila-nuevo"><div><div class="titulo">Deudores</div>' +
+    (clientes.length ? '<div class="subtitulo">' + activos.length + ' ' + (activos.length === 1 ? 'activo' : 'activos') + ' · te deben <b>' + fmtM(total) + '</b></div>' : '') +
+    '</div><button class="boton-nuevo" data-act="nuevo">+ Nuevo</button></div>';
+}
+function renderDeudores() {
+  var h = cabeceraDeudores();
+  if (!clientes.length) return h + '<div class="vacio">Aún no tienes deudores<button data-act="nuevo">Agregar mi primer deudor</button></div>';
+  return h + '<div class="buscador">' + ICON.search + '<input id="buscar" type="search" placeholder="Buscar por nombre o cédula" aria-label="Buscar por nombre o cédula" value="' + esc(textoBusqueda) + '"></div><div id="zonaLista">' + zonaDeudores() + '</div>';
+}
+function conteos() {
+  var e = clientes.map(estadoDe);
+  return { todos: e.filter(function (x) { return x === 'HOY' || x === 'ATRASADO' || x === 'AL_DIA'; }).length,
+    hoy: e.filter(function (x) { return x === 'HOY'; }).length,
+    atrasados: e.filter(function (x) { return x === 'ATRASADO'; }).length,
+    aldia: e.filter(function (x) { return x === 'AL_DIA'; }).length,
+    terminados: e.filter(function (x) { return x === 'TERMINADO'; }).length,
+    perdidos: e.filter(function (x) { return x === 'PERDIDO'; }).length };
+}
+function zonaDeudores() {
+  var cts = conteos(), buscando = textoBusqueda !== '';
+  var h = '<div class="chips-filtro" role="group" aria-label="Filtros">' + GRUPOS.map(function (g) {
+    var elegido = !buscando && filtro === g[0];
+    return '<button class="chip-filtro' + (elegido ? ' elegido' : '') + '" data-act="filtro" data-f="' + g[0] + '" aria-pressed="' + elegido + '">' + g[1] + ' ' + cts[g[0]] + '</button>';
+  }).join('') + '</div>';
+  var lista;
+  if (buscando) {
+    var q = normalizar(textoBusqueda), dig = q.replace(/\D/g, '');
+    lista = clientes.filter(function (c) {
+      return normalizar(c.nombre + ' ' + c.apellido).indexOf(q) >= 0 || (dig !== '' && c.cedula.replace(/\D/g, '').indexOf(dig) >= 0);
+    });
+  } else {
+    lista = clientes.filter(function (c) {
+      var e = estadoDe(c);
+      return filtro === 'todos' ? (e === 'HOY' || e === 'ATRASADO' || e === 'AL_DIA') :
+        filtro === 'hoy' ? e === 'HOY' : filtro === 'atrasados' ? e === 'ATRASADO' :
+        filtro === 'aldia' ? e === 'AL_DIA' : filtro === 'terminados' ? e === 'TERMINADO' : e === 'PERDIDO';
+    });
+  }
+  var RANGO = { ATRASADO: 0, HOY: 1, AL_DIA: 2, TERMINADO: 3, PERDIDO: 4 };
+  lista.sort(function (a, b) {
+    var ea = estadoDe(a), eb = estadoDe(b);
+    if (RANGO[ea] !== RANGO[eb]) return RANGO[ea] - RANGO[eb];
+    if (ea === 'ATRASADO') return atrasoDe(b) - atrasoDe(a);
+    if (ea === 'AL_DIA') { var d = objetivoDe(a).fecha - objetivoDe(b).fecha; if (d) return d; }
+    return normalizar(a.nombre + ' ' + a.apellido) < normalizar(b.nombre + ' ' + b.apellido) ? -1 : 1;
+  });
+  if (!lista.length) return h + '<div class="vacio" aria-live="polite">' + (buscando ? 'No encontré deudores con ese nombre o cédula.' : 'No hay deudores en este grupo.') + '</div>';
+  return h + lista.map(function (c) {
+    var e = estadoDe(c), o = objetivoDe(c);
+    return '<button class="fila-deudor" data-act="abrir-ficha" data-id="' + c.id + '">' +
+      '<span class="iniciales' + (e === 'ATRASADO' ? ' atrasado' : '') + '" aria-hidden="true">' + esc(inicialesDe(c)) + '</span>' +
+      '<span class="datos"><span class="nombre">' + esc(c.nombre + ' ' + c.apellido) + '</span><br>' +
+      '<span class="plan">' + c.prestamo.plan + ' · cuota ' + o.n + ' de ' + c.prestamo.cuotas.length + '</span></span>' +
+      '<span class="montos"><span class="monto">' + fmtM(debe(c)) + '</span><br>' +
+      '<span class="chip-estado ' + CLASE_CHIP[e] + '">' + NOMBRE_CHIP[e] + '</span></span></button>';
+  }).join('');
+}
+function bindBuscar() {
+  var inp = document.getElementById('buscar');
+  if (!inp) return;
+  inp.addEventListener('input', function () {
+    textoBusqueda = inp.value;
+    var z = document.getElementById('zonaLista');
+    if (z) z.innerHTML = zonaDeudores();
+    var cab = document.querySelector('.cabecera-viva');
+    if (cab) cab.innerHTML = cabeceraDeudores();
+  });
+}
+
+function renderFicha(c) {
+  if (!c) return '<div class="vacio">Datos que ya no existen.</div>';
+  var p = c.prestamo, e = estadoDe(c), o = objetivoDe(c), n = p.cuotas.length;
+  var linea = 'CUOTA ' + o.n + ' DE ' + n;
+  if (e === 'HOY') linea += ' · HOY';
+  else if (e === 'ATRASADO') { var d = atrasoDe(c); linea += ' · ATRASADA ' + d + ' ' + (d === 1 ? 'DÍA' : 'DÍAS'); }
+  else linea += ' · PRÓXIMA';
+  var pct = Math.max(0, Math.min(100, Math.round(pagado(c) / p.montoCent * 100)));
+  var h = '<div class="encabezado-interno"><button class="volver" data-act="atras" aria-label="Volver">' + ICON.back + '</button>' +
+    '<button class="editar" data-act="editar" data-id="' + c.id + '">Editar datos</button></div>';
+  h += '<div style="display:flex;align-items:center;gap:12px;padding:8px 0 0;">' +
+    '<span class="iniciales' + (e === 'ATRASADO' ? ' atrasado' : '') + '" aria-hidden="true">' + esc(inicialesDe(c)) + '</span>' +
+    '<span style="flex:1;min-width:0;"><span class="nombre-ficha">' + esc(c.nombre + ' ' + c.apellido) + '</span><br>' +
+    '<span class="chips-cabecera"><span class="chip-estado ' + CLASE_CHIP[e] + '" style="margin-top:0;">' + NOMBRE_CHIP[e] + '</span>' +
+    '<span class="chip-plan">Plan ' + p.plan.toLowerCase() + '</span></span></span></div>';
+  h += '<div class="tarjeta" style="padding:0;margin-top:12px;">' +
+    '<div class="fila-dato"><span class="et">Cédula</span><span class="va">' + fmtCedula(c.cedula) + '</span></div>' +
+    '<div class="fila-dato"><span class="et">Teléfono</span><span class="va">' + fmtTelefono(c.telefono) + '</span></div>' +
+    (c.direccion.trim() ? '<div class="fila-dato"><span class="et">Dirección</span><span class="va">' + esc(c.direccion) + '</span></div>' : '') + '</div>';
+  h += '<div class="tarjeta-verde"><div class="rotulo">Préstamo N.º' + NB + p.numero + ' · debe ahora</div>' +
+    '<div class="flex" style="margin-top:6px;"><div style="flex:1;"><div class="monto-grande">' + fmtM(debe(c)) + '</div>' +
+    '<div class="avance"><div class="relleno" style="width:' + pct + '%;"></div></div></div>' +
+    '<div class="lado">' + n + ' ' + (n === 1 ? 'cuota' : 'cuotas') + ' de ' + fmtM(baseCuota(p)) + '<br>' + frecuenciaDe(p) + '</div></div>' +
+    '<div class="pie-verde">Pagado ' + fmtM(pagado(c)) + ' de ' + fmtM(p.montoCent) + '</div></div>';
+  h += '<div class="proxima"><div><div class="linea' + (e === 'ATRASADO' ? ' atrasada' : '') + '">' + linea + '</div>' +
+    '<div class="fecha">' + fechaLarga(o.fecha) + '</div></div><div class="monto">' + fmtM(cuotaMonto(o, p)) + '</div></div>';
+  h += '<p class="nota-demo">«Registrar pago» llega en la etapa 3.</p>';
+  h += '<div class="titulo" style="font-size:20px;margin-top:16px;">Cuotas</div>' +
+    '<div class="tarjeta" style="padding:0;margin-top:8px;">' + p.cuotas.map(function (q) {
+      var esObj = !q.pagada && q === o, cls = 'fila-cuota' + (esObj ? ' objetivo' : ''), circ, seg, mc = '';
+      if (q.pagada) {
+        circ = '<span class="circulo-num pagada" aria-hidden="true">' + ICON.check + '</span>';
+        seg = '<span class="segunda pagada">' + esc(q.metodo) + '</span>'; mc = ' pagada';
+      } else if (esObj) {
+        circ = '<span class="circulo-num">' + q.n + '</span>';
+        var da = atrasoDe(c);
+        seg = '<span class="segunda' + (e === 'ATRASADO' ? ' atrasada' : '') + '">' + (e === 'HOY' ? 'Hoy toca cobrar' : e === 'ATRASADO' ? 'Atrasada ' + da + ' ' + (da === 1 ? 'día' : 'días') : 'Próxima') + '</span>';
+      } else {
+        var dd = Math.max(0, diasEntre(q.fecha, HOY));
+        circ = '<span class="circulo-num">' + q.n + '</span>';
+        seg = dd > 0 && q.n < o.n ? '<span class="segunda atrasada">Atrasada ' + dd + ' ' + (dd === 1 ? 'día' : 'días') + '</span>' : '<span class="segunda">Pendiente</span>';
+      }
+      return '<div class="' + cls + '">' + circ + '<span class="datos"><span class="nombre">Cuota ' + q.n + ' · ' + fechaCorta(q.fecha) + '</span><br>' + seg + '</span><span class="monto' + mc + '">' + fmtM(cuotaMonto(q, p)) + '</span></div>';
+    }).join('') + '</div>';
+  return h;
+}
+
+function renderAjustes() {
+  return '<div class="titulo">Ajustes</div>' + AJUSTES.map(function (a) {
+    return '<button class="fila-ajustes" data-act="interna" data-titulo="' + esc(a[0]) + '">' +
+      '<span class="caja-icono">' + a[1] + '</span><span class="nombre">' + a[0] + '</span><span class="flecha">' + ICON.next + '</span></button>';
+  }).join('') + '<div class="version-app">Mi Cartera · versión 1.0</div>';
+}
+
+/* ========================= formulario 06 / Editar deudor ========================= */
+function formNuevo(clienteId) {
+  var c = clienteId != null ? clientes.find(function (x) { return x.id === clienteId; }) : null;
+  var m;
+  if (c) {
+    var p = c.prestamo, g = (p.montoCent - p.capitalCent) / p.capitalCent * 100;
+    m = { nombre: c.nombre, apellido: c.apellido, cedula: fmtCedula(c.cedula), telefono: c.telefono, direccion: c.direccion,
+      capital: fmtNum(p.capitalCent), ganancia: fmtPctCampo(g), total: fmtNum(p.montoCent),
+      unidad: '%', plan: p.plan, cuotas: String(p.cuotas.length), primera: new Date(p.cuotas[0].fecha),
+      primeraTocada: true, manda: 'total', bloqueado: p.cuotas.some(function (q) { return q.pagada; }) };
+  } else {
+    m = { nombre: '', apellido: '', cedula: '', telefono: '', direccion: '', capital: '', ganancia: '', total: '',
+      unidad: '%', plan: 'Semanal', cuotas: '', primera: addPeriodos(HOY, 1, 'Semanal'), primeraTocada: false, manda: null, bloqueado: false };
+  }
+  return { v: 'form', id: clienteId != null ? clienteId : null, m: m, tocado: {}, saveAttempt: false, _errores: {} };
+}
+function campoTexto(id, campo, etiqueta, val, max, des) {
+  return '<div class="campo"><label class="etiqueta" for="' + id + '">' + etiqueta + '</label>' +
+    '<input class="caja" id="' + id + '" maxlength="' + max + '" autocomplete="off" value="' + esc(val) + '"' + (des ? ' disabled' : '') + '>' +
+    '<div class="error-campo" id="e-' + campo + '" hidden></div></div>';
+}
+function campoPrefijo(id, campo, etiqueta, val, des) {
+  return '<div class="campo"><label class="etiqueta" for="' + id + '">' + etiqueta + '</label>' +
+    '<div class="prefijo-caja"><span class="prefijo">$' + NB + '</span><input id="' + id + '" inputmode="decimal" autocomplete="off" value="' + esc(val) + '"' + (des ? ' disabled' : '') + '></div>' +
+    '<div class="error-campo" id="e-' + campo + '" hidden></div></div>';
+}
+function renderForm(s) {
+  var m = s.m, edit = s.id != null, b = m.bloqueado;
+  var h = '<div class="encabezado-interno"><button class="volver" data-act="atras" aria-label="Volver">' + ICON.back + '</button>' + (edit ? 'Editar deudor' : 'Nuevo deudor') + '</div>';
+  h += '<div class="seccion">DATOS DE LA PERSONA</div>';
+  h += '<div class="dos-columnas">' +
+    campoTexto('fnombre', 'nombre', 'Nombre', m.nombre, 40, false) +
+    campoTexto('fapellido', 'apellido', 'Apellido', m.apellido, 40, false) + '</div>' +
+    campoTexto('fcedula', 'cedula', 'Número de cédula', m.cedula, 20, false) +
+    campoTexto('ftelefono', 'telefono', 'Teléfono (el de WhatsApp)', m.telefono, 20, false) +
+    campoTexto('fdireccion', 'direccion', 'Dirección', m.direccion, 120, false) +
+    '<div class="aviso-ambar" id="avisoCedula" hidden>Ya tienes un deudor con esta cédula<button data-act="ver-ficha-cedula">Ver su ficha</button></div>';
+  h += '<div class="seccion">EL PRÉSTAMO</div>';
+  if (b) h += '<div class="aviso-ambar">No se puede cambiar el plan porque ya tiene pagos o cambios.</div>';
+  h += campoPrefijo('fcapital', 'capital', 'Capital (lo que le entregas o lo que te costó el producto)', m.capital, b) +
+    '<div class="fila-ganancia"><div class="campo"><label class="etiqueta" for="fganancia">Ganancia</label>' +
+    '<input class="caja" id="fganancia" inputmode="decimal" autocomplete="off" value="' + esc(m.ganancia) + '"' + (b ? ' disabled' : '') + '>' +
+    '<div class="error-campo" id="e-ganancia" hidden></div></div>' +
+    '<div class="unidad" role="group" aria-label="Unidad de la ganancia">' +
+    '<button id="uPor" class="' + (m.unidad === '%' ? 'elegido' : '') + '" data-act="unidad" data-u="%" aria-pressed="' + (m.unidad === '%') + '"' + (b ? ' disabled' : '') + '>%</button>' +
+    '<button id="uUsd" class="' + (m.unidad === '$' ? 'elegido' : '') + '" data-act="unidad" data-u="$" aria-pressed="' + (m.unidad === '$') + '"' + (b ? ' disabled' : '') + '>$</button></div></div>' +
+    campoPrefijo('ftotal', 'total', 'Total a cobrar', m.total, b) +
+    '<div class="nota-verde" id="notaGanas" hidden></div>' +
+    '<div class="campo"><span class="etiqueta" id="lblPlan">Plan de pago</span>' +
+    '<div class="selector-plan" role="group" aria-labelledby="lblPlan">' + ['Semanal', 'Quincenal', 'Mensual'].map(function (pl) {
+      return '<button data-act="plan" data-plan="' + pl + '" aria-pressed="' + (m.plan === pl) + '"' + (b ? ' disabled' : '') + ' class="' + (m.plan === pl ? 'elegido' : '') + '">' + pl + '</button>';
+    }).join('') + '</div></div>' +
+    '<div class="dos-columnas">' +
+    '<div class="campo"><label class="etiqueta" for="fcuotas">Número de cuotas</label>' +
+    '<input class="caja" id="fcuotas" inputmode="numeric" autocomplete="off" value="' + esc(m.cuotas) + '"' + (b ? ' disabled' : '') + '>' +
+    '<div class="error-campo" id="e-cuotas" hidden></div></div>' +
+    '<div class="campo"><span class="etiqueta" id="lblFecha">Primera cuota</span>' +
+    '<div class="caja-fecha"><button class="boton-fecha" id="fbtFecha" tabindex="-1"' + (b ? ' disabled' : '') + '>' + fechaCorta(m.primera) + '</button>' +
+    '<input type="date" id="ffecha" value="' + iso(m.primera) + '" aria-labelledby="lblFecha"' + (b ? ' disabled' : '') + '></div>' +
+    '<div class="error-campo" id="e-fecha" hidden></div></div></div>' +
+    '<div class="tarjeta-verde" id="cardCuotas" hidden></div>' +
+    '<button class="boton-principal" data-act="guardar">' + (edit ? 'Guardar cambios' : 'Guardar deudor') + '</button>';
+  if (edit) h += '<button class="boton-texto-ambar" data-act="pedir-borrar" data-id="' + s.id + '">Eliminar deudor</button>';
+  return h;
+}
+function capCents(s) { var t = s.m.capital.trim(); return t === '' ? null : leerNumero(t); }
+function totalCents(s) { var t = s.m.total.trim(); return t === '' ? null : leerNumero(t); }
+function ganaValor(s) {
+  var t = s.m.ganancia.trim(); if (t === '') return null;
+  if (s.m.unidad === '%') { var v = leerNumero(t); return v === null ? null : v / 100; }
+  return leerNumero(t);
+}
+function sincronizar(s, origen) { // B6.3: entre ganancia y total manda el último tocado
+  var m = s.m, cap = capCents(s), tot = totalCents(s), g = ganaValor(s);
+  if (origen === 'total') m.manda = 'total';
+  else if (origen === 'ganancia') m.manda = 'ganancia';
+  var mandaTotal = m.manda === 'total';
+  if (cap == null) { if (mandaTotal) m.ganancia = ''; else m.total = ''; return; }
+  if (mandaTotal) {
+    if (tot != null && tot >= cap) m.ganancia = m.unidad === '$' ? fmtNum(tot - cap) : fmtPctCampo((tot - cap) / cap * 100);
+    else m.ganancia = '';
+  } else {
+    if (g != null) m.total = fmtNum(cap + (m.unidad === '%' ? Math.round(cap * g / 100) : Math.round(g)));
+    else m.total = '';
+  }
+}
+function erroresForm(s) {
+  var m = s.m, er = {};
+  if (!m.nombre.trim()) er.nombre = 'Escribe el nombre.';
+  if (!m.apellido.trim()) er.apellido = 'Escribe el apellido.';
+  if (m.cedula.trim() ? !leerCedula(m.cedula) : s.saveAttempt) er.cedula = 'La cédula debe tener de 5 a 9 números.';
+  var digTel = m.telefono.replace(/\D/g, '');
+  if (m.telefono.trim() ? !(digTel.length >= 10 && digTel.length <= 15) : s.saveAttempt) er.telefono = 'El teléfono debe tener de 10 a 15 números.';
+  var capTxt = m.capital.trim();
+  if (capTxt === '') { if (s.saveAttempt) er.capital = 'Escribe un monto mayor que 0.'; }
+  else { var c = leerNumero(capTxt); if (c === null || c <= 0) er.capital = 'Escribe un monto mayor que 0.'; else if (c > LIM) er.capital = 'El capital no puede pasar de $ 1.000.000,00.'; }
+  if (m.ganancia.trim() && ganaValor(s) === null) er.ganancia = 'Escribe un monto válido.';
+  var totTxt = m.total.trim(), t = totTxt === '' ? null : leerNumero(totTxt);
+  if (totTxt === '') { if (s.saveAttempt && capTxt !== '' && !er.capital) er.total = 'Escribe un monto mayor que 0.'; }
+  else if (t === null) er.total = 'Escribe un monto mayor que 0.';
+  else if (t > LIM) er.total = 'El total no puede pasar de $ 1.000.000,00.';
+  else if (c !== null && c > 0 && t < c) er.total = 'El total no puede ser menor que el capital.';
+  else if (t <= 0) er.total = c !== null && c > 0 ? 'El total no puede ser menor que el capital.' : 'Escribe un monto mayor que 0.';
+  var n = leerEntero(m.cuotas);
+  if (m.cuotas.trim() ? n === null || n < 1 || n > 60 : s.saveAttempt) er.cuotas = 'Las cuotas van de 1 a 60.';
+  else if (n != null && t != null && t < n) er.cuotas = 'El total es muy pequeño para tantas cuotas.';
+  return er;
+}
+function refrescarForm(s) {
+  var m = s.m;
+  var er = erroresForm(s); s._errores = er;
+  ['nombre', 'apellido', 'cedula', 'telefono', 'capital', 'ganancia', 'total', 'cuotas'].forEach(function (k) {
+    var el = document.getElementById('e-' + k); if (!el) return;
+    var ver = er[k] && (s.saveAttempt || s.tocado[k]);
+    el.hidden = !ver; if (ver) el.textContent = er[k];
+  });
+  var fEl = document.getElementById('e-fecha');
+  if (fEl) { var pasada = !m.bloqueado && diasEntre(m.primera, HOY) > 0; fEl.hidden = !pasada; if (pasada) fEl.textContent = 'Esta fecha ya pasó: las cuotas vencidas saldrán como atrasadas.'; }
+  var eT = document.getElementById('ftotal'), eG = document.getElementById('fganancia');
+  if (eT && document.activeElement !== eT) eT.value = m.total;
+  if (eG && document.activeElement !== eG) eG.value = m.ganancia;
+  var bF = document.getElementById('fbtFecha'), iF = document.getElementById('ffecha');
+  if (bF) bF.textContent = fechaCorta(m.primera);
+  if (iF) iF.value = iso(m.primera);
+  var sinCap = capCents(s) == null;
+  var uP = document.getElementById('uPor'), uU = document.getElementById('uUsd');
+  if (uP) uP.disabled = m.bloqueado || sinCap;
+  if (uU) uU.disabled = m.bloqueado || sinCap;
+  var cap = capCents(s), tot = totalCents(s), n = leerEntero(m.cuotas);
+  var listo = !m.bloqueado && cap != null && cap > 0 && cap <= LIM && tot != null && tot >= cap && tot <= LIM &&
+    n != null && n >= 1 && n <= 60 && !er.total && !er.capital && !er.cuotas && !er.ganancia;
+  var nota = document.getElementById('notaGanas'), card = document.getElementById('cardCuotas');
+  if (nota) {
+    nota.hidden = !listo;
+    if (listo) nota.innerHTML = 'Ganas <b>' + fmtM(tot - cap) + '</b> (' + fmtPctNota((tot - cap) / cap * 100) + ' sobre el capital). Si cambias el total, la ganancia se calcula sola.';
+  }
+  if (card) {
+    card.hidden = !listo;
+    if (listo) {
+      var base = Math.floor(tot / n), ult = tot - base * (n - 1), ultima = addPeriodos(m.primera, n - 1, m.plan);
+      card.innerHTML = '<div class="flex"><div><div class="rotulo">Así quedan las cuotas</div>' +
+        '<div class="grande">' + n + ' de ' + fmtM(base) + '</div>' +
+        (base !== ult ? '<div class="ultima-chica">La última de ' + fmtM(ult) + '</div>' : '') + '</div>' +
+        '<div class="lado">Primera: ' + fechaCorta(m.primera) + '<br>Última: ' + fechaCorta(ultima) + '</div></div>';
+    }
+  }
+  var aviso = document.getElementById('avisoCedula');
+  if (aviso) {
+    var ced = leerCedula(m.cedula);
+    var dup = ced ? clientes.find(function (x) { return x.id !== s.id && x.cedula === ced; }) : null;
+    aviso.hidden = !dup;
+    if (dup) aviso.dataset.id = dup.id;
+  }
+}
+function bindForm(s) {
+  var m = s.m;
+  var ids = { fnombre: 'nombre', fapellido: 'apellido', fcedula: 'cedula', ftelefono: 'telefono', fdireccion: 'direccion',
+    fcapital: 'capital', fganancia: 'ganancia', ftotal: 'total', fcuotas: 'cuotas' };
+  Object.keys(ids).forEach(function (id) {
+    var el = document.getElementById(id); if (!el || el.disabled) return;
+    var k = ids[id];
+    el.addEventListener('input', function () {
+      m[k] = el.value; s.tocado[k] = true;
+      sincronizar(s, k);
+      refrescarForm(s);
+    });
+    el.addEventListener('blur', function () {
+      var v;
+      if (k === 'capital' || k === 'total') { v = leerNumero(m[k]); if (v !== null) { m[k] = fmtNum(v); el.value = m[k]; } }
+      if (k === 'ganancia' && m.unidad === '$') { v = leerNumero(m[k]); if (v !== null) { m[k] = fmtNum(v); el.value = m[k]; } }
+      if (k === 'ganancia' && m.unidad === '%') { v = leerNumero(m[k]); if (v !== null) { m[k] = fmtPctCampo(v / 100); el.value = m[k]; } }
+      if (k === 'cedula') { var c = leerCedula(m.cedula); if (c) { m.cedula = fmtCedula(c); el.value = m.cedula; } }
+      if (k === 'telefono') { m.telefono = m.telefono.replace(/[^\+0-9]/g, ''); el.value = m.telefono; }
+      sincronizar(s, 'blur');
+      refrescarForm(s);
+    });
+  });
+  var ffecha = document.getElementById('ffecha');
+  if (ffecha && !ffecha.disabled) {
+    ffecha.addEventListener('click', function () { try { ffecha.showPicker(); } catch (e) { /* el campo sigue usable con teclado */ } });
+    ffecha.addEventListener('change', function () {
+      var v = ffecha.value; if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
+      var p = v.split('-'); m.primera = new Date(+p[0], +p[1] - 1, +p[2]); m.primeraTocada = true;
+      refrescarForm(s);
+    });
+  }
+  refrescarForm(s);
+}
+function cambiarPlan(s, pl) {
+  s.m.plan = pl;
+  if (!s.m.primeraTocada) s.m.primera = addPeriodos(HOY, 1, pl);
+  refrescarForm(s);
+  Array.prototype.forEach.call(document.querySelectorAll('.selector-plan button'), function (b) {
+    var sel = b.dataset.plan === pl; b.classList.toggle('elegido', sel); b.setAttribute('aria-pressed', sel);
+  });
+}
+function cambiarUnidad(s, u) { // cambiar la unidad no cuenta como tocar la ganancia (B6.3)
+  var m = s.m, cap = capCents(s), tot = totalCents(s);
+  m.unidad = u;
+  if (cap != null && tot != null && tot >= cap) m.ganancia = u === '$' ? fmtNum(tot - cap) : fmtPctCampo((tot - cap) / cap * 100);
+  refrescarForm(s);
+  document.getElementById('uPor').classList.toggle('elegido', u === '%');
+  document.getElementById('uUsd').classList.toggle('elegido', u === '$');
+  document.getElementById('uPor').setAttribute('aria-pressed', u === '%');
+  document.getElementById('uUsd').setAttribute('aria-pressed', u === '$');
+  var el = document.getElementById('fganancia'); if (el) el.value = m.ganancia;
+}
+function guardarForm(s) {
+  s.saveAttempt = true;
+  sincronizar(s, 'blur'); refrescarForm(s);
+  var er = s._errores;
+  var orden = ['nombre', 'apellido', 'cedula', 'telefono', 'capital', 'ganancia', 'total', 'cuotas'];
+  var kk = orden.filter(function (k) { return er[k]; })[0];
+  if (kk) {
+    var el = document.getElementById('e-' + kk);
+    if (el) { el.hidden = false; el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    return;
+  }
+  var m = s.m, ced = leerCedula(m.cedula), n = leerEntero(m.cuotas), tot = totalCents(s), cap = capCents(s);
+  var tel = (m.telefono.trim().charAt(0) === '+' ? '+' : '') + m.telefono.replace(/\D/g, '');
+  var datos = { nombre: m.nombre.trim(), apellido: m.apellido.trim(), cedula: ced, telefono: tel, direccion: m.direccion.trim() };
+  if (s.id == null) {
+    var c = { id: ++seq, prestamo: { numero: 1, capitalCent: cap, montoCent: tot, plan: m.plan, cuotas: [] } };
+    for (var i = 0; i < n; i++) c.prestamo.cuotas.push(cuota(i + 1, addPeriodos(m.primera, i, m.plan)));
+    Object.assign(c, datos);
+    clientes.push(c);
+    reemplazarEn({ v: 'ficha', id: c.id });
+  } else {
+    var cl = clientes.find(function (x) { return x.id === s.id; });
+    Object.assign(cl, datos);
+    if (!m.bloqueado) {
+      cl.prestamo.capitalCent = cap; cl.prestamo.montoCent = tot; cl.prestamo.plan = m.plan;
+      cl.prestamo.cuotas = [];
+      for (var j = 0; j < n; j++) cl.prestamo.cuotas.push(cuota(j + 1, addPeriodos(m.primera, j, m.plan)));
+    }
+    // vuelve a la Ficha (la Ficha ya está debajo en la pila)
+    atras();
+  }
+}
+
+/* ========================= diálogo ========================= */
+var focoPrevio = null;
+function abrirDialogo(html) {
+  var capa = document.createElement('div');
+  capa.className = 'capa';
+  capa.setAttribute('role', 'dialog'); capa.setAttribute('aria-modal', 'true');
+  capa.innerHTML = '<div class="caja-dialogo">' + html + '</div>';
+  document.querySelector('.pantalla.demo').appendChild(capa);
+  focoPrevio = document.activeElement;
+  var btn = capa.querySelector('button'); if (btn) btn.focus();
+  capa.addEventListener('mousedown', function (e) { if (e.target === capa) cerrarDialogo(); });
+  capa.addEventListener('keydown', function (e) { if (e.key === 'Escape') cerrarDialogo(); });
+}
+function cerrarDialogo() {
+  var capa = document.querySelector('.capa'); if (capa) capa.remove();
+  if (focoPrevio && focoPrevio.isConnected) focoPrevio.focus();
+}
+
+/* ========================= eventos ========================= */
+document.querySelector('.pantalla.demo').addEventListener('click', function (e) {
+  var t = e.target.closest('[data-act]'); if (!t) return;
+  var a = t.dataset.act, s = pantallaActual();
+  if (a === 'pestana') {
+    if (s.v === 'pestana') { s.tab = t.dataset.tab; textoBusqueda = ''; render(); }
+    else irEn({ v: 'pestana', tab: t.dataset.tab });
+  } else if (a === 'filtro') {
+    if (textoBusqueda) { textoBusqueda = ''; var inp = document.getElementById('buscar'); if (inp) inp.value = ''; }
+    filtro = t.dataset.f;
+    var z = document.getElementById('zonaLista'); if (z) z.innerHTML = zonaDeudores();
+  } else if (a === 'abrir-ficha') irEn({ v: 'ficha', id: +t.dataset.id });
+  else if (a === 'nuevo') irEn(formNuevo(null));
+  else if (a === 'editar') irEn(formNuevo(+t.dataset.id));
+  else if (a === 'atras') atras();
+  else if (a === 'interna') irEn({ v: 'interna', titulo: t.dataset.titulo });
+  else if (a === 'unidad') cambiarUnidad(s, t.dataset.u);
+  else if (a === 'plan') cambiarPlan(s, t.dataset.plan);
+  else if (a === 'guardar') guardarForm(s);
+  else if (a === 'pedir-borrar') {
+    var c = clientes.find(function (x) { return x.id === +t.dataset.id; });
+    if (c) abrirDialogo('<p id="txtDlg">¿Eliminar a ' + esc(c.nombre + ' ' + c.apellido) + '? Se borran todos sus préstamos, cuotas y pagos. Esto no se puede deshacer.</p>' +
+      '<div class="acciones-dialogo"><button class="boton-texto" data-dlg="cancelar">Cancelar</button>' +
+      '<button class="boton-texto peligro" data-dlg="eliminar">Eliminar</button></div>');
+  } else if (a === 'ver-ficha-cedula') {
+    var aviso = document.getElementById('avisoCedula'), idd = aviso ? +aviso.dataset.id : 0;
+    if (idd) irEn({ v: 'ficha', id: idd });
+  }
+});
+document.querySelector('.pantalla.demo').addEventListener('click', function (e) {
+  var t = e.target.closest('[data-dlg]'); if (!t) return;
+  var s = pantallaActual();
+  if (t.dataset.dlg === 'eliminar' && s.v === 'form' && s.id != null) {
+    var id = s.id;
+    cerrarDialogo();
+    clientes = clientes.filter(function (c) { return c.id !== id; });
+    pila = [{ v: 'pestana', tab: 'deudores' }];
+    render();
+  } else cerrarDialogo();
+});
+
+/* ========================= vista avances ========================= */
+var vDemo = document.getElementById('vistaDemo'), vAv = document.getElementById('vistaAvances');
+document.getElementById('btnAvances').addEventListener('click', function () {
+  vDemo.hidden = true; vAv.hidden = false; window.scrollTo(0, 0);
+});
+document.getElementById('btnVolverDemo').addEventListener('click', function () {
+  vAv.hidden = true; vDemo.hidden = false; render();
+});
+
+history.replaceState({ d: 1 }, '');
+render();
+</script>
 </body>
 </html>
