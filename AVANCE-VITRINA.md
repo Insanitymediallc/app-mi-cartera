@@ -1,6 +1,6 @@
 # Avance · Vitrina navegable
 
-Repo: `E:\APPS\Mi Cartera App\web` (rama `main`). Entrega: `docs/index.html` **v0.4.0** en un solo fichero
+Repo: `E:\APPS\Mi Cartera App\web` (rama `main`). Entrega: `docs/index.html` **v0.4.1** en un solo fichero
 (CSS y JS inline, sin CDN).
 
 ## Estado
