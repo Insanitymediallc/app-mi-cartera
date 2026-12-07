@@ -1,6 +1,6 @@
 # Avance · Vitrina navegable
 
-Repo: `E:\APPS\Mi Cartera App\web` (rama `main`). Entrega: `docs/index.html` **v0.6.0** en un solo fichero
+Repo: `E:\APPS\Mi Cartera App\web` (rama `main`). Entrega: `docs/index.html` **v0.7.0** en un solo fichero
 (CSS y JS inline, sin CDN).
 
 ## Estado
@@ -22,6 +22,9 @@ Repo: `E:\APPS\Mi Cartera App\web` (rama `main`). Entrega: `docs/index.html` **v
   - Tarjeta de tasas (`Dólar BCV`, `Euro BCV`, `USDT`) en **Hoy (04)**, conversión a bolívares en Hoy, Deudores, Nuevo/Editar deudor, Ficha, Registrar pago, Hoja No pagó y Voucher.
   - Pantallas completas **Tasas del dólar y euro (19)**, **Tasa manual (22)** y **Mensajes de WhatsApp (20)** accesibles desde Hoy y Ajustes (con subtítulos reales en 12).
   - Hojas inferiores **Tasa de esta deuda (21)** en 06/07 y **Escribirle por WhatsApp (08)** desde el globo de Hoy (04), botón `WhatsApp` en Ficha (07) e interruptor activo en Hoja No pagó (10).
+- [x] **v0.7.0 (Etapa 6 · Alertas y sonido, 2026-12-07)**:
+  - Pantalla **Alertas y sonido (15)** desde la campana de Hoy y desde Ajustes (12), con interruptores de días de cobro y atrasados, selector de hora, tarjeta verde de sonido (`Ahora: …`), vista previa fija `ASÍ TE LLEGAN` y botón `Probar la alerta ahora` con datos reales de la demo.
+  - Subtítulo en vivo en **Ajustes (12)** reflejando la hora y sonido elegido (o `Apagadas`).
 
 ## Datos de ejemplo fijados (hoy de la demo = lun 7 dic 2026)
 

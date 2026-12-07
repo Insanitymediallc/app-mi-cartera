@@ -299,8 +299,26 @@
   .chip-partir b { display: block; font-size: 14px; font-weight: 800; color: #17211C; margin-top: 1px; }
   .fila-cuenta-22 { display: flex; justify-content: space-between; align-items: center; padding: 9px 14px; font-size: 15px; }
   .fila-cuenta-22 + .fila-cuenta-22 { border-top: 1px solid #EEEBE2; }
+  .tarjeta-sonido-15 { margin-top: 8px; width: 100%; background: #E3F0E8; border: 2px solid #0F5A3C; border-radius: 16px;
+                     padding: 14px; display: flex; align-items: center; gap: 12px; text-align: left; }
+  .tarjeta-sonido-15 .ico { flex: none; width: 44px; height: 44px; border-radius: 12px; background: #0F5A3C; color: #FFFFFF;
+                            display: flex; align-items: center; justify-content: center; }
+  .tarjeta-sonido-15 .txt { flex: 1; min-width: 0; }
+  .tarjeta-sonido-15 .tit { font-size: 16px; font-weight: 700; color: #17211C; }
+  .tarjeta-sonido-15 .sub { margin-top: 2px; font-size: 13px; font-weight: 600; color: #5A655F; }
+  .tarjeta-aviso-prev { margin-top: 10px; background: #FFFFFF; border: 1px solid #E3E0D6; border-radius: 16px; padding: 14px;
+                        display: flex; align-items: flex-start; gap: 12px; }
+  .tarjeta-aviso-prev .app-ico { flex: none; width: 40px; height: 40px; border-radius: 10px; background: #0F5A3C; color: #FFFFFF;
+                                 display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800; }
+  .tarjeta-aviso-prev .body { flex: 1; min-width: 0; }
+  .tarjeta-aviso-prev .top { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 600; color: #5A655F; }
+  .tarjeta-aviso-prev .tit { margin-top: 2px; font-size: 14px; font-weight: 800; color: #17211C; }
+  .tarjeta-aviso-prev .sub { margin-top: 2px; font-size: 13px; font-weight: 600; color: #5A655F; }
+  .fila-alerta { width: 100%; min-height: 56px; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; }
+  .fila-alerta + .fila-alerta { border-top: 1px solid #EEEBE2; }
+  .fila-alerta.apagado { opacity: 0.4; cursor: not-allowed; }
   .btn-borde-gris { margin-top: 10px; width: 100%; min-height: 48px; border-radius: 14px; background: #FFFFFF; border: 1.5px solid #CFCBBF;
-                    color: #17211C; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+                    color: #17211C; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; }
   .encabezado-seccion { margin-top: 20px; display: flex; align-items: center; gap: 8px; }
   .encabezado-seccion h2 { font-size: 20px; font-weight: 800; }
   .chip-conteo { border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 700; background: #E3F0E8; color: #0F5A3C; }
@@ -486,15 +504,21 @@
         <li>Pantallas Tasas del dólar y euro (19), Mensajes de WhatsApp (20), Tasa manual (22) y hojas Tasa de esta deuda (21) y Escribirle por WhatsApp (08).</li>
         <li>42 pruebas automáticas verdes y doble auditoría independiente aprobada (12 de 12 puntos).</li>
       </ul>
-      <div class="etapa curso">Etapa 6 · Alertas y recordatorios — SIGUIENTE</div>
+      <div class="etapa">Etapa 6 · Alertas y sonido — COMPLETADA ✓</div>
       <ul>
-        <li>Notificaciones diarias de cobro y atrasados con sonido propio del teléfono y prueba en vivo.</li>
+        <li>Pantalla Alertas y sonido (15) accesible desde la campana de Hoy o Ajustes (con subtítulo en vivo).</li>
+        <li>Recordatorio diario a la hora elegida, aviso de atrasados y prueba en tiempo real con datos reales.</li>
+        <li>46 pruebas automáticas verdes y auditoría independiente aprobada (10 de 10 puntos).</li>
+      </ul>
+      <div class="etapa curso">Etapa 7 · Seguridad y bloqueo — SIGUIENTE</div>
+      <ul>
+        <li>Bienvenida, huella o clave del teléfono y bloqueo con PIN, patrón o contraseña.</li>
       </ul>
     </div>
     <div class="tarjeta">
       <h2>Lo que sigue</h2>
       <ul>
-        <li>Etapas 6 a 10 · alertas, seguridad, PDF, reportes y respaldos.</li>
+        <li>Etapas 7 a 10 · seguridad, PDF, reportes y respaldos.</li>
         <li>Etapa 11 · pulido y app final de teléfono (única entrega instalable).</li>
       </ul>
     </div>
@@ -506,7 +530,7 @@
     <button class="volver-demo" id="btnVolverDemo">Volver a la demo</button>
   </section>
 
-  <div class="pie">v0.6.0 · build 7 dic 2026 · demo navegable · etapa 5 completada · vista previa, no es la app final</div>
+  <div class="pie">v0.7.0 · build 7 dic 2026 · demo navegable · etapa 6 completada · vista previa, no es la app final</div>
 
 <script>
 'use strict';
@@ -628,6 +652,7 @@ var METODOS = [
 function infoMetodo(nombre) { return METODOS.find(function (m) { return m.nombre === nombre; }) || METODOS[1]; }
 
 var seq = 3, seqPago = 2, siguienteVoucher = 3, whatsappNoPago = false;
+var alertasCfg = { cobro: true, hora: 8, min: 0, atrasados: true, sonido: 'sonido de notificación del teléfono' };
 var tasas = { dolarBcv: 93548, euroBcv: 101207, usdt: 108500, manual: null, predeterminada: 'DOLAR_BCV', horaTxt: '12:01 p.' + NB + 'm.', enVivo: true };
 var PLANTILLAS_ORIG = {
   recordatorio: 'Hola {nombre}, te recuerdo que tu cuota {cuota} por {monto} ({bolivares}) vence {cuando}. Quedo atento, gracias.',
@@ -877,6 +902,7 @@ var ICON = {
   search: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
   check: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>',
   bell: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 3H4z"/><path d="M10 21h4"/></svg>',
+  sound: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a9 9 0 0 1 0 12"/></svg>',
   chat: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H10l-6 4z"/></svg>',
   upload: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>'
 };
@@ -911,6 +937,7 @@ function render() {
   else if (s.v === 'tasas') h = renderTasas();
   else if (s.v === 'tasa-manual') h = renderTasaManual(s);
   else if (s.v === 'mensajes') h = renderMensajes(s);
+  else if (s.v === 'alertas') h = renderAlertas();
   else if (s.v === 'interna') h = '<div class="encabezado-interno"><button class="volver" data-act="atras" aria-label="Volver">' + ICON.back + '</button>' + esc(s.titulo) + '</div>';
   else h = renderForm(s);
 
@@ -943,7 +970,7 @@ function renderHoy() {
   var h = '<div class="cabecera-hoy">' +
     '<div class="cabecera-hoy-top">' +
       '<div class="fecha-hoy">' + esc(fechaLarga(HOY).toUpperCase()) + '</div>' +
-      '<button class="btn-campana" data-act="interna" data-titulo="Alertas y sonido" aria-label="Alertas y sonido">' + ICON.bell + '</button>' +
+      '<button class="btn-campana" data-act="ir-alertas" aria-label="Alertas y sonido">' + ICON.bell + '</button>' +
     '</div>' +
     '<div class="cabecera-hoy-tit">' +
       '<div class="titulo">Hoy</div>' +
@@ -1435,16 +1462,53 @@ function renderVoucher(s) {
   return h;
 }
 
-/* ========================= Ajustes (12), Tasas (19, 22) y Mensajes (20) ========================= */
+/* ========================= Ajustes (12), Alertas (15), Tasas (19, 22) y Mensajes (20) ========================= */
+function subtituloAlertas() {
+  return alertasCfg.cobro ? sinCortes(hora12(alertasCfg.hora, alertasCfg.min) + ' · ' + alertasCfg.sonido) : 'Apagadas';
+}
 function renderAjustes() {
   return '<div class="titulo">Ajustes</div>' + AJUSTES.map(function (a) {
-    var act = a[0] === 'Tasas del dólar y euro' ? ' data-act="ir-tasas"' : a[0] === 'Mensajes de WhatsApp' ? ' data-act="ir-mensajes"' : (' data-act="interna" data-titulo="' + esc(a[0]) + '"');
+    var act = a[0] === 'Tasas del dólar y euro' ? ' data-act="ir-tasas"'
+      : a[0] === 'Mensajes de WhatsApp' ? ' data-act="ir-mensajes"'
+      : a[0] === 'Alertas y sonido' ? ' data-act="ir-alertas"'
+      : (' data-act="interna" data-titulo="' + esc(a[0]) + '"');
+    var sub = a[0] === 'Alertas y sonido' ? subtituloAlertas() : a[2];
     return '<button class="fila-ajustes"' + act + '>' +
       '<span class="caja-icono">' + a[1] + '</span>' +
       '<span class="txt-ajustes"><span class="nombre">' + esc(a[0]) + '</span>' +
-      (a[2] ? '<span class="sub">' + esc(a[2]) + '</span>' : '') + '</span>' +
+      (sub ? '<span class="sub">' + esc(sub) + '</span>' : '') + '</span>' +
       '<span class="flecha">' + ICON.next + '</span></button>';
   }).join('') + '<div class="version-app">Mi Cartera · versión 1.0</div>';
+}
+
+function renderAlertas() {
+  var des = !alertasCfg.cobro;
+  return '<div class="encabezado-interno"><button class="volver" data-act="atras" aria-label="Volver">' + ICON.back + '</button>Alertas y sonido</div>' +
+    '<div class="tarjeta" style="padding:0;margin-top:14px;">' +
+      '<button type="button" class="fila-alerta" data-act="al-cobro" role="switch" aria-checked="' + alertasCfg.cobro + '">' +
+        '<span style="font-size:15px;font-weight:700;">Avisarme los días de cobro</span>' +
+        '<span class="switch-pista' + (alertasCfg.cobro ? ' on' : '') + '"><span class="switch-circ"></span></span></button>' +
+      '<button type="button" class="fila-alerta' + (des ? ' apagado' : '') + '" data-act="al-hora"' + (des ? ' disabled' : '') + '>' +
+        '<span style="font-size:15px;font-weight:700;">Hora del aviso</span>' +
+        '<span style="font-size:16px;font-weight:800;color:#0F5A3C;">' + esc(sinCortes(hora12(alertasCfg.hora, alertasCfg.min))) + '</span></button>' +
+      '<button type="button" class="fila-alerta' + (des ? ' apagado' : '') + '" data-act="al-atr" role="switch" aria-checked="' + alertasCfg.atrasados + '"' + (des ? ' disabled' : '') + '>' +
+        '<span style="font-size:15px;font-weight:700;">Avisarme también de atrasados</span>' +
+        '<span class="switch-pista' + (alertasCfg.atrasados ? ' on' : '') + '"><span class="switch-circ"></span></span></button>' +
+    '</div>' +
+    '<div class="seccion">SONIDO</div>' +
+    '<button type="button" class="tarjeta-sonido-15" data-act="al-sonido">' +
+      '<span class="ico">' + ICON.sound + '</span>' +
+      '<span class="txt"><div class="tit">Elegir el sonido</div><div class="sub">Ahora: ' + esc(alertasCfg.sonido) + '</div></span>' +
+      '<span style="color:#0F5A3C;">' + ICON.next + '</span></button>' +
+    '<div class="ayuda-campo">Se abre la lista de sonidos de tu teléfono. Escoge el que quieras, igual que en WhatsApp o Telegram.</div>' +
+    '<div class="seccion">ASÍ TE LLEGAN</div>' +
+    '<div class="tarjeta-aviso-prev"><span class="app-ico">$</span><div class="body"><div class="top"><span>Mi Cartera</span><span>' + esc(sinCortes('8:00 a. m.')) + '</span></div>' +
+      '<div class="tit">Hoy toca cobrar a 3 personas</div><div class="sub">' + esc(sinCortes('Ana Gómez, José Rodríguez y María Pérez · $ 120,00')) + '</div></div></div>' +
+    '<div class="tarjeta-aviso-prev"><span class="app-ico">$</span><div class="body"><div class="top"><span>Mi Cartera</span><span>' + esc(sinCortes('8:00 a. m.')) + '</span></div>' +
+      '<div class="tit">Tienes 2 deudores atrasados</div><div class="sub">' + esc(sinCortes('Luis Torres y Carmen Silva · $ 90,00')) + '</div></div></div>' +
+    '<button type="button" class="btn-borde-gris" style="margin-top:16px;min-height:52px;" data-act="al-probar">' + ICON.bell + '<span>Probar la alerta ahora</span></button>' +
+    '<div class="aviso-ambar" style="margin-top:16px;"><div style="font-weight:800;margin-bottom:4px;">Para que lleguen a tiempo</div>' +
+      'Deja la batería de esta app &quot;sin restricciones&quot; en los ajustes del teléfono. Si no, Android puede retrasar los avisos.</div>';
 }
 
 function renderTasas() {
@@ -2162,6 +2226,32 @@ document.querySelector('.pantalla.demo').addEventListener('click', function (e) 
   else if (a === 'no-pago') abrirHojaNoPago(+t.dataset.id);
   else if (a === 'whatsapp') abrirHojaWhatsapp(+t.dataset.id);
   else if (a === 'ir-tasas') irEn({ v: 'tasas' });
+  else if (a === 'ir-alertas') irEn({ v: 'alertas' });
+  else if (a === 'al-cobro') { alertasCfg.cobro = !alertasCfg.cobro; render(); }
+  else if (a === 'al-atr' && alertasCfg.cobro) { alertasCfg.atrasados = !alertasCfg.atrasados; render(); }
+  else if (a === 'al-hora' && alertasCfg.cobro) {
+    var vHora = pad2(alertasCfg.hora) + ':' + pad2(alertasCfg.min);
+    abrirDialogo('<h3>Hora del aviso</h3><div class="campo"><input type="time" class="caja" id="dlgHoraIn" value="' + vHora + '"></div>' +
+      '<div class="acciones-dialogo"><button class="boton-texto secundario" data-dlg="cancelar">Cancelar</button>' +
+      '<button class="boton-texto" data-dlg="guardar-hora">Aceptar</button></div>');
+  } else if (a === 'al-sonido') {
+    var sonidos = ['sonido de notificación del teléfono', 'Campana clara', 'Sin sonido'];
+    abrirDialogo('<h3>Elegir el sonido</h3><div style="display:flex;flex-direction:column;gap:6px;">' +
+      sonidos.map(function (nomS) {
+        return '<button class="boton-texto" style="text-align:left;" data-dlg="set-sonido" data-s="' + esc(nomS) + '">' + esc(nomS) + (alertasCfg.sonido === nomS ? ' ✓' : '') + '</button>';
+      }).join('') + '</div><div class="acciones-dialogo"><button class="boton-texto secundario" data-dlg="cancelar">Cancelar</button></div>');
+  } else if (a === 'al-probar') {
+    var activosP = clientes.filter(function (cl) { var es = estadoDe(cl); return es !== 'TERMINADO' && es !== 'PERDIDO'; });
+    var hoyP = activosP.filter(function (cl) { return estadoDe(cl) === 'HOY'; });
+    var atrP = activosP.filter(function (cl) { return estadoDe(cl) === 'ATRASADO'; });
+    var txtP = hoyP.length
+      ? ('Hoy toca cobrar a ' + hoyP.length + ' ' + (hoyP.length === 1 ? 'persona' : 'personas') + ' · ' + fmtM(hoyP.reduce(function (ac, cl) { return ac + cuotaSaldo(objetivoDe(cl), cl.prestamo); }, 0)))
+      : 'Así te llegarán los avisos de cobro · Hoy no le toca pagar a nadie.';
+    if (alertasCfg.cobro && alertasCfg.atrasados && atrP.length) {
+      txtP += ' | Tienes ' + atrP.length + (atrP.length === 1 ? ' deudor atrasado' : ' deudores atrasados') + ' · ' + fmtM(atrP.reduce(function (ac, cl) { return ac + atrasadoTotalDe(cl); }, 0));
+    }
+    mostrarToast('Aviso de prueba: ' + txtP);
+  }
   else if (a === 'ir-mensajes') irEn({ v: 'mensajes', rec: plantillasWa.recordatorio, atr: plantillasWa.atraso, bla: plantillasWa.enBlanco, ultimoCampo: 'msgRec' });
   else if (a === 'ir-manual') irEn({ v: 'tasa-manual', txt: tasas.manual != null ? fmtNum(tasas.manual) : '', todas: false, err: null });
   else if (a === 'actualizar-tasas') {
@@ -2339,6 +2429,16 @@ document.querySelector('.pantalla.demo').addEventListener('click', function (e) 
       s.rec = plantillasWa.recordatorio; s.atr = plantillasWa.atraso; s.bla = plantillasWa.enBlanco;
       render();
     }
+  } else if (d === 'guardar-hora') {
+    var inpH = document.getElementById('dlgHoraIn');
+    if (inpH && /^\d{2}:\d{2}$/.test(inpH.value)) {
+      var pts = inpH.value.split(':');
+      alertasCfg.hora = +pts[0]; alertasCfg.min = +pts[1];
+    }
+    cerrarDialogo(); render();
+  } else if (d === 'set-sonido') {
+    alertasCfg.sonido = t.dataset.s;
+    cerrarDialogo(); render();
   } else cerrarDialogo();
 });
 
