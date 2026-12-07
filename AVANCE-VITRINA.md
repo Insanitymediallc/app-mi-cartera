@@ -1,53 +1,21 @@
-# Avance · Vitrina navegable (encargo 2026-12-07)
+# Avance · Vitrina navegable
 
-Repo: `E:\APPS\Mi Cartera App\web` (rama `main`). Entrega: `docs/index.html` v0.3.1 en un solo fichero
-(CSS y JS inline, sin CDN). NO push: el orquestador gatea y sube.
+Repo: `E:\APPS\Mi Cartera App\web` (rama `main`). Entrega: `docs/index.html` **v0.4.0** en un solo fichero
+(CSS y JS inline, sin CDN).
 
 ## Estado
 
-- [x] Paso 1: demo navegable (marco, cinta, barra con 4 pestañas, Hoy/Reportes = título exacto del
-      placeholder actual, Deudores 05 con buscador y filtros en vivo, estado en memoria con los 3
-      deudores coherentes).
-- [x] Paso 2: Ficha 07 (con nota «Registrar pago» llega en la etapa 3), formulario 06 interactivo
-      (capital/ganancia/total enlazados, tarjeta verde, validaciones exactas, guardar/editar/eliminar
-      con diálogo) y Ajustes 12 interactivo (tarjetas → pantallas internas con volver).
-- [x] Paso 3: documentación secundaria tras el chip «Avances» (etapa 2 completada, etapa 3 en curso),
-      pie v0.3.1 y verificación Playwright 390×844 con capturas.
-
-Todo cerrado CERRADO 2026-12-07 en un solo commit verde (el trabajo salió entero en una pasada):
-`0de6d7b` · suite `probar-vitrina.mjs` en verde (18 capturas, 0 errores de consola). Sin push:
-le toca al orquestador tras el gate.
+- [x] v0.3.1 (Etapa 2): demo navegable, Deudores 05 con buscador/filtros, Ficha 07 base, formulario 06 interactivo y Ajustes 12.
+- [x] **v0.4.0 (Etapa 3 · Cobros, 2026-12-07)**:
+  - Arranque directo en la pestaña **Hoy (04)** igual que la app real: cabecera con fecha larga y campana, tarjeta verde `Te deben en total` (tocar abre Deudores), tarjeta blanca `Cobrado en diciembre`, secciones `Toca cobrar hoy` y `Atrasados` con totales y botón `Registrar pago`, más botón flotante `+ Nuevo deudor`.
+  - Pantalla **Registrar pago (09)** completa: monto en dólares (validación `.` sin romper ni volverse 0), botones rápidos (`Esta cuota`, `2 cuotas`, `Todo`), 6 formas de pago, selector de tasa para bolívares (`Otra tasa` con cálculo en vivo `Paga en bolívares`), referencia con mínimo 4 caracteres alfanuméricos, fecha del pago y `Guardar y crear voucher`.
+  - Pantalla **Voucher (11)** fiel a B10: `Pago registrado` / `Voucher`, `N.º 0001` en adelante sin reciclar números, `ANULADO` cuando aplica, monto, resumen exacto de cuotas, método, referencia `****XXXX`, bolívares/tasa, pagado hasta hoy, saldo restante, próxima cuota, botones de compartir con aviso de demo y `Listo`.
+  - **Ficha (07)** actualizada: botón real `Registrar pago` en la próxima cuota, mensaje `Terminó de pagar el ...` al saldar, segunda línea de cuotas pagadas/con abono y diálogo de pagos por cuota con `Ver voucher` y `Anular pago`.
+  - Vista **Avances** y pie actualizados a `v0.4.0` (etapa 3 completada, etapa 4 siguiente).
 
 ## Datos de ejemplo fijados (hoy de la demo = lun 7 dic 2026)
 
-- Luis Torres · quincenal · 6 cuotas de $ 45,00 (total $ 270,00) · cuotas 1–2 pagadas (Efectivo en
-  dólares) · cuota 3 atrasada (vence vie 27 nov, 10 días) · debe $ 180,00 · atrasado.
+- Luis Torres · quincenal · 6 cuotas de $ 45,00 (total $ 270,00) · cuotas 1–2 pagadas (vouchers `N.º 0001` y `N.º 0002` de oct/nov 2026, `Efectivo en dólares`) · cuota 3 atrasada (vence vie 27 nov, 10 días) · debe $ 180,00 · atrasado.
 - María Pérez · semanal · 8 cuotas de $ 40,00 (total $ 320,00) · cuota 1 HOY (lun 7 dic) · debe $ 320,00.
-- Pedro Martínez · mensual · 6 cuotas de $ 75,00 (total $ 450,00) · cuota 1 próxima (mié 10 dic) ·
-  debe $ 450,00 · al día.
-
-## Decisiones (fuera de dudas de la guía, lo más simple y fiel)
-
-- Los placeholders de Hoy/Reportes en la app real (PantallaPestana) SOLO muestran el título: la demo
-  replica eso, sin inventar texto de «próximamente».
-- `Eliminar deudor` vive en Editar deudor (así lo manda 06 de la guía); desde Ficha se llega con
-  «Editar datos».
-- Nota «Ganas …» con unidad $: se muestra el paréntesis con el % calculado (único formato documentado).
-- Día de la demo fijo en 7 dic 2026 para que los estados (Hoy/Atrasado/Al día) no se muevan al abrir.
-- Un préstamo por deudor en la demo (Nuevo préstamo es etapa 6).
-
-## Verificación
-
-- Guion propio en `E:\APPS\Mi Cartera App\herramientas\navegador\probar-vitrina.mjs` (Playwright,
-  Chrome del sistema, viewport 390×844, consola vigilada, salidas a fichero).
-- Capturas en `E:\APPS\Mi Cartera App\herramientas\navegador\` (carpeta ignorada por git; no commitear).
-- Informe final: `E:\APPS\Mi Cartera App\herramientas-corte\informe-vitrina-navegable.md`.
-
-## Cómo retomar
-
-1. `git -C "E:\APPS\Mi Cartera App\web" log --oneline -n 5` y `git -C ... status` para ver el último
-   commit de punto de control de esta vitrina.
-2. Seguir el primer cuadro sin marcar de «Estado» arriba.
-3. Prueba rápida: `node "E:\APPS\Mi Cartera App\herramientas\navegador\probar-vitrina.mjs"` con el
-   server local de `docs/` arrancado (`python -m http.server 8765 --directory docs` en background).
-4. Commitar por rutas al cerrar cada paso; actualizar este fichero antes del commit.
+- Pedro Martínez · mensual · 6 cuotas de $ 75,00 (total $ 450,00) · cuota 1 próxima (mié 10 dic) · debe $ 450,00 · al día.
+- `Cobrado en diciembre` arranca en `$ 0,00` (`0 pagos`) porque los pagos históricos de Luis son de octubre y noviembre; cada nuevo pago registrado en diciembre actualiza el contador al instante.
