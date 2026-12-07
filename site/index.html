@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mi Cartera · vista previa</title>
+<style>
+  @font-face { font-family: 'Inter'; src: url('assets/inter_regular.otf') format('opentype'); font-weight: 400; }
+  @font-face { font-family: 'Inter'; src: url('assets/inter_semibold.otf') format('opentype'); font-weight: 600; }
+  @font-face { font-family: 'Inter'; src: url('assets/inter_extrabold.otf') format('opentype'); font-weight: 800; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { background: #F4F3EE; color: #17211C; font-family: 'Inter', system-ui, sans-serif; }
+  body { min-height: 100vh; display: flex; flex-direction: column; align-items: center; }
+  .marco { width: 100%; max-width: 430px; padding: 24px 20px 12px; flex: 1; }
+  h1 { font-size: 32px; font-weight: 800; }
+  .chip { display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: 999px;
+          background: #E3F0E8; color: #0F5A3C; font-size: 12px; font-weight: 700; }
+  .tarjeta { margin-top: 20px; background: #FFFFFF; border: 1px solid #E3E0D6; border-radius: 16px; padding: 16px; }
+  .tarjeta h2 { font-size: 18px; font-weight: 800; }
+  .tarjeta p { margin-top: 8px; font-size: 15px; line-height: 1.45; color: #3D4A43; }
+  .etapa { margin-top: 12px; font-size: 15px; font-weight: 600; color: #0F5A3C; }
+  ul { margin-top: 12px; padding-left: 18px; font-size: 14px; line-height: 1.7; color: #5A655F; }
+  .pie { width: 100%; max-width: 430px; padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+         font-size: 12px; color: #5A655F; text-align: center; }
+</style>
+</head>
+<body>
+  <div class="marco">
+    <h1>Mi Cartera</h1>
+    <span class="chip">Vista previa de construcción</span>
+    <div class="tarjeta">
+      <h2>¿Qué es esta página?</h2>
+      <p>Es la vitrina web de la app Mi Cartera. Aquí verás las pantallas y los avances etapa por etapa, sin instalar nada. La app real de teléfono (Android) se entrega al final, cuando todo esté aprobado.</p>
+      <div class="etapa">Etapa actual: 0 · Preparación</div>
+      <ul>
+        <li>Etapa 0 · Preparar el proyecto</li>
+        <li>Etapas 1 a 10 · pantallas y reglas de cobro</li>
+        <li>Etapa 11 · pulido y app final de teléfono</li>
+      </ul>
+    </div>
+    <div class="tarjeta">
+      <h2>Recarga para ver lo último</h2>
+      <p>Cada cambio que se sube al repositorio se publica solo en esta página. Si no ves lo nuevo, recarga: la versión y la fecha de abajo te confirman qué build estás viendo.</p>
+    </div>
+  </div>
+  <div class="pie">v0.0.1 · build 6 dic 2026 · vista previa, no es la app final</div>
+</body>
+</html>
