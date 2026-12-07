@@ -2,7 +2,7 @@
 
 Vitrina web de la app Android Mi Cartera, pensada para pantalla de teléfono (360–430 px).
 Se publica sola en GitHub Pages en cada push a `main`:
-https://mikhailrusso2015-ship-it.github.io/mi-cartera-web/
+https://insanitymediallc.github.io/app-mi-cartera/
 
 La app final de teléfono (APK Android) vive en el repositorio privado `mi-cartera`.
 Esta página es solo para ver y auditar el avance por etapas; no es la app final.
