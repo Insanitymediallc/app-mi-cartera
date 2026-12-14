@@ -1,6 +1,6 @@
 # Avance · Vitrina navegable
 
-Repo: `E:\APPS\Mi Cartera App\web` (rama `main`). Entrega: `docs/index.html` **v0.7.0** en un solo fichero
+Repo: `E:\APPS\Mi Cartera App\web` (rama `main`). Entrega: `docs/index.html` **v0.8.0** en un solo fichero
 (CSS y JS inline, sin CDN).
 
 ## Estado
@@ -25,6 +25,15 @@ Repo: `E:\APPS\Mi Cartera App\web` (rama `main`). Entrega: `docs/index.html` **v
 - [x] **v0.7.0 (Etapa 6 · Alertas y sonido, 2026-12-07)**:
   - Pantalla **Alertas y sonido (15)** desde la campana de Hoy y desde Ajustes (12), con interruptores de días de cobro y atrasados, selector de hora, tarjeta verde de sonido (`Ahora: …`), vista previa fija `ASÍ TE LLEGAN` y botón `Probar la alerta ahora` con datos reales de la demo.
   - Subtítulo en vivo en **Ajustes (12)** reflejando la hora y sonido elegido (o `Apagadas`).
+- [x] **v0.8.0 (Etapa 7 · Seguridad y bloqueo, 2026-12-14)**:
+  - **01 Bienvenida** (ícono, 3 beneficios, `Empezar`, `Recuperar mis datos de un respaldo` con diálogo de demo y la nota de datos locales) y **02 Configura tu acceso** (3 pasos: modo de bloqueo con detección `Se detectó: huella digital…`, correo opcional validado con `Escribe un correo válido`, tarjeta de alertas `Permitir alertas`/`Alertas activadas`, `Listo, entrar` desactivado sin opción elegida con `Crea una clave para proteger tus datos.`).
+  - **03 Bloqueo** en verde `#0F5A3C`: modo teléfono (círculo de huella, `Toca para desbloquear`, `Con huella digital`, `Usar el PIN, patrón o clave del teléfono`, aviso biométrico de demo) y modo clave propia (teclado PIN blanco con puntos `largoPin`, cuadrícula de patrón 3×3 arrastrable, campo de contraseña con ver/ocultar y `Entrar`), con `Clave incorrecta`, `Une al menos 4 puntos.`, `Espera 30 s` en segundos que baja cada segundo (30→60→…→300 tras 5 fallos, teclado/cuadrícula desactivados) y `Olvidé mi clave` (pide el bloqueo del teléfono o, sin él, `Para entrar, borra los datos de la app y recupera tu respaldo.`).
+  - **16 Seguridad y bloqueo** desde Ajustes: 2 opciones con chip `Recomendado`, `Hoy tu teléfono usa: huella digital…`, cambio a modo teléfono pide el bloqueo primero; **16v** verificar clave actual (igual a 03, con flecha blanca, sin `Olvidé mi clave`) antes de entrar a 17; `Cuándo pedir el bloqueo` (3 opciones) y `Privacidad` (2 interruptores).
+  - **17 Clave solo para esta app** (PIN/Patrón/Contraseña, viene PIN) y **18 Crear clave** (`Paso 1 de 2`/`Paso 2 de 2`: PIN auto-avanza con 6 y se confirma solo al llegar al largo del paso 1, patrón 3×3, contraseña con ver/ocultar, `No coinciden. Inténtalo de nuevo.` en ámbar y aviso `Listo, tu clave quedó guardada.`).
+  - Tarjeta **Seguridad y bloqueo** en Ajustes (12) con subtítulo vivo (`Usa el bloqueo del teléfono` / `Con PIN propio` / `Sin bloqueo: crea una clave`) y **aviso ámbar en Hoy (04)** `Tu teléfono ya no tiene bloqueo. Crea una clave para esta app` (solo cuando el estado de demo lo provoca; lleva a 17 y desaparece al crear la clave).
+  - Controles de demo (etiquetados, no están en la app): `Probar bloqueo` e interruptor `Bloqueo del teléfono activo` dentro de 16, `Salir (demo)` en 03/01/02 y dos botones en la vista Avances para ver 01→02 y 03. Clave de demo documentada en Avances: **PIN 2468** (solo memoria, nunca un secreto real).
+  - Vista **Avances** y pie actualizados a `v0.8.0` (etapa 7 completada con sus 52 pruebas y auditoría 12/12; etapa 8 · PDF y respaldo siguiente).
+  - Verificación: `herramientas/navegador/probar-seguridad.mjs` (77 pasos, 26 capturas `seg-*.png`, 0 errores de consola, log `probar-seguridad.log`) y `regresion-v080.mjs` (flujos de etapas 2-6 verdes, 0 errores, log `regresion-v080.log`).
 
 ## Datos de ejemplo fijados (hoy de la demo = lun 7 dic 2026)
 

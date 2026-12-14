@@ -453,6 +453,131 @@
   .marco { width: 100%; max-width: 430px; padding: 24px 20px 12px; }
   .volver-demo { display: block; margin: 20px auto 4px; background: #0F5A3C; color: #FFFFFF; border-radius: 14px;
                  padding: 15px 20px; font-size: 16px; font-weight: 700; min-height: 48px; }
+
+  /* ====== Seguridad y bloqueo (etapa 7) ====== */
+  .icono-app-bienvenida { width: 104px; height: 104px; border-radius: 23px; background: #0F5A3C; color: #FFFFFF;
+                          display: flex; align-items: center; justify-content: center; margin: 36px auto 0; }
+  .icono-app-bloqueo { width: 88px; height: 88px; border-radius: 20px; background: #0A4A31;
+                       display: flex; align-items: center; justify-content: center; }
+  .icono-app-bloqueo .circ { width: 60px; height: 60px; border-radius: 50%; background: #FFFFFF; color: #0F5A3C;
+                             display: flex; align-items: center; justify-content: center; }
+  .bienvenida-tit { margin-top: 22px; font-size: 34px; font-weight: 800; text-align: center; line-height: 1.15; }
+  .bienvenida-sub { margin-top: 10px; font-size: 16px; font-weight: 600; color: #5A655F; text-align: center; line-height: 1.4; }
+  .beneficio { margin-top: 12px; display: flex; align-items: center; gap: 14px; background: #FFFFFF;
+               border: 1px solid #E3E0D6; border-radius: 16px; padding: 16px; text-align: left; }
+  .beneficio .caja { flex: none; width: 42px; height: 42px; border-radius: 12px; background: #E3F0E8; color: #0F5A3C;
+                     display: flex; align-items: center; justify-content: center; }
+  .beneficio .tit { font-size: 16px; font-weight: 800; color: #17211C; }
+  .beneficio .sub { margin-top: 2px; font-size: 14px; font-weight: 600; color: #5A655F; line-height: 1.35; }
+  .btn-recuperar { margin-top: 10px; width: 100%; min-height: 56px; border-radius: 14px; background: #FFFFFF;
+                   border: 1.5px solid #CFCBBF; color: #17211C; font-size: 16px; font-weight: 700;
+                   display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .nota-bienvenida { margin-top: 14px; font-size: 13px; font-weight: 600; color: #5A655F; text-align: center; line-height: 1.4; }
+  .demo-salir { display: flex; justify-content: flex-end; margin-bottom: 4px; }
+  .chip-demo-control { font-size: 11.5px; font-weight: 700; color: #8A4B00; background: #FFF0D9;
+                       border: 1px dashed #E8C58F; border-radius: 999px; padding: 5px 10px; min-height: 32px; }
+  .tit-pantalla-grande { font-size: 28px; font-weight: 800; line-height: 1.15; }
+  .sub-pantalla-grande { margin-top: 6px; font-size: 16px; font-weight: 600; color: #5A655F; line-height: 1.4; }
+  .enc-paso { margin-top: 20px; display: flex; align-items: center; gap: 10px; }
+  .enc-paso .num { flex: none; width: 26px; height: 26px; border-radius: 50%; background: #0F5A3C; color: #FFFFFF;
+                   font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .enc-paso .txt { font-size: 18px; font-weight: 800; color: #17211C; }
+  .tarjeta-opcion { margin-top: 10px; width: 100%; background: #FFFFFF; border: 1px solid #E3E0D6; border-radius: 16px;
+                    padding: 16px; display: flex; align-items: center; gap: 12px; text-align: left; }
+  .tarjeta-opcion.elegida { border: 2px solid #0F5A3C; background: #E3F0E8; }
+  .tarjeta-opcion.apagada { opacity: .4; cursor: not-allowed; }
+  .tarjeta-opcion .cuerpo { flex: 1; min-width: 0; }
+  .tarjeta-opcion .tit { font-size: 16px; font-weight: 800; color: #17211C; display: block; }
+  .tarjeta-opcion .sub { margin-top: 4px; font-size: 14px; font-weight: 600; color: #5A655F; line-height: 1.35; }
+  .tarjeta-opcion .sub b { color: #17211C; }
+  .marca-circ { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid #CFCBBF; box-sizing: border-box; }
+  .marca-circ.on { background: #0F5A3C; border: 0; color: #FFFFFF; display: flex; align-items: center; justify-content: center; }
+  .caja-icono-17 { flex: none; width: 44px; height: 44px; border-radius: 12px; background: #E3F0E8; color: #0F5A3C;
+                   display: flex; align-items: center; justify-content: center; }
+  .caja-icono-17.elegida { background: #0F5A3C; color: #FFFFFF; }
+  .caja-icono-17 svg { width: 24px; height: 24px; }
+  .beneficio .caja svg { width: 22px; height: 22px; }
+  .chip-recomendado { display: inline-block; margin-top: 6px; background: #0F5A3C; color: #FFFFFF;
+                      font-size: 11px; font-weight: 800; border-radius: 999px; padding: 3px 10px; }
+  .campo-correo { margin-top: 10px; width: 100%; background: #FFFFFF; border: 1.5px solid #CFCBBF; border-radius: 14px;
+                  min-height: 56px; padding: 14px; font-size: 16px; font-weight: 600; color: #17211C; box-sizing: border-box; }
+  .campo-correo::placeholder { color: #5A655F; font-weight: 600; }
+  .campo-correo:focus { outline: none; border-color: #0F5A3C; }
+  .campo-correo.error { border-color: #8A4B00; }
+  .boton-alerta-02 { margin-top: 12px; width: 100%; min-height: 48px; border-radius: 12px; background: #E3F0E8;
+                     color: #0F5A3C; font-size: 15px; font-weight: 800; display: flex; align-items: center;
+                     justify-content: center; gap: 8px; }
+  .nota-listo { margin-top: 8px; text-align: center; font-size: 13px; font-weight: 600; color: #5A655F; }
+  .aviso-ambar-hoy { margin-top: 12px; width: 100%; background: #FFF0D9; border-radius: 12px; padding: 12px 14px;
+                     display: flex; align-items: center; gap: 10px; text-align: left; font-size: 14px;
+                     font-weight: 700; color: #8A4B00; line-height: 1.35; }
+  .aviso-ambar-hoy svg { flex: none; }
+  /* pantallas verdes (03 y 16v) */
+  .cuerpo-demo.verde-pantalla { background: #0F5A3C; padding: 0; }
+  .verde-lienzo { min-height: 100%; display: flex; flex-direction: column; align-items: center; text-align: center;
+                  padding: 28px 20px 24px; box-sizing: border-box; color: #FFFFFF; }
+  .volver-blanco { align-self: flex-start; width: 44px; height: 44px; display: flex; align-items: center;
+                   justify-content: center; color: #FFFFFF; margin-left: -8px; }
+  .verde-tit { margin-top: 18px; font-size: 26px; font-weight: 800; color: #FFFFFF; }
+  .verde-sub { margin-top: 6px; font-size: 16px; font-weight: 600; color: #E1ECE7; }
+  .circ-bio { width: 112px; height: 112px; border-radius: 50%; background: #0A4A31;
+              border: 1.5px solid rgba(255,255,255,.55); color: #FFFFFF;
+              display: flex; align-items: center; justify-content: center; margin: 48px auto 0; }
+  .circ-bio svg { width: 52px; height: 52px; }
+  .verde-toca { margin-top: 18px; font-size: 18px; font-weight: 800; color: #FFFFFF; }
+  .verde-metodo { margin-top: 4px; font-size: 14px; font-weight: 600; color: #E1ECE7; }
+  .btn-borde-blanco { margin-top: 30px; width: 100%; min-height: 52px; border-radius: 14px; background: transparent;
+                      border: 1.5px solid rgba(255,255,255,.55); color: #FFFFFF; font-size: 16px; font-weight: 700; }
+  .verde-nota { margin-top: auto; padding-top: 24px; font-size: 14px; font-weight: 600; color: #E1ECE7; line-height: 1.4; }
+  .puntos-pin { display: flex; gap: 16px; justify-content: center; margin-top: 24px; }
+  .punto-pin { width: 18px; height: 18px; border-radius: 50%; box-sizing: border-box; }
+  .punto-pin.vacio-verde { border: 2px solid #FFFFFF; }
+  .punto-pin.lleno-verde { background: #FFFFFF; }
+  .punto-pin.vacio-claro { border: 2px solid #B9B5A8; }
+  .punto-pin.lleno-claro { background: #0F5A3C; }
+  .msg-verde { margin-top: 10px; min-height: 20px; font-size: 14px; font-weight: 600; color: #FFFFFF; }
+  .msg-claro { margin-top: 10px; min-height: 20px; font-size: 13px; font-weight: 600; color: #8A4B00; text-align: center; }
+  .msg-claro.izq { text-align: left; }
+  .teclado-pin { display: grid; grid-template-columns: repeat(3, 75px); gap: 14px 20px; justify-content: center; margin-top: 14px; }
+  .teclado-pin.apagado { opacity: .4; pointer-events: none; }
+  .tecla-pin { width: 75px; height: 75px; border-radius: 50%; background: #FFFFFF; color: #17211C;
+               font-size: 24px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+  .teclado-pin.claro .tecla-pin { border: 1px solid #E3E0D6; }
+  .tecla-vacia { width: 75px; height: 75px; }
+  .tecla-borrar { width: 75px; height: 75px; border-radius: 50%; background: transparent; color: #FFFFFF;
+                  display: flex; align-items: center; justify-content: center; }
+  .teclado-pin.claro .tecla-borrar { color: #17211C; }
+  .btn-entrar-verde { margin-top: 14px; width: 100%; min-height: 56px; border-radius: 14px; background: #FFFFFF;
+                      color: #0F5A3C; font-size: 17px; font-weight: 800; }
+  .btn-entrar-verde:disabled { opacity: .4; }
+  .btn-olvide { margin-top: 12px; min-height: 44px; color: #FFFFFF; font-size: 15px; font-weight: 700; }
+  .campo-pass { margin-top: 28px; width: 100%; display: flex; align-items: center; background: #FFFFFF;
+                border-radius: 14px; min-height: 52px; padding-left: 14px; box-sizing: border-box; }
+  .campo-pass.claro { border: 1.5px solid #CFCBBF; }
+  .campo-pass.claro.error { border-color: #8A4B00; }
+  .campo-pass input { flex: 1; min-width: 0; border: 0; background: transparent; font-size: 16px;
+                      font-weight: 600; color: #17211C; padding: 12px 0; }
+  .campo-pass input:focus { outline: none; }
+  .btn-ojo { width: 48px; height: 48px; flex: none; display: flex; align-items: center; justify-content: center; color: #5A655F; }
+  .cuadricula-patron { width: 260px; height: 260px; margin: 24px auto 0; touch-action: none; cursor: pointer; }
+  .fila-radio-16 { width: 100%; min-height: 56px; padding: 12px 16px; display: flex; align-items: center;
+                   justify-content: space-between; gap: 12px; text-align: left; font-size: 16px; font-weight: 700; color: #17211C; }
+  .fila-radio-16 + .fila-radio-16 { border-top: 1px solid #EEEBE2; }
+  .donut { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 6px solid #0F5A3C; box-sizing: border-box; }
+  .circ-vacio { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid #CFCBBF; box-sizing: border-box; }
+  .fila-priv-16 { width: 100%; min-height: 64px; padding: 12px 16px; display: flex; align-items: center;
+                  justify-content: space-between; gap: 12px; text-align: left; }
+  .fila-priv-16 + .fila-priv-16 { border-top: 1px solid #EEEBE2; }
+  .fila-priv-16 .tit { font-size: 16px; font-weight: 700; color: #17211C; }
+  .fila-priv-16 .sub { margin-top: 2px; font-size: 13px; font-weight: 600; color: #5A655F; }
+  .caja-demo-16 { margin-top: 22px; border: 1.5px dashed #E8C58F; background: #FFF8EC; border-radius: 16px; padding: 14px; }
+  .caja-demo-16 .rot { font-size: 12px; font-weight: 800; color: #8A4B00; letter-spacing: .02em; }
+  .caja-demo-16 .ayuda-campo { margin-top: 8px; }
+  .prompt-bio { text-align: center; }
+  .prompt-bio .circ-bio { margin: 6px auto 0; }
+  .prompt-bio .circ-bio svg { width: 44px; height: 44px; }
+  .prompt-bio .tit { margin-top: 12px; font-size: 17px; font-weight: 800; color: #17211C; }
+  .prompt-bio .sub { margin-top: 4px; font-size: 14px; font-weight: 600; color: #5A655F; }
 </style>
 </head>
 <body class="en-demo">
@@ -510,15 +635,35 @@
         <li>Recordatorio diario a la hora elegida, aviso de atrasados y prueba en tiempo real con datos reales.</li>
         <li>46 pruebas automáticas verdes y auditoría independiente aprobada (10 de 10 puntos).</li>
       </ul>
-      <div class="etapa curso">Etapa 7 · Seguridad y bloqueo — SIGUIENTE</div>
+      <div class="etapa">Etapa 7 · Seguridad y bloqueo — COMPLETADA ✓</div>
       <ul>
-        <li>Bienvenida, huella o clave del teléfono y bloqueo con PIN, patrón o contraseña.</li>
+        <li>Bienvenida (01) y Configura tu acceso (02) con sus 3 pasos: modo de bloqueo, correo opcional y alertas.</li>
+        <li>Bloqueo verde (03) con el bloqueo del teléfono (huella) o con clave propia: teclado PIN, cuadrícula de patrón 3×3 o contraseña, con «Clave incorrecta», espera que sube tras 5 fallos (Espera 30 s, 60 s… hasta 5 min) y «Olvidé mi clave».</li>
+        <li>Ajustes → Seguridad y bloqueo (16) con las 2 opciones, «Cuándo pedir el bloqueo» y los 2 interruptores de Privacidad; cambio de clave pide la actual (16v); elegir el bloqueo del teléfono lo verifica primero.</li>
+        <li>Crear clave (17 y 18): PIN de 4 a 6 con auto-avance, patrón de 4 puntos o más y contraseña con ver/ocultar, paso 2 de confirmación y «No coinciden. Inténtalo de nuevo.»</li>
+        <li>Aviso ámbar en Hoy si el teléfono se queda sin bloqueo, subtítulo vivo en Ajustes y 52 pruebas automáticas verdes con doble auditoría aprobada (12 de 12 puntos).</li>
       </ul>
+      <div class="etapa curso">Etapa 8 · PDF y respaldo — SIGUIENTE</div>
+      <ul>
+        <li>Estado de cuenta en PDF, respaldo por correo y recuperación desde el archivo.</li>
+      </ul>
+    </div>
+    <div class="tarjeta">
+      <h2>Cómo probar la seguridad (demo)</h2>
+      <p>Todo vive solo en el navegador y vuelve al ejemplo al recargar. La clave de ejemplo es
+      <b>PIN 2468</b> si creas una clave propia (es solo para la demo, nunca un secreto real).
+      Entra a <b>Ajustes → Seguridad y bloqueo</b> para ver la pantalla 16: allí están
+      <b>Probar bloqueo</b> (abre el Bloqueo verde) y el interruptor <b>Bloqueo del teléfono activo</b>
+      (al apagarlo sale el aviso ámbar en Hoy, como cuando el teléfono se queda sin bloqueo).
+      Toca «Con una clave solo para esta app» y crea el PIN 2468 para ver el teclado, el patrón o la
+      contraseña en el Bloqueo. Con 5 claves malas empieza la cuenta de espera.</p>
+      <button class="volver-demo" id="btnDemoBienvenida" style="margin:14px auto 0;">Ver Bienvenida y Configura tu acceso (demo)</button>
+      <button class="volver-demo" id="btnDemoBloqueo" style="margin:10px auto 0;background:#FFFFFF;color:#0F5A3C;border:1.5px solid #CFCBBF;">Ver pantalla de Bloqueo (demo)</button>
     </div>
     <div class="tarjeta">
       <h2>Lo que sigue</h2>
       <ul>
-        <li>Etapas 7 a 10 · seguridad, PDF, reportes y respaldos.</li>
+        <li>Etapas 8 a 10 · PDF y respaldo, reportes y exportar.</li>
         <li>Etapa 11 · pulido y app final de teléfono (única entrega instalable).</li>
       </ul>
     </div>
@@ -530,7 +675,7 @@
     <button class="volver-demo" id="btnVolverDemo">Volver a la demo</button>
   </section>
 
-  <div class="pie">v0.7.0 · build 7 dic 2026 · demo navegable · etapa 6 completada · vista previa, no es la app final</div>
+  <div class="pie">v0.8.0 · build 14 dic 2026 · demo navegable · etapa 7 completada · vista previa, no es la app final</div>
 
 <script>
 'use strict';
@@ -653,6 +798,26 @@ function infoMetodo(nombre) { return METODOS.find(function (m) { return m.nombre
 
 var seq = 3, seqPago = 2, siguienteVoucher = 3, whatsappNoPago = false;
 var alertasCfg = { cobro: true, hora: 8, min: 0, atrasados: true, sonido: 'sonido de notificación del teléfono' };
+/* Seguridad y bloqueo (etapa 7). Clave de demo 2468: solo vive en el navegador, nunca es un secreto real. */
+var seguridad = {
+  bienvenidaTerminada: true,
+  modo: 'TELEFONO',
+  tipoClave: null,
+  secreto: null,
+  largoPin: 4,
+  telefonoConBloqueo: true,
+  deteccion: 'HUELLA',
+  tiempo: 'CADA_VEZ',
+  ocultarRecientes: true,
+  bloquearCapturas: true,
+  correo: '',
+  fallos: 0,
+  bloqueadoHasta: 0
+};
+var configAcceso = null;
+var bloq = { pin: '', pass: '', err: null, olvide: false };
+var TIMER_BLOQUEO = null;
+var pendingBioOk = null;
 var tasas = { dolarBcv: 93548, euroBcv: 101207, usdt: 108500, manual: null, predeterminada: 'DOLAR_BCV', horaTxt: '12:01 p.' + NB + 'm.', enVivo: true };
 var PLANTILLAS_ORIG = {
   recordatorio: 'Hola {nombre}, te recuerdo que tu cuota {cuota} por {monto} ({bolivares}) vence {cuando}. Quedo atento, gracias.',
@@ -904,7 +1069,20 @@ var ICON = {
   bell: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 3H4z"/><path d="M10 21h4"/></svg>',
   sound: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a9 9 0 0 1 0 12"/></svg>',
   chat: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H10l-6 4z"/></svg>',
-  upload: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>'
+  upload: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>',
+  dolar: '<svg width="100%" height="100%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>',
+  bio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M17.5 12a5.5 5.5 0 0 0-11 0c0 1.2.2 2.4.6 3.6"/><path d="M20 12a8 8 0 0 0-3.2-6.4"/><path d="M12 4a8 8 0 0 1 8 8c0 1.9-.4 3.8-1.2 5.6"/><path d="M4 12a8 8 0 0 1 2.4-5.7"/><path d="M9.5 12a2.5 2.5 0 0 1 5 0c0 3-.6 5.9-1.7 8.6"/><path d="M6.8 17.4A12 12 0 0 0 8 12a4 4 0 0 1 8 0c0 2.2-.4 4.3-1.1 6.3"/><path d="M12 20.5c.5-1.3.9-2.6 1.2-4"/></svg>',
+  face: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="4"/><circle cx="9.5" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="14.5" cy="10" r="1" fill="currentColor" stroke="none"/><path d="M9 15c1.8 1.4 4.2 1.4 6 0"/></svg>',
+  lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  key: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3M17 6l2.5 2.5M13.5 9.5L16 12"/></svg>',
+  dots: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18.5" cy="12" r="2"/></svg>',
+  grid9: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="6" cy="6" r="1.7"/><circle cx="12" cy="6" r="1.7"/><circle cx="18" cy="6" r="1.7"/><circle cx="6" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18" cy="12" r="1.7"/><circle cx="6" cy="18" r="1.7"/><circle cx="12" cy="18" r="1.7"/><circle cx="18" cy="18" r="1.7"/></svg>',
+  borrar: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H9.5L3.5 12l6 6H21a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1z"/><path d="M12 9.5l5 5M17 9.5l-5 5"/></svg>',
+  ojo: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="3"/></svg>',
+  ojoOff: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l16 16"/><path d="M9.9 5.1A9.8 9.8 0 0 1 12 5c6.5 0 10 6 10 6a17.4 17.4 0 0 1-3.1 3.8M6.1 6.6A17 17 0 0 0 2 11s3.5 6 10 6a9.9 9.9 0 0 0 3.9-.8"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>',
+  calendario: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>',
+  tabla: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="1"/><path d="M4 10h16M12 10v9"/></svg>',
+  alertaTri: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5L22 20H2z"/><path d="M12 10v4.5M12 17.5v.01"/></svg>'
 };
 var AJUSTES = [
   ['Respaldo por correo', '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>'],
@@ -938,9 +1116,16 @@ function render() {
   else if (s.v === 'tasa-manual') h = renderTasaManual(s);
   else if (s.v === 'mensajes') h = renderMensajes(s);
   else if (s.v === 'alertas') h = renderAlertas();
+  else if (s.v === 'bienvenida') h = renderBienvenida();
+  else if (s.v === 'configura') h = renderConfigura();
+  else if (s.v === 'seguridad') h = renderSeguridad16();
+  else if (s.v === 'clave-app') h = renderClaveApp17(s);
+  else if (s.v === 'crear-clave') h = renderCrearClave18(s);
+  else if (s.v === 'bloqueo' || s.v === 'verificar') h = renderBloqueo(s);
   else if (s.v === 'interna') h = '<div class="encabezado-interno"><button class="volver" data-act="atras" aria-label="Volver">' + ICON.back + '</button>' + esc(s.titulo) + '</div>';
   else h = renderForm(s);
 
+  elPantalla.classList.toggle('verde-pantalla', s.v === 'bloqueo' || s.v === 'verificar');
   elPantalla.innerHTML = h;
   elPantalla.scrollTop = 0;
   if (!document.getElementById('vistaDemo').hidden) window.scrollTo(0, 0);
@@ -952,6 +1137,9 @@ function render() {
   if (s.v === 'pago') bindRegistrarPago(s);
   if (s.v === 'tasa-manual') bindTasaManual(s);
   if (s.v === 'mensajes') bindMensajes(s);
+  if (s.v === 'configura') bindConfigura();
+  if (s.v === 'crear-clave') bindCrearClave(s);
+  if (s.v === 'bloqueo' || s.v === 'verificar') bindBloqueo(s);
 }
 
 function renderTarjetaTasasHoy() {
@@ -976,7 +1164,7 @@ function renderHoy() {
       '<div class="titulo">Hoy</div>' +
       '<button class="btn-nuevo-hoy" data-act="nuevo"><span aria-hidden="true">+</span> Nuevo deudor</button>' +
     '</div>' +
-  '</div>' + renderTarjetaTasasHoy();
+  '</div>' + avisoSinBloqueoHoy() + renderTarjetaTasasHoy();
 
   if (!clientes.length) {
     return h + '<div class="vacio">Aún no tienes deudores<button data-act="nuevo">Agregar mi primer deudor</button></div>';
@@ -1471,8 +1659,9 @@ function renderAjustes() {
     var act = a[0] === 'Tasas del dólar y euro' ? ' data-act="ir-tasas"'
       : a[0] === 'Mensajes de WhatsApp' ? ' data-act="ir-mensajes"'
       : a[0] === 'Alertas y sonido' ? ' data-act="ir-alertas"'
+      : a[0] === 'Seguridad y bloqueo' ? ' data-act="ir-seguridad"'
       : (' data-act="interna" data-titulo="' + esc(a[0]) + '"');
-    var sub = a[0] === 'Alertas y sonido' ? subtituloAlertas() : a[2];
+    var sub = a[0] === 'Alertas y sonido' ? subtituloAlertas() : a[0] === 'Seguridad y bloqueo' ? subtituloSeguridad() : a[2];
     return '<button class="fila-ajustes"' + act + '>' +
       '<span class="caja-icono">' + a[1] + '</span>' +
       '<span class="txt-ajustes"><span class="nombre">' + esc(a[0]) + '</span>' +
@@ -2341,6 +2530,94 @@ document.querySelector('.pantalla.demo').addEventListener('click', function (e) 
   else if (a === 'editar') irEn(formNuevo(+t.dataset.id));
   else if (a === 'atras') atras();
   else if (a === 'interna') irEn({ v: 'interna', titulo: t.dataset.titulo });
+  /* Seguridad y bloqueo (etapa 7) */
+  else if (a === 'ir-seguridad') irEn({ v: 'seguridad' });
+  else if (a === 'aviso-sin-bloqueo') irEn({ v: 'clave-app', origen: 'hoy' });
+  else if (a === 'demo-salir-primer') { configAcceso = null; pila = [{ v: 'pestana', tab: 'hoy' }]; render(); }
+  else if (a === 'bien-empezar') { initConfigAcceso(); irEn({ v: 'configura' }); }
+  else if (a === 'bien-recuperar') {
+    abrirDialogo('<h3>Recuperar mis datos de un respaldo</h3><p>En la app real eliges el archivo del respaldo y, al confirmar con &quot;Reemplazar&quot;, se reemplazan todos los datos de este teléfono.</p>' +
+      '<div class="acciones-dialogo"><button class="boton-texto secundario" data-dlg="cancelar">Cancelar</button>' +
+      '<button class="boton-texto" data-dlg="recuperar-demo">Elegir archivo (demo)</button></div>');
+  }
+  else if (a === 'cfg-op1') { if (configAcceso && deteccionActiva() !== 'SIN_BLOQUEO') { configAcceso.modo = 'TELEFONO'; render(); } }
+  else if (a === 'cfg-op2') irEn({ v: 'clave-app', origen: '02' });
+  else if (a === 'cfg-alertas') {
+    if (configAcceso && !configAcceso.alertas) { configAcceso.alertas = true; render(); mostrarToast('Demo: en la app real Android pide permiso de notificaciones.'); }
+  }
+  else if (a === 'cfg-listo') {
+    if (!configAcceso || !configAcceso.modo) return;
+    var correoCfg = (configAcceso.correo || '').trim();
+    if (correoCfg && !esCorreoValidoDemo(correoCfg)) { configAcceso.errCorreo = 'Escribe un correo válido'; render(); }
+    else {
+      seguridad.correo = correoCfg;
+      if (configAcceso.modo === 'TELEFONO') { seguridad.modo = 'TELEFONO'; seguridad.secreto = null; seguridad.tipoClave = null; }
+      else seguridad.modo = 'CLAVE_PROPIA';
+      seguridad.bienvenidaTerminada = true;
+      configAcceso = null; limpiarFallosDemo();
+      pila = [{ v: 'pestana', tab: 'hoy' }]; render();
+    }
+  }
+  else if (a === 'seg-op1') {
+    if (deteccionActiva() !== 'SIN_BLOQUEO' && clavePropiaActiva()) {
+      abrirPromptBloqueoDemo(function () {
+        seguridad.modo = 'TELEFONO'; seguridad.secreto = null; seguridad.tipoClave = null; limpiarFallosDemo();
+        render(); mostrarToast('Ahora la app usa el bloqueo de tu teléfono.');
+      });
+    }
+  }
+  else if (a === 'seg-op2') {
+    if (clavePropiaActiva()) { resetBloq(); irEn({ v: 'verificar' }); }
+    else irEn({ v: 'clave-app', origen: '16' });
+  }
+  else if (a === 'seg-tiempo') { seguridad.tiempo = t.dataset.t; render(); }
+  else if (a === 'seg-priv') {
+    if (t.dataset.p === 'ocultar') seguridad.ocultarRecientes = !seguridad.ocultarRecientes;
+    else seguridad.bloquearCapturas = !seguridad.bloquearCapturas;
+    render();
+  }
+  else if (a === 'probar-bloqueo') {
+    if (seguridad.modo === 'TELEFONO' && !seguridad.telefonoConBloqueo) mostrarToast('Con el bloqueo del teléfono apagado, la app entra sin pedir nada.');
+    else { resetBloq(); irEn({ v: 'bloqueo' }); }
+  }
+  else if (a === 'demo-tel-bloqueo') { seguridad.telefonoConBloqueo = !seguridad.telefonoConBloqueo; render(); }
+  else if (a === 'bio-demo') abrirPromptBloqueoDemo(function () { atras(); });
+  else if (a === 'demo-salir-bloqueo') atras();
+  else if (a === 'olvide-clave') {
+    if (esperaSegundosDemo() > 0) return;
+    if (seguridad.telefonoConBloqueo) {
+      abrirPromptBloqueoDemo(function () { resetBloq(); pila.pop(); irEn({ v: 'clave-app', origen: 'hoy' }); });
+    } else { bloq.olvide = true; render(); }
+  }
+  else if (a === 'pass-entrar') verificarSecretoDemo(bloq.pass);
+  else if (a === 'pin-tecla') {
+    if (s.v === 'crear-clave') accionPin18(s, t.dataset.d);
+    else if ((s.v === 'bloqueo' || s.v === 'verificar') && esperaSegundosDemo() === 0) {
+      var largoMeta = seguridad.largoPin || 4;
+      if (bloq.pin.length < largoMeta) {
+        bloq.pin += t.dataset.d; bloq.err = null;
+        if (bloq.pin.length === largoMeta) verificarSecretoDemo(bloq.pin);
+        else render();
+      }
+    }
+  }
+  else if (a === 'pin-borrar') {
+    if (s.v === 'crear-clave') borrarPin18(s);
+    else if (s.v === 'bloqueo' || s.v === 'verificar') {
+      if (esperaSegundosDemo() > 0) return;
+      if (bloq.pin) bloq.pin = bloq.pin.slice(0, -1);
+      else if (bloq.err) bloq.err = null;
+      render();
+    }
+  }
+  else if (a === 'tipo-clave') { s.tipo = t.dataset.t; render(); }
+  else if (a === 'clave-app-continuar') irEn({ v: 'crear-clave', tipo: s.tipo || 'PIN', origen: s.origen || '16', paso: 1, pin: '', patron: [], pass: '', ver: false, err: null, secreto1: '' });
+  else if (a === 'crear-continuar') accionContinuar18(s);
+  else if (a === 'paso-volver') {
+    if (s.v === 'crear-clave' && s.paso === 2) {
+      s.paso = 1; s.secreto1 = ''; s.pin = ''; s.patron = []; s.pass = ''; s.err = null; render();
+    } else atras();
+  }
   else if (a === 'unidad') cambiarUnidad(s, t.dataset.u);
   else if (a === 'plan') cambiarPlan(s, t.dataset.plan);
   else if (a === 'guardar') guardarForm(s);
@@ -2439,8 +2716,565 @@ document.querySelector('.pantalla.demo').addEventListener('click', function (e) 
   } else if (d === 'set-sonido') {
     alertasCfg.sonido = t.dataset.s;
     cerrarDialogo(); render();
-  } else cerrarDialogo();
+  } else if (d === 'bio-ok') {
+    cerrarDialogo();
+    var fBio = pendingBioOk; pendingBioOk = null;
+    if (fBio) fBio();
+  } else if (d === 'recuperar-demo') {
+    cerrarDialogo();
+    mostrarToast('Demo: en la app real el respaldo reemplaza todos los datos.');
+    initConfigAcceso(); irEn({ v: 'configura' });
+  } else { pendingBioOk = null; cerrarDialogo(); }
 });
+
+/* ========================= Seguridad y bloqueo (etapa 7) ========================= */
+function clavePropiaActiva() { return seguridad.modo === 'CLAVE_PROPIA' && seguridad.secreto != null; }
+function deteccionActiva() { return seguridad.telefonoConBloqueo ? seguridad.deteccion : 'SIN_BLOQUEO'; }
+function textoDeteccion02() {
+  var det = deteccionActiva();
+  if (det === 'HUELLA') return 'Se detectó: huella digital. Si tu teléfono usa patrón, PIN o clave, la app usa ese mismo.';
+  if (det === 'ROSTRO') return 'Se detectó: rostro. Si tu teléfono usa patrón, PIN o clave, la app usa ese mismo.';
+  if (det === 'BLOQUEO_TELEFONO') return 'Se detectó: PIN, patrón o contraseña. La app usa ese mismo bloqueo.';
+  return 'Tu teléfono no tiene bloqueo';
+}
+function textoMetodo03() {
+  var det = deteccionActiva();
+  if (det === 'HUELLA') return 'Con huella digital';
+  if (det === 'ROSTRO') return 'Con tu rostro';
+  return 'Con el bloqueo del teléfono';
+}
+function nombreBio16() {
+  var det = deteccionActiva();
+  if (det === 'HUELLA') return 'huella digital';
+  if (det === 'ROSTRO') return 'rostro';
+  if (det === 'BLOQUEO_TELEFONO') return 'PIN, patrón o contraseña';
+  return null;
+}
+function textoClavePropiaCorta(t) {
+  return t === 'PIN' ? 'Usa un PIN propio' : t === 'PATRON' ? 'Usa un patrón propio' : 'Usa una contraseña propia';
+}
+function subtituloSeguridad() {
+  if (seguridad.modo === 'CLAVE_PROPIA' && seguridad.tipoClave) {
+    return seguridad.tipoClave === 'PIN' ? 'Con PIN propio' : seguridad.tipoClave === 'PATRON' ? 'Con patrón propio' : 'Con contraseña propia';
+  }
+  if (seguridad.telefonoConBloqueo) return 'Usa el bloqueo del teléfono';
+  return 'Sin bloqueo: crea una clave';
+}
+function avisoSinBloqueoHoy() {
+  if (seguridad.modo !== 'TELEFONO' || seguridad.telefonoConBloqueo) return '';
+  return '<button class="aviso-ambar-hoy" data-act="aviso-sin-bloqueo">' + ICON.alertaTri +
+    '<span>Tu teléfono ya no tiene bloqueo. Crea una clave para esta app</span></button>';
+}
+function segundosPorFallosDemo(f) {
+  if (f < 5) return 0;
+  return Math.min(300, 30 << Math.min(f - 5, 4));
+}
+function esperaSegundosDemo() {
+  var rest = seguridad.bloqueadoHasta - Date.now();
+  return rest > 0 ? Math.min(300, Math.ceil(rest / 1000)) : 0;
+}
+function registrarFalloDemo() {
+  seguridad.fallos++;
+  var seg = segundosPorFallosDemo(seguridad.fallos);
+  if (seg > 0) { seguridad.bloqueadoHasta = Date.now() + seg * 1000; bloq.err = null; }
+  else bloq.err = 'Clave incorrecta';
+}
+function limpiarFallosDemo() { seguridad.fallos = 0; seguridad.bloqueadoHasta = 0; }
+function resetBloq() { bloq = { pin: '', pass: '', err: null, olvide: false }; }
+function asegurarTickBloqueo() {
+  var s = pantallaActual();
+  var enVerde = s.v === 'bloqueo' || s.v === 'verificar';
+  if (!(enVerde && esperaSegundosDemo() > 0)) {
+    if (TIMER_BLOQUEO) { clearInterval(TIMER_BLOQUEO); TIMER_BLOQUEO = null; }
+    return;
+  }
+  if (TIMER_BLOQUEO) return;
+  TIMER_BLOQUEO = setInterval(function () {
+    if (esperaSegundosDemo() <= 0) {
+      clearInterval(TIMER_BLOQUEO); TIMER_BLOQUEO = null;
+      seguridad.bloqueadoHasta = 0; bloq.err = null;
+    }
+    render();
+  }, 1000);
+}
+function encabezadoInterno(t) {
+  return '<div class="encabezado-interno"><button class="volver" data-act="atras" aria-label="Volver">' + ICON.back + '</button>' + esc(t) + '</div>';
+}
+function abrirPromptBloqueoDemo(alOk) {
+  pendingBioOk = alOk;
+  abrirDialogo('<div class="prompt-bio"><div class="circ-bio">' + ICON.bio + '</div>' +
+    '<div class="tit">Mi Cartera</div><div class="sub">Desbloquea para ver tus deudores</div>' +
+    '<div class="acciones-dialogo" style="justify-content:center;gap:8px;">' +
+    '<button class="boton-texto secundario" data-dlg="cancelar">Cancelar</button>' +
+    '<button class="boton-texto" data-dlg="bio-ok">Desbloquear (demo)</button></div></div>');
+}
+
+/* --- componentes de clave (B12 / 03 / 18) --- */
+function puntosPinHtml(total, llenos, sobreVerde) {
+  var h = '';
+  for (var i = 0; i < total; i++) {
+    h += '<span class="punto-pin ' + (i < llenos ? (sobreVerde ? 'lleno-verde' : 'lleno-claro') : (sobreVerde ? 'vacio-verde' : 'vacio-claro')) + '"></span>';
+  }
+  return h;
+}
+function tecladoPinHtml(sobreVerde, apagado) {
+  var filas = [['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9']];
+  var h = '<div class="teclado-pin' + (sobreVerde ? '' : ' claro') + (apagado ? ' apagado' : '') + '">';
+  filas.forEach(function (f) {
+    f.forEach(function (d) { h += '<button class="tecla-pin" data-act="pin-tecla" data-d="' + d + '">' + d + '</button>'; });
+  });
+  h += '<span class="tecla-vacia"></span>';
+  h += '<button class="tecla-pin" data-act="pin-tecla" data-d="0">0</button>';
+  h += '<button class="tecla-borrar" data-act="pin-borrar" aria-label="Borrar">' + ICON.borrar + '</button>';
+  return h + '</div>';
+}
+function esPinValidoDemo(pin) { return pin.length >= 4 && pin.length <= 6 && /^[0-9]+$/.test(pin); }
+function esContrasenaValidaDemo(t) { return t.length >= 6 && !/\s/.test(t) && /[A-Za-zÁÉÍÓÚÑáéíóúñ]/.test(t) && /[0-9]/.test(t); }
+function codPatron(pts) { return pts.join('-'); }
+function campoPassHtml(id, valor, sobreVerde, ver, conError) {
+  return '<div class="campo-pass' + (sobreVerde ? '' : ' claro') + (conError ? ' error' : '') + '" id="campo_' + id + '">' +
+    '<input id="' + id + '" type="' + (ver ? 'text' : 'password') + '" value="' + esc(valor) + '" autocomplete="off" aria-label="Contraseña">' +
+    '<button class="btn-ojo" id="ojo_' + id + '" aria-label="' + (ver ? 'Ocultar contraseña' : 'Mostrar contraseña') + '">' + (ver ? ICON.ojoOff : ICON.ojo) + '</button></div>';
+}
+function patronSvgHtml(puntos, puntero, sobreVerde) {
+  var celda = 260 / 3, color = sobreVerde ? '#FFFFFF' : '#0F5A3C';
+  var vacio = sobreVerde ? 'rgba(255,255,255,0.55)' : '#B9B5A8';
+  function cx(i) { return (i % 3 + 0.5) * celda; }
+  function cy(i) { return (Math.floor(i / 3) + 0.5) * celda; }
+  var s = '<svg width="260" height="260" viewBox="0 0 260 260" aria-hidden="true">';
+  for (var k = 0; k < puntos.length - 1; k++) {
+    s += '<line x1="' + cx(puntos[k]) + '" y1="' + cy(puntos[k]) + '" x2="' + cx(puntos[k + 1]) + '" y2="' + cy(puntos[k + 1]) + '" stroke="' + color + '" stroke-width="6" stroke-linecap="round"/>';
+  }
+  if (puntero && puntos.length) {
+    var u = puntos[puntos.length - 1];
+    s += '<line x1="' + cx(u) + '" y1="' + cy(u) + '" x2="' + puntero.x + '" y2="' + puntero.y + '" stroke="' + color + '" stroke-width="6" stroke-linecap="round"/>';
+  }
+  for (var i = 0; i < 9; i++) {
+    s += '<circle cx="' + cx(i) + '" cy="' + cy(i) + '" r="10" fill="' + (puntos.indexOf(i) >= 0 ? color : vacio) + '"/>';
+  }
+  return s + '</svg>';
+}
+function bindPatron(cont, cfg) {
+  var sel = [], activo = false, puntero = null;
+  var celda = 260 / 3, radio = celda * 0.34;
+  function centro(i) { return [(i % 3 + 0.5) * celda, (Math.floor(i / 3) + 0.5) * celda]; }
+  function puntoEn(p) {
+    for (var i = 0; i < 9; i++) {
+      var c = centro(i), dx = p.x - c[0], dy = p.y - c[1];
+      if (dx * dx + dy * dy <= radio * radio) return i;
+    }
+    return null;
+  }
+  function agregar(nuevo) {
+    if (sel.indexOf(nuevo) >= 0) return;
+    if (sel.length) {
+      var ultimo = sel[sel.length - 1];
+      var f1 = Math.floor(ultimo / 3), c1 = ultimo % 3, f2 = Math.floor(nuevo / 3), c2 = nuevo % 3;
+      if ((f1 + f2) % 2 === 0 && (c1 + c2) % 2 === 0) {
+        var medio = ((f1 + f2) / 2) * 3 + ((c1 + c2) / 2);
+        if (sel.indexOf(medio) < 0) sel.push(medio);
+      }
+    }
+    sel.push(nuevo);
+  }
+  function dibujar() { cont.innerHTML = patronSvgHtml(sel.length ? sel : (cfg.fijo || []), puntero, cfg.sobreVerde); }
+  function pos(e) { var r = cont.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  cont.addEventListener('pointerdown', function (e) {
+    if (cfg.deshabilitado && cfg.deshabilitado()) return;
+    activo = true; sel = [];
+    if (cfg.onInicio) cfg.onInicio();
+    puntero = pos(e);
+    var q = puntoEn(puntero);
+    if (q != null) agregar(q);
+    dibujar();
+    cont.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  cont.addEventListener('pointermove', function (e) {
+    if (!activo) return;
+    puntero = pos(e);
+    var q = puntoEn(puntero);
+    if (q != null) agregar(q);
+    dibujar();
+  });
+  function fin() {
+    if (!activo) return;
+    activo = false;
+    var res = sel.slice();
+    sel = []; puntero = null;
+    cfg.onSoltar(res);
+  }
+  cont.addEventListener('pointerup', fin);
+  cont.addEventListener('pointercancel', fin);
+  dibujar();
+}
+function refrescarMsgVerde(txt) {
+  var m = document.getElementById('msgVerde');
+  if (m) m.textContent = txt || '';
+}
+
+/* --- 03 Bloqueo y 16v Verificar clave actual --- */
+function renderBloqueo(s) {
+  var h = '<div class="verde-lienzo">';
+  if (s.v === 'verificar') h += '<button class="volver-blanco" data-act="atras" aria-label="Volver">' + ICON.back + '</button>';
+  else h += '<div class="demo-salir" style="width:100%;"><button class="chip-demo-control" data-act="demo-salir-bloqueo">Salir (demo)</button></div>';
+  h += '<div class="icono-app-bloqueo" style="margin-top:' + (s.v === 'verificar' ? '8px' : '20px') + ';">' +
+    '<span class="circ"><span style="width:32px;height:32px;display:block;">' + ICON.dolar + '</span></span></div>';
+  h += '<div class="verde-tit">Mi Cartera</div><div class="verde-sub">Desbloquea para ver tus deudores</div>';
+  if (!clavePropiaActiva()) {
+    var det = deteccionActiva();
+    var icono = det === 'HUELLA' ? ICON.bio : det === 'ROSTRO' ? ICON.face : ICON.lock;
+    h += '<button class="circ-bio" data-act="bio-demo" aria-label="Desbloquear">' + icono + '</button>';
+    h += '<div class="verde-toca">Toca para desbloquear</div>';
+    h += '<div class="verde-metodo">' + esc(textoMetodo03()) + '</div>';
+    h += '<button class="btn-borde-blanco" data-act="bio-demo">Usar el PIN, patrón o clave del teléfono</button>';
+    h += '<div class="verde-nota">Esta app se abre con el mismo bloqueo que usas para desbloquear tu teléfono.</div>';
+  } else {
+    var seg = esperaSegundosDemo();
+    var msg = seg > 0 ? ('Espera ' + seg + NB + 's') : (bloq.err || '');
+    var tipo = seguridad.tipoClave;
+    if (tipo === 'PIN') {
+      var largo = seguridad.largoPin || 4;
+      h += '<div class="puntos-pin">' + puntosPinHtml(largo, bloq.pin.length, true) + '</div>';
+      h += '<div class="msg-verde" id="msgVerde">' + esc(msg) + '</div>';
+      h += tecladoPinHtml(true, seg > 0);
+    } else if (tipo === 'PATRON') {
+      h += '<div id="cuadPatron" class="cuadricula-patron"></div>';
+      h += '<div class="msg-verde" id="msgVerde">' + esc(msg) + '</div>';
+    } else {
+      h += campoPassHtml('passBloq', bloq.pass, true, false, false);
+      h += '<div class="msg-verde" id="msgVerde">' + esc(msg) + '</div>';
+      h += '<button class="btn-entrar-verde" id="btnEntrarVerde" data-act="pass-entrar"' + (seg > 0 || !bloq.pass ? ' disabled' : '') + '>Entrar</button>';
+    }
+    if (s.v === 'bloqueo') {
+      h += '<button class="btn-olvide" data-act="olvide-clave"' + (seg > 0 ? ' disabled' : '') + '>Olvidé mi clave</button>';
+      if (bloq.olvide) h += '<div class="verde-metodo" style="margin-top:4px;">Para entrar, borra los datos de la app y recupera tu respaldo.</div>';
+    }
+  }
+  return h + '</div>';
+}
+function verificarSecretoDemo(secreto) {
+  if (esperaSegundosDemo() > 0) return;
+  var s = pantallaActual();
+  if (secreto === seguridad.secreto) {
+    limpiarFallosDemo(); resetBloq();
+    if (s.v === 'verificar') { pila.pop(); irEn({ v: 'clave-app', origen: '16' }); }
+    else atras();
+  } else {
+    registrarFalloDemo();
+    bloq.pin = ''; bloq.pass = '';
+    render();
+  }
+}
+function bindBloqueo(s) {
+  asegurarTickBloqueo();
+  if (!clavePropiaActiva()) return;
+  if (seguridad.tipoClave === 'PATRON') {
+    var cont = document.getElementById('cuadPatron');
+    if (cont) bindPatron(cont, {
+      sobreVerde: true, fijo: [],
+      deshabilitado: function () { return esperaSegundosDemo() > 0; },
+      onInicio: function () { bloq.err = null; refrescarMsgVerde(''); },
+      onSoltar: function (pts) {
+        if (esperaSegundosDemo() > 0) return;
+        if (pts.length < 4) { bloq.err = 'Une al menos 4 puntos.'; render(); return; }
+        verificarSecretoDemo(codPatron(pts));
+      }
+    });
+  }
+  var inp = document.getElementById('passBloq');
+  if (inp) {
+    inp.addEventListener('input', function () {
+      var v = inp.value.replace(/\s/g, '');
+      if (inp.value !== v) inp.value = v;
+      bloq.pass = v;
+      var b = document.getElementById('btnEntrarVerde');
+      if (b) b.disabled = !v || esperaSegundosDemo() > 0;
+    });
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter' && bloq.pass) verificarSecretoDemo(bloq.pass); });
+    var ojo = document.getElementById('ojo_passBloq');
+    if (ojo) ojo.addEventListener('click', function () {
+      var ver = inp.type === 'password';
+      inp.type = ver ? 'text' : 'password';
+      ojo.innerHTML = ver ? ICON.ojoOff : ICON.ojo;
+      ojo.setAttribute('aria-label', ver ? 'Ocultar contraseña' : 'Mostrar contraseña');
+    });
+  }
+}
+
+/* --- 01 Bienvenida --- */
+function renderBienvenida() {
+  var beneficios = [
+    [ICON.calendario, 'Cuotas y fechas al día', 'Cada deudor con su plan de pago'],
+    [ICON.chat, 'WhatsApp y vouchers', 'Cobra y manda comprobantes en un toque'],
+    [ICON.tabla, 'Respaldo por correo', 'Recupera todo si pierdes el teléfono']
+  ];
+  return '<div class="demo-salir"><button class="chip-demo-control" data-act="demo-salir-primer">Salir al estado actual (demo)</button></div>' +
+    '<div class="icono-app-bienvenida"><span style="width:52px;height:52px;display:block;">' + ICON.dolar + '</span></div>' +
+    '<div class="bienvenida-tit">Mi Cartera</div>' +
+    '<div class="bienvenida-sub">Lleva el control de quién te debe, sin papeles ni tickets acumulados.</div>' +
+    beneficios.map(function (b) {
+      return '<div class="beneficio"><span class="caja">' + b[0] + '</span><span><span class="tit" style="display:block;">' + esc(b[1]) + '</span><span class="sub" style="display:block;">' + esc(b[2]) + '</span></span></div>';
+    }).join('') +
+    '<button class="boton-principal" style="margin-top:28px;" data-act="bien-empezar">Empezar</button>' +
+    '<button class="btn-recuperar" data-act="bien-recuperar">' + ICON.upload + 'Recuperar mis datos de un respaldo</button>' +
+    '<div class="nota-bienvenida">Tus datos se guardan solo en tu teléfono. Ningún deudor entra a la app.</div>';
+}
+
+/* --- 02 Configura tu acceso --- */
+function initConfigAcceso() {
+  configAcceso = {
+    modo: deteccionActiva() !== 'SIN_BLOQUEO' ? 'TELEFONO' : null,
+    correo: seguridad.correo || '',
+    errCorreo: null,
+    alertas: true
+  };
+}
+function esCorreoValidoDemo(c) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c); }
+function renderConfigura() {
+  if (!configAcceso) initConfigAcceso();
+  var sinBlq = deteccionActiva() === 'SIN_BLOQUEO';
+  var op1 = configAcceso.modo === 'TELEFONO';
+  var op2 = configAcceso.modo === 'CLAVE_PROPIA';
+  var titOp2 = op2 && seguridad.tipoClave ? textoClavePropiaCorta(seguridad.tipoClave) : 'Con una clave solo para esta app';
+  return '<div class="demo-salir"><button class="chip-demo-control" data-act="demo-salir-primer">Salir al estado actual (demo)</button></div>' +
+    '<div class="encabezado-interno"><button class="volver" data-act="atras" aria-label="Volver">' + ICON.back + '</button></div>' +
+    '<div class="tit-pantalla-grande" style="margin-top:8px;">Configura tu acceso</div>' +
+    '<div class="sub-pantalla-grande">Son 3 pasos y los puedes cambiar después en Ajustes.</div>' +
+    '<div class="enc-paso"><span class="num">1</span><span class="txt">¿Cómo quieres desbloquear la app?</span></div>' +
+    '<button class="tarjeta-opcion' + (op1 ? ' elegida' : '') + (sinBlq ? ' apagada' : '') + '" data-act="cfg-op1"' + (sinBlq ? ' disabled' : '') + '>' +
+      '<span class="cuerpo"><span class="tit">Con el bloqueo de mi teléfono</span>' +
+      '<div class="sub">' + esc(textoDeteccion02()) + '</div></span>' +
+      '<span class="marca-circ' + (op1 ? ' on' : '') + '">' + (op1 ? ICON.check : '') + '</span></button>' +
+    '<button class="tarjeta-opcion' + (op2 ? ' elegida' : '') + '" data-act="cfg-op2">' +
+      '<span class="cuerpo"><span class="tit">' + esc(titOp2) + '</span>' +
+      '<div class="sub">PIN, patrón o contraseña distintos a los del teléfono.</div></span>' +
+      '<span class="marca-circ' + (op2 ? ' on' : '') + '">' + (op2 ? ICON.check : '') + '</span></button>' +
+    '<div class="enc-paso"><span class="num">2</span><span class="txt">Correo para tus respaldos</span></div>' +
+    '<input class="campo-correo' + (configAcceso.errCorreo ? ' error' : '') + '" id="cfgCorreo" type="email" placeholder="tucorreo@gmail.com" value="' + esc(configAcceso.correo) + '" autocomplete="off">' +
+    '<div class="ayuda-campo">Ahí te llega el PDF con todos tus deudores y el archivo para recuperarlos.</div>' +
+    (configAcceso.errCorreo ? '<div class="error-campo">Escribe un correo válido</div>' : '') +
+    '<div class="enc-paso"><span class="num">3</span><span class="txt">Alertas de cobro</span></div>' +
+    '<div class="tarjeta" style="margin-top:10px;">' +
+      '<div class="sub-pantalla-grande" style="margin-top:0;font-size:15px;">Para avisarte cada mañana quién te debe pagar hoy, con el sonido que elijas.</div>' +
+      '<button class="boton-alerta-02" data-act="cfg-alertas">' + (configAcceso.alertas ? ICON.check : ICON.bell) +
+      (configAcceso.alertas ? 'Alertas activadas' : 'Permitir alertas') + '</button></div>' +
+    '<button class="boton-principal" style="margin-top:24px;" data-act="cfg-listo"' + (configAcceso.modo ? '' : ' disabled') + '>Listo, entrar</button>' +
+    (configAcceso.modo ? '' : '<div class="nota-listo">Crea una clave para proteger tus datos.</div>');
+}
+function bindConfigura() {
+  var inp = document.getElementById('cfgCorreo');
+  if (!inp) return;
+  inp.addEventListener('input', function () {
+    configAcceso.correo = inp.value;
+    if (configAcceso.errCorreo && (!inp.value.trim() || esCorreoValidoDemo(inp.value.trim()))) {
+      configAcceso.errCorreo = null;
+      inp.classList.remove('error');
+      var err = inp.parentNode.querySelector('.error-campo');
+      if (err) err.remove();
+    }
+  });
+}
+
+/* --- 16 Seguridad y bloqueo --- */
+function filaPrivacidad16(k, tit, sub, on) {
+  return '<button type="button" class="fila-priv-16" data-act="seg-priv" data-p="' + k + '" role="switch" aria-checked="' + on + '">' +
+    '<span><span class="tit" style="display:block;">' + esc(tit) + '</span><span class="sub" style="display:block;">' + esc(sub) + '</span></span>' +
+    '<span class="switch-pista' + (on ? ' on' : '') + '"><span class="switch-circ"></span></span></button>';
+}
+function renderSeguridad16() {
+  var sinBlq = deteccionActiva() === 'SIN_BLOQUEO';
+  var kp = clavePropiaActiva();
+  var telMarcada = !sinBlq && !kp;
+  var h = encabezadoInterno('Seguridad y bloqueo');
+  h += '<div class="seccion" style="margin-top:12px;">CÓMO SE DESBLOQUEA LA APP</div>';
+  h += '<button class="tarjeta-opcion' + (telMarcada ? ' elegida' : '') + (sinBlq ? ' apagada' : '') + '" data-act="seg-op1"' + (sinBlq ? ' disabled' : '') + ' style="align-items:flex-start;">' +
+    '<span class="cuerpo"><span class="tit">Con el bloqueo de mi teléfono</span><span class="chip-recomendado">Recomendado</span>' +
+    '<div class="sub" style="margin-top:10px;">' + (sinBlq ? 'Tu teléfono no tiene bloqueo'
+      : 'Hoy tu teléfono usa: <b>' + esc(nombreBio16()) + '.</b> Si cambias el bloqueo del teléfono (patrón, PIN o clave), la app lo sigue sola.') + '</div></span>' +
+    '<span class="marca-circ' + (telMarcada ? ' on' : '') + '">' + (telMarcada ? ICON.check : '') + '</span></button>';
+  h += '<button class="tarjeta-opcion' + (kp ? ' elegida' : '') + '" data-act="seg-op2">' +
+    '<span class="cuerpo"><span class="tit">' + esc(kp ? textoClavePropiaCorta(seguridad.tipoClave) : 'Con una clave solo para esta app') + '</span>' +
+    '<div class="sub">PIN, patrón o contraseña distintos a los del teléfono.</div></span>' +
+    '<span style="flex:none;color:' + (kp ? '#0F5A3C' : '#5A655F') + ';">' + ICON.next + '</span></button>';
+  h += '<div class="seccion" style="margin-top:22px;">CUÁNDO PEDIR EL BLOQUEO</div>';
+  h += '<div class="tarjeta" style="padding:0;margin-top:8px;">' +
+    [['CADA_VEZ', 'Cada vez que abro la app'], ['UN_MINUTO', 'Después de 1 minuto'], ['CINCO_MINUTOS', 'Después de 5 minutos']].map(function (o) {
+      return '<button class="fila-radio-16" data-act="seg-tiempo" data-t="' + o[0] + '"><span>' + o[1] + '</span>' +
+        (seguridad.tiempo === o[0] ? '<span class="donut"></span>' : '<span class="circ-vacio"></span>') + '</button>';
+    }).join('') + '</div>';
+  h += '<div class="seccion" style="margin-top:22px;">PRIVACIDAD</div>';
+  h += '<div class="tarjeta" style="padding:0;margin-top:8px;">' +
+    filaPrivacidad16('ocultar', 'Ocultar la app en "recientes"', 'No muestra tus deudores al cambiar de app', seguridad.ocultarRecientes) +
+    filaPrivacidad16('capturas', 'No permitir capturas de pantalla', 'Protege cédulas y teléfonos', seguridad.bloquearCapturas) + '</div>';
+  h += '<div class="caja-demo-16"><div class="rot">CONTROLES DE LA DEMO (no están en la app)</div>' +
+    '<button class="boton-principal" data-act="probar-bloqueo">Probar bloqueo</button>' +
+    '<button type="button" class="fila-switch" style="margin-top:10px;" data-act="demo-tel-bloqueo" role="switch" aria-checked="' + seguridad.telefonoConBloqueo + '">' +
+    '<span class="txt">Bloqueo del teléfono activo</span><span class="switch-pista' + (seguridad.telefonoConBloqueo ? ' on' : '') + '"><span class="switch-circ"></span></span></button>' +
+    '<div class="ayuda-campo">Apágalo para ver el aviso ámbar de Hoy y el cambio a clave propia.</div></div>';
+  return h;
+}
+
+/* --- 17 Clave solo para esta app --- */
+function renderClaveApp17(s) {
+  var tipoElegida = s.tipo || 'PIN';
+  var tipos = [
+    ['PIN', 'PIN', 'De 4 a 6 números', ICON.dots],
+    ['PATRON', 'Patrón', 'Une 4 puntos o más', ICON.grid9],
+    ['CONTRASENA', 'Contraseña', 'Letras y números, mínimo 6', ICON.key]
+  ];
+  return encabezadoInterno('Clave solo para esta app') +
+    '<div class="sub-pantalla-grande" style="margin-top:8px;">Elige cómo quieres desbloquear esta app. Será distinto al bloqueo de tu teléfono.</div>' +
+    tipos.map(function (tp) {
+      var e = tipoElegida === tp[0];
+      return '<button class="tarjeta-opcion' + (e ? ' elegida' : '') + '" data-act="tipo-clave" data-t="' + tp[0] + '">' +
+        '<span class="caja-icono-17' + (e ? ' elegida' : '') + '"><span style="width:24px;height:24px;display:block;">' + tp[3] + '</span></span>' +
+        '<span class="cuerpo"><span class="tit">' + tp[1] + '</span><div class="sub">' + tp[2] + '</div></span>' +
+        '<span class="marca-circ' + (e ? ' on' : '') + '">' + (e ? ICON.check : '') + '</span></button>';
+    }).join('') +
+    '<div class="tarjeta" style="margin-top:12px;font-size:14px;font-weight:600;color:#5A655F;line-height:1.4;">Siempre puedes volver al bloqueo de tu teléfono desde Ajustes, en Seguridad y bloqueo.</div>' +
+    '<button class="boton-principal" style="margin-top:24px;" data-act="clave-app-continuar">Continuar</button>';
+}
+
+/* --- 18 Crear clave (PIN / Patrón / Contraseña) --- */
+function textosCrearClave(tipo, paso) {
+  if (tipo === 'PIN') return paso === 1
+    ? ['Crea tu PIN', 'Escribe de 4 a 6 números.\nSolo servirá para entrar a esta app.']
+    : ['Repite tu PIN', 'Escríbelo otra vez para confirmar.'];
+  if (tipo === 'PATRON') return paso === 1
+    ? ['Dibuja tu patrón', 'Une al menos 4 puntos. Solo servirá para entrar a esta app.']
+    : ['Repite tu patrón', 'Dibújalo otra vez para confirmar.'];
+  return paso === 1
+    ? ['Crea tu contraseña', 'Usa letras y números, mínimo 6. Solo servirá para entrar a esta app.']
+    : ['Repite tu contraseña', 'Escríbela otra vez para confirmar.'];
+}
+function renderCrearClave18(s) {
+  var t = textosCrearClave(s.tipo, s.paso);
+  var h = '<div class="encabezado-interno"><button class="volver" data-act="paso-volver" aria-label="Volver">' + ICON.back + '</button>' +
+    '<span style="font-size:15px;font-weight:700;color:#5A655F;">Paso ' + s.paso + ' de 2</span></div>';
+  h += '<div style="text-align:center;margin-top:16px;"><div style="font-size:24px;font-weight:800;color:#17211C;line-height:1.2;">' + esc(t[0]) + '</div>' +
+    '<div class="sub-pantalla-grande" style="margin-top:8px;">' + esc(t[1]).split('\n').join('<br>') + '</div></div>';
+  if (s.tipo === 'PIN') {
+    var total = s.paso === 1 ? 6 : s.secreto1.length;
+    h += '<div class="puntos-pin" style="margin-top:28px;">' + puntosPinHtml(total, s.pin.length, false) + '</div>';
+    h += '<div class="msg-claro">' + esc(s.err || '') + '</div>';
+    h += tecladoPinHtml(false, false);
+    if (s.paso === 1) h += '<button class="boton-principal" style="margin-top:24px;" data-act="crear-continuar"' + (esPinValidoDemo(s.pin) ? '' : ' disabled') + '>Continuar</button>';
+  } else if (s.tipo === 'PATRON') {
+    h += '<div id="cuadPatron" class="cuadricula-patron"></div>';
+    h += '<div class="msg-claro">' + esc(s.err || '') + '</div>';
+    if (s.paso === 1) h += '<button class="boton-principal" style="margin-top:24px;" data-act="crear-continuar"' + (s.patron.length >= 4 ? '' : ' disabled') + '>Continuar</button>';
+  } else {
+    h += campoPassHtml('passCrear', s.pass, false, s.ver, !!s.err);
+    h += '<div class="msg-claro' + (s.err === 'Usa letras y números, mínimo 6.' ? ' izq' : '') + '">' + esc(s.err || '') + '</div>';
+    h += '<button class="boton-principal" style="margin-top:24px;" data-act="crear-continuar"' + (esContrasenaValidaDemo(s.pass) ? '' : ' disabled') + '>Continuar</button>';
+  }
+  return h;
+}
+function fallarNoCoinciden18(s) {
+  s.paso = 1; s.secreto1 = ''; s.pin = ''; s.patron = []; s.pass = '';
+  s.err = 'No coinciden. Inténtalo de nuevo.';
+  render();
+}
+function buscarEnPila(v) {
+  for (var i = pila.length - 1; i >= 0; i--) if (pila[i].v === v) return i;
+  return -1;
+}
+function guardarClaveDemo(s) {
+  seguridad.tipoClave = s.tipo;
+  seguridad.secreto = s.secreto1;
+  if (s.tipo === 'PIN') seguridad.largoPin = s.secreto1.length;
+  if (s.origen !== '02') seguridad.modo = 'CLAVE_PROPIA';
+  if (configAcceso) configAcceso.modo = 'CLAVE_PROPIA';
+  limpiarFallosDemo();
+  mostrarToast('Listo, tu clave quedó guardada.');
+  var idxv = s.origen === '02' ? buscarEnPila('configura') : s.origen === '16' ? buscarEnPila('seguridad') : -1;
+  pila = idxv >= 0 ? pila.slice(0, idxv + 1) : [{ v: 'pestana', tab: 'hoy' }];
+  render();
+}
+function accionPin18(s, d) {
+  if (s.paso === 1) {
+    if (s.pin.length >= 6) return;
+    s.pin += d; s.err = null;
+    if (s.pin.length === 6) { s.paso = 2; s.secreto1 = s.pin; s.pin = ''; }
+    render();
+  } else {
+    if (s.pin.length >= s.secreto1.length) return;
+    s.pin += d; s.err = null;
+    if (s.pin.length === s.secreto1.length) {
+      if (s.pin === s.secreto1) guardarClaveDemo(s);
+      else fallarNoCoinciden18(s);
+    } else render();
+  }
+}
+function borrarPin18(s) {
+  if (s.pin) s.pin = s.pin.slice(0, -1);
+  else if (s.err) s.err = null;
+  render();
+}
+function bindCrearClave(s) {
+  if (s.tipo === 'PATRON') {
+    var cont = document.getElementById('cuadPatron');
+    if (cont) bindPatron(cont, {
+      sobreVerde: false, fijo: s.paso === 1 ? s.patron : [],
+      onInicio: function () { s.err = null; refrescarMsgClave(s); },
+      onSoltar: function (pts) {
+        if (s.paso === 1) {
+          if (pts.length < 4) { s.patron = []; s.err = 'Une al menos 4 puntos.'; }
+          else s.patron = pts;
+          render();
+        } else {
+          if (pts.length < 4) { s.err = 'Une al menos 4 puntos.'; render(); return; }
+          if (codPatron(pts) === s.secreto1) guardarClaveDemo(s);
+          else fallarNoCoinciden18(s);
+        }
+      }
+    });
+  }
+  if (s.tipo === 'CONTRASENA') {
+    var inp = document.getElementById('passCrear');
+    if (!inp) return;
+    inp.addEventListener('input', function () {
+      var v = inp.value.replace(/\s/g, '');
+      if (inp.value !== v) inp.value = v;
+      s.pass = v;
+      s.err = (v && !esContrasenaValidaDemo(v)) ? 'Usa letras y números, mínimo 6.' : null;
+      var campo = document.getElementById('campo_passCrear');
+      if (campo) campo.classList.toggle('error', !!s.err);
+      var msg = document.querySelector('.msg-claro');
+      if (msg) {
+        msg.textContent = s.err || '';
+        msg.classList.toggle('izq', s.err === 'Usa letras y números, mínimo 6.');
+      }
+      var btn = document.querySelector('[data-act="crear-continuar"]');
+      if (btn) btn.disabled = !esContrasenaValidaDemo(v);
+    });
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter' && esContrasenaValidaDemo(s.pass)) accionContinuar18(s); });
+    var ojo = document.getElementById('ojo_passCrear');
+    if (ojo) ojo.addEventListener('click', function () {
+      s.ver = !s.ver;
+      inp.type = s.ver ? 'text' : 'password';
+      ojo.innerHTML = s.ver ? ICON.ojoOff : ICON.ojo;
+      ojo.setAttribute('aria-label', s.ver ? 'Ocultar contraseña' : 'Mostrar contraseña');
+    });
+  }
+}
+function refrescarMsgClave(s) {
+  var m = document.querySelector('.msg-claro');
+  if (m) m.textContent = s.err || '';
+}
+function accionContinuar18(s) {
+  if (s.tipo === 'PIN') {
+    if (s.paso === 1 && esPinValidoDemo(s.pin)) { s.paso = 2; s.secreto1 = s.pin; s.pin = ''; s.err = null; render(); }
+  } else if (s.tipo === 'PATRON') {
+    if (s.paso === 1 && s.patron.length >= 4) { s.paso = 2; s.secreto1 = codPatron(s.patron); s.patron = []; s.err = null; render(); }
+  } else {
+    if (!esContrasenaValidaDemo(s.pass)) return;
+    if (s.paso === 1) { s.paso = 2; s.secreto1 = s.pass; s.pass = ''; s.err = null; render(); }
+    else if (s.pass === s.secreto1) guardarClaveDemo(s);
+    else fallarNoCoinciden18(s);
+  }
+}
 
 /* ========================= vista avances ========================= */
 var vDemo = document.getElementById('vistaDemo'), vAv = document.getElementById('vistaAvances');
@@ -2454,6 +3288,23 @@ document.getElementById('btnVolverDemo').addEventListener('click', function () {
   document.body.classList.add('en-demo');
   window.scrollTo(0, 0);
   render();
+});
+function volverDemoDesdeAvances() {
+  vAv.hidden = true; vDemo.hidden = false;
+  document.body.classList.add('en-demo');
+  window.scrollTo(0, 0);
+}
+document.getElementById('btnDemoBienvenida').addEventListener('click', function () {
+  volverDemoDesdeAvances();
+  initConfigAcceso();
+  pila = [{ v: 'pestana', tab: 'hoy' }];
+  irEn({ v: 'bienvenida' });
+});
+document.getElementById('btnDemoBloqueo').addEventListener('click', function () {
+  volverDemoDesdeAvances();
+  resetBloq();
+  pila = [{ v: 'pestana', tab: 'hoy' }];
+  irEn({ v: 'bloqueo' });
 });
 
 history.replaceState({ d: 1 }, '');
