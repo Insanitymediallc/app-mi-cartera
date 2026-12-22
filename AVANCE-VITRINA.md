@@ -1,6 +1,6 @@
 # Avance · Vitrina navegable
 
-Repo: `E:\APPS\Mi Cartera App\web` (rama `main`). Entrega: `docs/index.html` **v0.9.0** («vitrina real» sin rótulos de demo; CSS y JS inline + fuentes Inter locales, `manifest.webmanifest`, `sw.js` e íconos locales, sin CDN).
+Repo: `E:\APPS\Mi Cartera App\web` (rama `main`). Entrega: `docs/index.html` **v0.9.1** («vitrina real» sin rótulos de demo; CSS y JS inline + fuentes Inter locales, `manifest.webmanifest`, `sw.js` e íconos locales, sin CDN).
 
 ## Estado
 
@@ -40,6 +40,8 @@ Repo: `E:\APPS\Mi Cartera App\web` (rama `main`). Entrega: `docs/index.html` **v
   - Seguridad real en navegador: `PBKDF2-SHA256` (`crypto.subtle`, 100.000 iteraciones, sal 16 B Base64, nunca la clave en claro), esperas progresivas persistidas (5 fallos → 30 s..300 s bajando cada segundo), temporizadores con `visibilitychange`/`pagehide` y excepción de 2 min al abrir WhatsApp/compartir/selectores, WebAuthn cuando existe y clave propia siempre utilizable.
   - Fidelidad visual B4 y correcciones pantalla por pantalla: Inter local en 5 pesos (`web/docs/assets/`), `tnum`, sin sombras en tarjetas, montos con `\u00A0` y reducción hasta 11px sin ellipsis, `+ Nuevo deudor` mantenido en el encabezado de Hoy (DECISIONES 31), botones de fila de Hoy en 1 línea, cabecera y chips full-bleed de Deudores 05, etiqueta de tasa y botón fijo al pie en 06, `Tasa de la deuda` en 1 línea en 07, `BottomSheet` reutilizable en 08/10/21 (cierre tocando fuera, swipe, Escape, atrás y `Cancelar`), WhatsApp real por `wa.me` con normalización B9, comprobantes PNG 1080px y PDF 360pt reales en cliente, tasas reales por fetch (B8) con timeout de 10 s, `manifest.webmanifest` y Service Worker `sw.js` offline.
   - Verificación: `herramientas/navegador/probar-real-v090.mjs` (38 checks, 0 errores de consola, capturas `v090-*.png`) y `herramientas/navegador/regresion-v090.mjs` (11 checks, 0 errores de consola).
+- [x] **v0.9.1 (ajuste bloqueo del dispositivo en navegador, 2026-12-22)**:
+  - Ajustado WebAuthn local (`residentKey: 'discouraged'` al registrar y `transports: ['internal']` al desbloquear) para ir directo a la huella/rostro/PIN/patrón local del teléfono o tablet, y aclarados los textos de detección en `02`, `03` y `16` (en la app Android nativa `DetectorBloqueoTelefono.kt` ya detecta de forma exacta huella, rostro o PIN/patrón/contraseña y usa el mismo bloqueo del sistema). Caché `sw.js` actualizada a `mi-cartera-v0.9.1`.
 
 ## Arranque de la versión v0.9.0
 

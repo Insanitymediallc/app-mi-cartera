@@ -839,12 +839,14 @@ async function detectarPlataforma() {
   return 'SIN_BLOQUEO';
 }
 async function registrarWebAuthn() {
+  var rp = { name: 'Mi Cartera' };
+  if (location.hostname) rp.id = location.hostname;
   var cred = await navigator.credentials.create({ publicKey: {
     challenge: crypto.getRandomValues(new Uint8Array(32)),
-    rp: { name: 'Mi Cartera' },
+    rp: rp,
     user: { id: crypto.getRandomValues(new Uint8Array(16)), name: 'mi-cartera', displayName: 'Mi Cartera' },
     pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
-    authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
+    authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' },
     timeout: 60000
   } });
   return bytesAB64(new Uint8Array(cred.rawId));
@@ -852,7 +854,7 @@ async function registrarWebAuthn() {
 async function desbloquearWebAuthn() {
   await navigator.credentials.get({ publicKey: {
     challenge: crypto.getRandomValues(new Uint8Array(32)),
-    allowCredentials: [{ type: 'public-key', id: b64ABytes(seguridad.credencial) }],
+    allowCredentials: [{ type: 'public-key', id: b64ABytes(seguridad.credencial), transports: ['internal'] }],
     userVerification: 'required', timeout: 60000
   } });
   return true;
@@ -2930,11 +2932,11 @@ function clavePropiaActiva() { return seguridad.modo === 'CLAVE_PROPIA' && segur
 function deteccionActiva() { return plataforma === 'WEBAUTHN' ? 'BLOQUEO_TELEFONO' : 'SIN_BLOQUEO'; }
 function textoDeteccion02() {
   var det = deteccionActiva();
-  if (det === 'BLOQUEO_TELEFONO') return 'Se detectó: PIN, patrón o contraseña. La app usa ese mismo bloqueo.';
+  if (det === 'BLOQUEO_TELEFONO') return 'Se detectó el bloqueo de tu dispositivo (huella, rostro, PIN, patrón o clave). La app usa ese mismo bloqueo.';
   return 'Tu teléfono no tiene bloqueo';
 }
-function textoMetodo03() { return 'Con el bloqueo del teléfono'; }
-function nombreBio16() { return deteccionActiva() === 'BLOQUEO_TELEFONO' ? 'PIN, patrón o contraseña' : null; }
+function textoMetodo03() { return 'Con huella, rostro o bloqueo del teléfono'; }
+function nombreBio16() { return deteccionActiva() === 'BLOQUEO_TELEFONO' ? 'huella, rostro, PIN, patrón o clave' : null; }
 function notaWebBloqueo() {
   if (plataforma === 'WEBAUTHN') return '';
   return '<div class="nota-web-bloqueo">En el navegador, el bloqueo del teléfono aplica en la app instalada. Aquí puedes crear una clave solo para esta app.</div>';
