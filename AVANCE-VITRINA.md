@@ -1,6 +1,6 @@
 # Avance · Vitrina navegable
 
-Repo: `E:\APPS\Mi Cartera App\web` (rama `main`). Entrega: `docs/index.html` **v0.9.1** («vitrina real» sin rótulos de demo; CSS y JS inline + fuentes Inter locales, `manifest.webmanifest`, `sw.js` e íconos locales, sin CDN).
+Repo: `E:\APPS\Mi Cartera App\web` (rama `main`). Entrega: `docs/index.html` **v0.10.0** («vitrina real» sin rótulos de demo; CSS y JS inline + fuentes Inter locales, `manifest.webmanifest`, `sw.js` e íconos locales, sin CDN).
 
 ## Estado
 
@@ -42,6 +42,11 @@ Repo: `E:\APPS\Mi Cartera App\web` (rama `main`). Entrega: `docs/index.html` **v
   - Verificación: `herramientas/navegador/probar-real-v090.mjs` (38 checks, 0 errores de consola, capturas `v090-*.png`) y `herramientas/navegador/regresion-v090.mjs` (11 checks, 0 errores de consola).
 - [x] **v0.9.1 (ajuste bloqueo del dispositivo en navegador, 2026-12-22)**:
   - Ajustado WebAuthn local (`residentKey: 'discouraged'` al registrar y `transports: ['internal']` al desbloquear) para ir directo a la huella/rostro/PIN/patrón local del teléfono o tablet, y aclarados los textos de detección en `02`, `03` y `16` (en la app Android nativa `DetectorBloqueoTelefono.kt` ya detecta de forma exacta huella, rostro o PIN/patrón/contraseña y usa el mismo bloqueo del sistema). Caché `sw.js` actualizada a `mi-cartera-v0.9.1`.
+- [x] **v0.10.0 (Etapa 8 · PDF y respaldo, 2026-12-22)**:
+  - **13 Respaldo por correo:** aviso ámbar sin borde cuando nunca o ≥ 7 días, correo con trim y validación, `Enviar respaldo ahora` generando en el navegador el PDF completo (`Mi Cartera - Respaldo YYYY-MM-DD.pdf`) y el respaldo `.micartera` JSON+GZIP formato `micartera-respaldo` versión 1, tarjeta `QUÉ LLEGA EN EL CORREO`, recordatorio de viernes persistido y `Elegir archivo de respaldo` con validaciones B14, diálogo de confirmación (`Reemplazar` en verde `#0F5A3C`) y reemplazo real en IndexedDB.
+  - **14 PDF de deudores:** tarjeta con miniatura de hoja y conteo real en singular/plural, opciones `Solo con deuda`/`Todos`, `Historial de pagos` y `Cuotas pendientes`, y botones fijos al pie (`Enviar por correo`, `Guardar en el teléfono` con descarga `"Mi Cartera - Deudores YYYY-MM-DD.pdf"` y `Compartir`).
+  - **Integración 01, 07 y 12:** `01 Bienvenida` recupera respaldos reales y navega a `02` con correo cargado; `07 Ficha` muestra `ChipCategoria` (B6.10) y botón `Enviar estado de cuenta` con PDF individual `"Estado de cuenta - <Nombre> YYYY-MM-DD.pdf"` y plantilla B9; `12 Ajustes` muestra subtítulos vivos (`Aún no has hecho respaldo` / `Último respaldo hoy/ayer/hace N días`), chip `Te toca` sin borde y `Un estado de cuenta por deudor`.
+  - Caché `sw.js` actualizada a `mi-cartera-v0.10.0`. Verificación: 66 checks Playwright en verde (`probar-real-v090.mjs` 38/38 + `regresion-v090.mjs` 11/11 + `probar-etapa8-v010.mjs` 17/17, 0 errores de consola).
 
 ## Arranque de la versión v0.9.0
 
