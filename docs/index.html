@@ -4,37 +4,49 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="data:,">
-<title>Mi Cartera · demo interactiva</title>
+<title>Mi Cartera</title>
+<meta name="theme-color" content="#F4F3EE">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icono-a-192.png">
 <style>
   @font-face { font-family: 'Inter'; src: url('assets/inter_regular.otf') format('opentype'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: 'Inter'; src: url('assets/inter_medium.otf') format('opentype'); font-weight: 500; font-display: swap; }
   @font-face { font-family: 'Inter'; src: url('assets/inter_semibold.otf') format('opentype'); font-weight: 600; font-display: swap; }
+  @font-face { font-family: 'Inter'; src: url('assets/inter_bold.otf') format('opentype'); font-weight: 700; font-display: swap; }
   @font-face { font-family: 'Inter'; src: url('assets/inter_extrabold.otf') format('opentype'); font-weight: 800; font-display: swap; }
   * { box-sizing: border-box; margin: 0; }
   [hidden] { display: none !important; }
-  :root { color-scheme: light; }
-  html, body { background: #F4F3EE; color: #17211C; font-family: 'Inter', system-ui, sans-serif; }
-  body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; font-feature-settings: "tnum"; }
-  body.en-demo { height: 100vh; height: 100dvh; overflow: hidden; justify-content: center; }
+  :root {
+    color-scheme: light;
+    --verde: #0F5A3C; --verde-oscuro: #0A4A31; --verde-claro: #E3F0E8; --borde-verde-claro: #BFD9C8; --verde-vivo: #1E9E62;
+    --fondo: #F4F3EE; --superficie: #FFFFFF;
+    --texto: #17211C; --texto-sec: #5A655F; --texto-aviso: #3D4A43;
+    --borde-tarjeta: #E3E0D6; --sep-suave: #EEEBE2; --borde-campo: #CFCBBF; --borde-fuerte: #B9B5A8; --gris-chip: #E8E5DA;
+    --ambar-fondo: #FFF0D9; --ambar-texto: #8A4B00; --ambar-borde: #E8C58F;
+    --aviso-fondo: #FFF4DC; --aviso-texto: #9A6A00;
+    --rojo-fondo: #FBE4E1; --rojo-texto: #A12B1F; --rojo-borde: #EBB3AB;
+    --chip-oficial-euro: #F0EEE6; --verde-sub: #E1ECE7;
+  }
+  html, body { height: 100%; background: var(--fondo); color: var(--texto); font-family: 'Inter', sans-serif; }
+  body { margin: 0; font-feature-settings: "tnum"; font-variant-numeric: tabular-nums; overflow: hidden; }
+  #app { position: relative; width: 100%; height: 100vh; height: 100dvh; margin: 0 auto; background: var(--fondo);
+         display: flex; flex-direction: column; overflow: hidden; container-type: inline-size; }
+  @media (min-width: 501px) { #app { max-width: 430px; } }
+  @media (max-width: 500px) { #app { width: 100vw; } }
   button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; text-align: inherit; }
   input { font: inherit; color: inherit; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   :focus-visible { outline: 3px solid #0F5A3C; outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 
-  #vistaDemo { width: 100%; flex: 1 1 0%; min-height: 0; max-height: 890px; display: flex; flex-direction: column; align-items: center; overflow: hidden; }
-  .cinta { flex: none; width: 100%; max-width: 460px; display: flex; align-items: center; justify-content: center;
-           flex-wrap: wrap; gap: 8px; padding: 8px 12px 6px; }
-  .cinta .aviso { font-size: 11.5px; line-height: 1.25; font-weight: 600; color: #5A655F; background: #FFFFFF;
-                  border: 1px solid #E3E0D6; border-radius: 999px; padding: 7px 10px; min-width: 0; }
-  .chip-avances { flex: none; font-size: 12px; font-weight: 700; color: #0F5A3C; background: #E3F0E8;
-                  border-radius: 999px; padding: 8px 14px; min-height: 44px; display: inline-flex; align-items: center; }
-  .escena { width: 100%; flex: 1 1 0%; min-height: 0; display: flex; justify-content: center; align-items: stretch;
-            padding: 0 12px; }
-
-  .pantalla.demo { width: 100%; max-width: 420px; height: 100%; min-height: 0; display: flex; flex-direction: column;
-                    position: relative; border: 1px solid #E3E0D6; border-radius: 24px; overflow: hidden; background: #F4F3EE;
-                    container-type: inline-size; }
-  .cuerpo-demo { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 16px 20px 20px; }
+  .cuerpo { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden;
+            padding: calc(16px + env(safe-area-inset-top)) 20px 20px; }
+  .snackbar { position: absolute; left: 16px; right: 16px; z-index: 9; background: var(--texto); color: var(--superficie);
+              border-radius: 12px; padding: 12px 14px; font-size: 15px; font-weight: 600; line-height: 1.4;
+              bottom: calc(80px + env(safe-area-inset-bottom)); }
+  .snackbar.sin-barra { bottom: calc(16px + env(safe-area-inset-bottom)); }
 
   h1 { font-size: 32px; font-weight: 800; }
   .chip { display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: 999px;
@@ -45,9 +57,7 @@
   .etapa { margin-top: 12px; font-size: 15px; font-weight: 600; color: #0F5A3C; }
   .etapa.curso { color: #8A4B00; }
   ul { margin-top: 12px; padding-left: 18px; font-size: 14px; line-height: 1.7; color: #5A655F; }
-  .pie { flex: none; width: 100%; max-width: 430px; padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
-         font-size: 11.5px; color: #5A655F; text-align: center; }
-  .pantalla .titulo { font-size: 32px; font-weight: 800; line-height: 1.15; }
+  .pantalla .titulo, .cuerpo .titulo { font-size: 32px; font-weight: 800; line-height: 1.15; }
   .fila-ajustes { margin-top: 10px; width: 100%; display: flex; align-items: center; gap: 10px;
                   background: #FFFFFF; border: 1px solid #E3E0D6; border-radius: 16px; padding: 14px;
                   min-height: 68px; text-align: left; }
@@ -58,27 +68,31 @@
   .fila-ajustes .sub { font-size: 13px; font-weight: 600; color: #5A655F; display: block; margin-top: 2px; }
   .fila-ajustes .flecha { color: #17211C; }
   .version-app { margin: 16px 0 12px; text-align: center; font-size: 14px; color: #5A655F; }
-  .barra { display: flex; background: #FFFFFF; border-top: 1px solid #E3E0D6; padding: 8px 0; flex: none; }
+  .barra { display: flex; background: var(--superficie); border-top: 1px solid var(--borde-tarjeta);
+           padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); flex: none; }
   .barra .item { flex: 1; margin: 0 4px; height: 56px; border-radius: 16px; display: flex; flex-direction: column;
                  align-items: center; justify-content: center; gap: 2px; color: #5A655F; font-size: 12px; font-weight: 600; }
   .barra .item.activo { background: #E3F0E8; color: #0F5A3C; font-weight: 700; }
   svg { display: block; }
   .subtitulo { margin-top: 4px; font-size: 15px; font-weight: 600; color: #5A655F; }
   .subtitulo b { color: #17211C; }
-  .fila-nuevo { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .fila-nuevo { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .boton-nuevo { flex: none; display: inline-flex; align-items: center; justify-content: center;
                  background: #0F5A3C; color: #FFFFFF; border-radius: 999px; padding: 12px 18px;
-                 font-size: 15px; font-weight: 700; min-height: 44px; }
-  .buscador { margin-top: 12px; display: flex; align-items: center; gap: 8px; background: #FFFFFF;
+                 font-size: 15px; font-weight: 700; min-height: 44px; white-space: nowrap; }
+  .buscador { margin-top: 14px; display: flex; align-items: center; gap: 8px; background: #FFFFFF;
               border: 1.5px solid #CFCBBF; border-radius: 14px; padding: 0 14px; color: #5A655F; min-height: 52px; }
   .buscador:focus-within { border-color: #0F5A3C; }
   .buscador input { flex: 1; min-width: 0; border: 0; background: transparent; font-size: 16px; font-weight: 600;
                     color: #17211C; padding: 14px 0; }
   .buscador input::placeholder { color: #5A655F; font-weight: 600; }
-  .chips-filtro { margin-top: 12px; display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
-  .chip-filtro { flex: none; border-radius: 999px; padding: 9px 14px; font-size: 14px; font-weight: 600;
-                 background: #FFFFFF; border: 1.5px solid #CFCBBF; color: #17211C; min-height: 44px; }
-  .chip-filtro.elegido { background: #17211C; border-color: #17211C; color: #FFFFFF; font-weight: 700; }
+  .chips-filtro { margin: 12px -20px 14px -20px; padding: 2px 20px; display: flex; flex-wrap: nowrap; gap: 8px;
+                  overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .chips-filtro::-webkit-scrollbar { display: none; }
+  .chip-filtro { flex-shrink: 0; white-space: nowrap; min-height: 40px; border-radius: 999px; padding: 0 14px;
+                 font-size: 14px; font-weight: 600; background: var(--superficie); border: 1.5px solid var(--borde-campo);
+                 color: var(--texto); display: inline-flex; align-items: center; }
+  .chip-filtro.elegido { background: var(--texto); border-color: var(--texto); color: var(--superficie); font-weight: 700; }
   .fila-deudor { margin-top: 10px; width: 100%; display: flex; align-items: center; gap: 12px; background: #FFFFFF;
                  border: 1px solid #E3E0D6; border-radius: 16px; padding: 14px; min-height: 68px; text-align: left; }
   .iniciales { flex: none; width: 40px; height: 40px; border-radius: 999px; display: flex; align-items: center;
@@ -86,7 +100,7 @@
   .iniciales.atrasado { background: #FFF0D9; color: #8A4B00; }
   .iniciales.grande { width: 44px; height: 44px; }
   .fila-deudor .datos { flex: 1; min-width: 0; }
-  .fila-deudor .nombre { font-size: 16px; font-weight: 700; }
+  .fila-deudor .nombre { display: block; font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .fila-deudor .plan { font-size: 13px; font-weight: 600; color: #5A655F; }
   .fila-deudor .montos { text-align: right; flex: none; }
   .fila-deudor .monto { font-size: 16px; font-weight: 800; }
@@ -113,6 +127,7 @@
   .campo .caja { width: 100%; background: #FFFFFF; border: 1.5px solid #CFCBBF; border-radius: 14px;
                  padding: 14px; font-size: 16px; font-weight: 600; min-height: 52px; }
   .campo .caja:focus { border-color: #0F5A3C; outline: none; }
+  .campo .caja.error, .prefijo-caja.error { border-color: var(--ambar-texto); }
   .prefijo-caja { display: flex; align-items: center; gap: 8px; background: #FFFFFF;
                   border: 1.5px solid #CFCBBF; border-radius: 14px; padding: 0 14px; min-height: 52px; }
   .prefijo-caja:focus-within { border-color: #0F5A3C; }
@@ -144,15 +159,17 @@
   .avance { margin-top: 10px; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.25); }
   .avance .relleno { height: 6px; border-radius: 999px; background: #FFFFFF; }
   .tarjeta-verde .pie-verde { margin-top: 10px; font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.9); }
-  .boton-principal { display: block; width: 100%; margin-top: 12px; background: #0F5A3C; color: #FFFFFF;
+  .boton-principal { display: block; width: 100%; margin-top: 12px; background: var(--verde); color: var(--superficie);
                      border-radius: 14px; padding: 15px 12px; text-align: center; font-size: 17px;
-                     font-weight: 700; min-height: 52px; }
-  .boton-principal:disabled { opacity: 0.45; cursor: not-allowed; }
+                     font-weight: 700; min-height: 56px; }
+  .boton-principal:disabled { opacity: 0.4; cursor: not-allowed; }
   .fila-dato { display: flex; justify-content: space-between; gap: 12px; padding: 12px 14px;
                border-bottom: 1px solid #EEEBE2; font-size: 15px; }
   .fila-dato:last-child { border-bottom: 0; }
-  .fila-dato .et { font-size: 13px; font-weight: 600; color: #5A655F; }
-  .fila-dato .va { font-weight: 600; text-align: right; }
+  .fila-dato .et { font-size: 13px; font-weight: 600; color: #5A655F; flex: none; }
+  .fila-dato .va { font-weight: 600; text-align: right; min-width: 0; }
+  .fila-dato .va.dir-2l { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .fila-dato .va.una-linea { white-space: nowrap; flex: none; }
   .proxima { margin-top: 12px; background: #FFFFFF; border: 2px solid #0F5A3C; border-radius: 16px; padding: 16px; }
   .proxima-top { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
   .proxima .linea { font-size: 12px; font-weight: 700; color: #0F5A3C; }
@@ -198,16 +215,16 @@
   .boton-texto-ambar { display: block; margin: 18px auto 14px; color: #8A4B00; font-size: 17px; font-weight: 700;
                        min-height: 48px; padding: 10px 18px; border-radius: 14px; }
   .campo :disabled, .selector-plan button:disabled, .unidad button:disabled, .boton-fecha:disabled,
-  .caja-fecha input:disabled { opacity: 0.45; cursor: not-allowed; }
+  .caja-fecha input:disabled { opacity: 0.4; cursor: not-allowed; }
   .boton-fecha { width: 100%; background: #FFFFFF; border: 1.5px solid #CFCBBF; border-radius: 14px;
                  padding: 14px; font-size: 16px; font-weight: 600; min-height: 52px; text-align: left; }
   .caja-fecha { position: relative; border-radius: 14px; }
   .caja-fecha input[type="date"] { position: absolute; inset: 0; opacity: 0.01; width: 100%; height: 100%;
                                    border: 0; padding: 0; cursor: pointer; background: transparent; }
   .caja-fecha:focus-within { outline: 3px solid #0F5A3C; outline-offset: 2px; }
-  .capa { position: absolute; inset: 0; background: rgba(23,33,28,0.5); display: flex; align-items: center;
-          justify-content: center; padding: 24px; z-index: 5; }
-  .caja-dialogo { background: #FFFFFF; border-radius: 24px; padding: 20px; width: 100%; max-width: 340px; max-height: 82%; overflow-y: auto; }
+  .capa { position: absolute; inset: 0; background: rgba(23,33,28,0.60); display: flex; align-items: center;
+          justify-content: center; padding: 24px; z-index: 7; }
+  .caja-dialogo { background: #FFFFFF; border-radius: 16px; padding: 20px; width: 100%; max-width: 340px; max-height: 82%; overflow-y: auto; }
   .caja-dialogo h3 { font-size: 18px; font-weight: 800; color: #17211C; margin-bottom: 10px; }
   .caja-dialogo p { font-size: 15px; line-height: 1.5; color: #3D4A43; }
   .acciones-dialogo { display: flex; justify-content: flex-end; gap: 4px; margin-top: 16px; }
@@ -220,7 +237,8 @@
   .cabecera-hoy-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
   .cabecera-hoy-tit { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 2px; }
   .fecha-hoy { font-size: 12px; font-weight: 700; color: #5A655F; letter-spacing: 0.02em; }
-  .btn-campana { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #17211C; flex: none; margin-right: -8px; }
+  .btn-campana { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+                 color: var(--texto); flex: none; background: var(--superficie); border: 1px solid var(--borde-tarjeta); }
   .btn-nuevo-hoy { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
                    background: #17211C; color: #FFFFFF; border-radius: 999px; padding: 10px 16px; min-height: 44px;
                    font-size: 14px; font-weight: 700; white-space: nowrap; }
@@ -230,7 +248,8 @@
   .tarjeta-hoy-etiq { font-size: 12px; font-weight: 600; line-height: 1.3; min-height: 32px; display: flex; align-items: flex-start; }
   .tarjeta-hoy-verde .tarjeta-hoy-etiq, .tarjeta-hoy-verde .tarjeta-hoy-sub { color: rgba(255,255,255,0.9); }
   .tarjeta-hoy-blanca .tarjeta-hoy-etiq, .tarjeta-hoy-blanca .tarjeta-hoy-sub { color: #5A655F; }
-  .tarjeta-hoy-monto { margin: 6px 0 4px; font-size: clamp(19px, 5.8cqi, 24px); font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.15; }
+  .tarjeta-hoy-monto { margin: 6px 0 4px; font-size: clamp(19px, 5.8cqi, 24px); font-weight: 800; white-space: nowrap; line-height: 1.15; }
+  .monto-auto { white-space: nowrap; }
   .tarjeta-hoy-blanca .tarjeta-hoy-monto { color: #0F5A3C; }
   .tarjeta-hoy-bs { font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.9); margin-bottom: 2px; }
   .tarjeta-hoy-sub { font-size: 12px; font-weight: 600; margin-top: auto; }
@@ -270,15 +289,16 @@
                      display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .tarjeta-tasa-19.principal { background: #0F5A3C; border-color: #0F5A3C; color: #FFFFFF; }
   .tarjeta-tasa-19 .nom { font-size: 15px; font-weight: 700; }
-  .tarjeta-tasa-19 .chip-19 { display: inline-block; margin-top: 4px; border-radius: 999px; padding: 2px 9px; font-size: 11px; font-weight: 700; background: #E3F0E8; color: #0F5A3C; }
-  .tarjeta-tasa-19.principal .chip-19 { background: rgba(255,255,255,0.2); color: #FFFFFF; }
+  .tarjeta-tasa-19 .chip-19 { display: inline-block; margin-top: 4px; border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 700; background: #E3F0E8; color: #0F5A3C; }
+  .tarjeta-tasa-19 .chip-19.euro { background: var(--chip-oficial-euro); color: var(--texto-sec); }
+  .tarjeta-tasa-19.principal .chip-19 { background: rgba(255,255,255,0.18); color: #FFFFFF; }
   .tarjeta-tasa-19 .val { font-size: 22px; font-weight: 800; white-space: nowrap; }
   .btn-actualizar-19 { margin-top: 12px; width: 100%; min-height: 48px; border-radius: 14px; background: #FFFFFF;
                        border: 1.5px solid #0F5A3C; color: #0F5A3C; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; }
   .opcion-radio { margin-top: 8px; width: 100%; min-height: 56px; border-radius: 14px; background: #FFFFFF; border: 1.5px solid #CFCBBF;
                   padding: 12px 14px; display: flex; align-items: center; gap: 12px; text-align: left; }
   .opcion-radio.elegido { background: #E3F0E8; border: 2px solid #0F5A3C; }
-  .opcion-radio.deshabilitado { opacity: 0.45; cursor: not-allowed; }
+  .opcion-radio.deshabilitado { opacity: 0.4; cursor: not-allowed; }
   .circ-radio { flex: none; width: 20px; height: 20px; border-radius: 999px; border: 2px solid #8D897C; display: flex; align-items: center; justify-content: center; }
   .opcion-radio.elegido .circ-radio { border-color: #0F5A3C; }
   .opcion-radio.elegido .circ-radio::after { content: ''; width: 10px; height: 10px; border-radius: 999px; background: #0F5A3C; }
@@ -288,12 +308,14 @@
   .opcion-radio .der { flex: none; text-align: right; font-size: 14px; font-weight: 700; color: #0F5A3C; display: inline-flex; align-items: center; gap: 4px; }
   .btn-borde-verde { margin-top: 12px; width: 100%; min-height: 48px; border-radius: 14px; background: #FFFFFF; border: 1.5px solid #0F5A3C;
                      color: #0F5A3C; font-size: 15px; font-weight: 700; padding: 10px 14px; display: flex; align-items: center; justify-content: center; }
-  .btn-borde-verde:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-borde-verde:disabled { opacity: 0.4; cursor: not-allowed; }
   .chips-vars { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; }
-  .chip-var { min-height: 44px; padding: 0 12px; border-radius: 999px; background: #E3F0E8; color: #0F5A3C; font-size: 13px; font-weight: 700; }
+  .chip-var { min-height: 44px; padding: 0 12px; border-radius: 999px; background: #E3F0E8; border: 1px solid var(--borde-verde-claro); color: #0F5A3C; font-size: 13px; font-weight: 700; }
   .caja-msg { width: 100%; min-height: 92px; border-radius: 14px; background: #FFFFFF; border: 1.5px solid #CFCBBF; padding: 12px 14px;
               font: inherit; font-size: 15px; line-height: 1.45; color: #17211C; resize: vertical; }
   .caja-msg:focus { outline: none; border-color: #0F5A3C; }
+  .caja-msg.wa-previa { background: var(--verde-claro); border: 0; border-radius: 14px; color: var(--texto); min-height: 108px; }
+  .btn-wa-abrir { display: flex; align-items: center; justify-content: center; gap: 8px; }
   .chips-partir { margin-top: 8px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .chip-partir { min-height: 48px; border-radius: 12px; background: #FFFFFF; border: 1.5px solid #CFCBBF; padding: 6px; text-align: center; font-size: 12px; font-weight: 600; color: #5A655F; }
   .chip-partir b { display: block; font-size: 14px; font-weight: 800; color: #17211C; margin-top: 1px; }
@@ -334,13 +356,16 @@
   .fila-hoy-tocar .monto { font-size: 16px; font-weight: 800; flex: none; white-space: nowrap; }
   .fila-hoy-botones { margin-top: 10px; display: flex; gap: 8px; align-items: stretch; }
   .btn-registrar-hoy { flex: 1; min-width: 0; min-height: 44px; border-radius: 12px; background: #0F5A3C; color: #FFFFFF;
-                       font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; padding: 4px 8px; }
+                       font-size: 14.5px; font-weight: 600; white-space: nowrap; display: flex; align-items: center; justify-content: center; padding: 4px 8px; }
   .btn-nopago-hoy { flex: 1; min-width: 0; min-height: 44px; border-radius: 12px; background: #FFFFFF; color: #17211C;
-                    border: 1.5px solid #CFCBBF; font-size: 15px; font-weight: 600; display: flex; align-items: center;
+                    border: 1.5px solid #CFCBBF; font-size: 14.5px; font-weight: 600; white-space: nowrap; display: flex; align-items: center;
                     justify-content: center; padding: 4px 8px; }
-  .hoja-capa { position: absolute; inset: 0; background: rgba(23,33,28,0.6); display: flex; align-items: flex-end; z-index: 6; }
-  .hoja-panel { background: #FFFFFF; border-radius: 24px 24px 0 0; width: 100%; max-height: 88%; overflow-y: auto; padding: 10px 20px 20px; }
-  .hoja-manija { width: 40px; height: 5px; border-radius: 999px; background: #CFCBBF; margin: 0 auto 12px; }
+  .hoja-capa { position: absolute; inset: 0; background: rgba(23,33,28,0.60); display: flex; align-items: flex-end; z-index: 6; }
+  .hoja-panel { background: var(--superficie); border-radius: 24px 24px 0 0; width: 100%; max-height: 90dvh;
+                display: flex; flex-direction: column; padding: 10px 20px calc(20px + env(safe-area-inset-bottom)); }
+  .hoja-manija { flex: none; width: 40px; height: 5px; border-radius: 999px; background: var(--borde-campo); margin: 0 auto 12px;
+                 touch-action: none; cursor: grab; }
+  .hoja-cuerpo { flex: 1; min-height: 0; overflow-y: auto; }
   .hoja-tit { font-size: 22px; font-weight: 800; line-height: 1.2; color: #17211C; }
   .hoja-sub { margin-top: 4px; font-size: 13px; font-weight: 600; color: #5A655F; }
   .hoja-preg { margin-top: 16px; font-size: 15px; font-weight: 800; color: #17211C; }
@@ -377,8 +402,8 @@
   .tarjeta-monto-pago { margin-top: 16px; background: #FFFFFF; border: 1px solid #E3E0D6; border-radius: 16px; padding: 14px; }
   .tarjeta-monto-pago .et { font-size: 13px; font-weight: 600; color: #5A655F; }
   .monto-grande-input { margin-top: 6px; display: flex; align-items: center; gap: 6px; }
-  .monto-grande-input span { font-size: 34px; font-weight: 800; color: #5A655F; line-height: 1; }
-  .monto-grande-input input { flex: 1; min-width: 0; border: 0; background: transparent; font-size: 34px; font-weight: 800; color: #17211C; padding: 2px 0; }
+  .monto-grande-input span { font-size: 36px; font-weight: 800; color: #5A655F; line-height: 1; }
+  .monto-grande-input input { flex: 1; min-width: 0; border: 0; background: transparent; font-size: 36px; font-weight: 800; color: #17211C; padding: 2px 0; }
   .monto-grande-input input:focus { outline: none; }
   .rapidos-fila { margin-top: 10px; display: flex; gap: 8px; }
   .btn-rapido { flex: 1; min-width: 0; min-height: 52px; border-radius: 12px; background: #FFFFFF; border: 1.5px solid #CFCBBF;
@@ -411,7 +436,9 @@
   .fila-fecha-pago .et { font-size: 15px; color: #5A655F; }
   .fila-fecha-pago .va { font-size: 15px; font-weight: 700; color: #17211C; }
   .fila-fecha-pago input[type="date"] { position: absolute; inset: 0; opacity: 0.01; width: 100%; height: 100%; border: 0; cursor: pointer; }
-  .pie-fijo-accion { flex: none; background: #F4F3EE; border-top: 1px solid #E3E0D6; padding: 12px 20px 16px; }
+  .pie-fijo-accion { flex: none; background: var(--fondo); border-top: 1px solid var(--borde-tarjeta);
+                     padding: 12px 20px calc(20px + env(safe-area-inset-bottom)); }
+  .pie-fijo-accion.sin-borde { border-top: 0; }
   .pie-fijo-accion .boton-principal { margin-top: 0; }
 
   /* Voucher (11) */
@@ -447,14 +474,7 @@
   .item-pago-dlg .res { font-size: 14px; line-height: 1.4; color: #17211C; }
   .item-pago-dlg .acciones { display: flex; gap: 8px; margin-top: 4px; }
   .item-pago-dlg .acciones button { min-height: 44px; padding: 0 8px; font-size: 14px; font-weight: 700; border-radius: 10px; }
-  .toast-demo { position: absolute; left: 16px; right: 16px; bottom: 20px; z-index: 8; background: #17211C; color: #FFFFFF;
-                border-radius: 14px; padding: 12px 14px; font-size: 13px; font-weight: 600; line-height: 1.4; box-shadow: 0 6px 20px rgba(0,0,0,0.2); }
-
-  .marco { width: 100%; max-width: 430px; padding: 24px 20px 12px; }
-  .volver-demo { display: block; margin: 20px auto 4px; background: #0F5A3C; color: #FFFFFF; border-radius: 14px;
-                 padding: 15px 20px; font-size: 16px; font-weight: 700; min-height: 48px; }
-
-  /* ====== Seguridad y bloqueo (etapa 7) ====== */
+  /* ====== Seguridad y bloqueo ====== */
   .icono-app-bienvenida { width: 104px; height: 104px; border-radius: 23px; background: #0F5A3C; color: #FFFFFF;
                           display: flex; align-items: center; justify-content: center; margin: 36px auto 0; }
   .icono-app-bloqueo { width: 88px; height: 88px; border-radius: 20px; background: #0A4A31;
@@ -473,9 +493,6 @@
                    border: 1.5px solid #CFCBBF; color: #17211C; font-size: 16px; font-weight: 700;
                    display: flex; align-items: center; justify-content: center; gap: 8px; }
   .nota-bienvenida { margin-top: 14px; font-size: 13px; font-weight: 600; color: #5A655F; text-align: center; line-height: 1.4; }
-  .demo-salir { display: flex; justify-content: flex-end; margin-bottom: 4px; }
-  .chip-demo-control { font-size: 11.5px; font-weight: 700; color: #8A4B00; background: #FFF0D9;
-                       border: 1px dashed #E8C58F; border-radius: 999px; padding: 5px 10px; min-height: 32px; }
   .tit-pantalla-grande { font-size: 28px; font-weight: 800; line-height: 1.15; }
   .sub-pantalla-grande { margin-top: 6px; font-size: 16px; font-weight: 600; color: #5A655F; line-height: 1.4; }
   .enc-paso { margin-top: 20px; display: flex; align-items: center; gap: 10px; }
@@ -486,7 +503,7 @@
                     padding: 16px; display: flex; align-items: center; gap: 12px; text-align: left; }
   .tarjeta-opcion.elegida { border: 2px solid #0F5A3C; background: #E3F0E8; }
   .tarjeta-opcion.apagada { opacity: .4; cursor: not-allowed; }
-  .tarjeta-opcion .cuerpo { flex: 1; min-width: 0; }
+  .tarjeta-opcion .cuerpo { flex: 1; min-width: 0; padding: 0; overflow: visible; }
   .tarjeta-opcion .tit { font-size: 16px; font-weight: 800; color: #17211C; display: block; }
   .tarjeta-opcion .sub { margin-top: 4px; font-size: 14px; font-weight: 600; color: #5A655F; line-height: 1.35; }
   .tarjeta-opcion .sub b { color: #17211C; }
@@ -513,12 +530,12 @@
                      font-weight: 700; color: #8A4B00; line-height: 1.35; }
   .aviso-ambar-hoy svg { flex: none; }
   /* pantallas verdes (03 y 16v) */
-  .cuerpo-demo.verde-pantalla { background: #0F5A3C; padding: 0; }
+  .cuerpo.verde-pantalla { background: #0F5A3C; padding: 0; }
   .verde-lienzo { min-height: 100%; display: flex; flex-direction: column; align-items: center; text-align: center;
-                  padding: 28px 20px 24px; box-sizing: border-box; color: #FFFFFF; }
+                  padding: calc(28px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom)); box-sizing: border-box; color: #FFFFFF; }
   .volver-blanco { align-self: flex-start; width: 44px; height: 44px; display: flex; align-items: center;
                    justify-content: center; color: #FFFFFF; margin-left: -8px; }
-  .verde-tit { margin-top: 18px; font-size: 26px; font-weight: 800; color: #FFFFFF; }
+  .verde-tit { margin-top: 18px; font-size: 28px; font-weight: 800; color: #FFFFFF; }
   .verde-sub { margin-top: 6px; font-size: 16px; font-weight: 600; color: #E1ECE7; }
   .circ-bio { width: 112px; height: 112px; border-radius: 50%; background: #0A4A31;
               border: 1.5px solid rgba(255,255,255,.55); color: #FFFFFF;
@@ -570,118 +587,28 @@
   .fila-priv-16 + .fila-priv-16 { border-top: 1px solid #EEEBE2; }
   .fila-priv-16 .tit { font-size: 16px; font-weight: 700; color: #17211C; }
   .fila-priv-16 .sub { margin-top: 2px; font-size: 13px; font-weight: 600; color: #5A655F; }
-  .caja-demo-16 { margin-top: 22px; border: 1.5px dashed #E8C58F; background: #FFF8EC; border-radius: 16px; padding: 14px; }
-  .caja-demo-16 .rot { font-size: 12px; font-weight: 800; color: #8A4B00; letter-spacing: .02em; }
-  .caja-demo-16 .ayuda-campo { margin-top: 8px; }
-  .prompt-bio { text-align: center; }
-  .prompt-bio .circ-bio { margin: 6px auto 0; }
-  .prompt-bio .circ-bio svg { width: 44px; height: 44px; }
-  .prompt-bio .tit { margin-top: 12px; font-size: 17px; font-weight: 800; color: #17211C; }
-  .prompt-bio .sub { margin-top: 4px; font-size: 14px; font-weight: 600; color: #5A655F; }
+  .nota-web-bloqueo { margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--texto-sec); line-height: 1.4; }
 </style>
 </head>
-<body class="en-demo">
-  <h1 class="sr-only">Mi Cartera · demo interactiva con datos de ejemplo</h1>
-
-  <div id="vistaDemo">
-    <div class="cinta">
-      <span class="aviso">Demo interactiva con datos de ejemplo · no es la app real</span>
-      <button class="chip-avances" id="btnAvances">Avances</button>
-    </div>
-    <div class="escena">
-      <div class="pantalla demo">
-        <div class="cuerpo-demo" id="pantalla" tabindex="-1"></div>
-        <div class="pie-fijo-accion" id="pieAccion" hidden></div>
-        <nav class="barra" id="barra" aria-label="Pestañas"></nav>
-      </div>
-    </div>
+<body>
+  <h1 class="sr-only">Mi Cartera</h1>
+  <div id="app">
+    <div class="cuerpo" id="pantalla" tabindex="-1"></div>
+    <div class="pie-fijo-accion" id="pieAccion" hidden></div>
+    <nav class="barra" id="barra" aria-label="Pestañas" hidden></nav>
+    <div class="snackbar" id="snackbar" role="status" hidden></div>
   </div>
 
-  <section class="marco" id="vistaAvances" hidden>
-    <h1>Mi Cartera</h1>
-    <span class="chip">Vista previa de construcción</span>
-    <div class="tarjeta">
-      <h2>¿Qué es esta página?</h2>
-      <p>Es la vitrina de la app Mi Cartera, ahora como <b>demo interactiva</b>: al abrir, entras
-      directo a la pantalla Hoy de ejemplo. Toca las 4 pestañas de abajo, cobra cuotas, revisa
-      vouchers, anula pagos, busca deudores o crea uno nuevo. Los datos solo viven en el navegador:
-      al recargar, todo vuelve al ejemplo. La app real de teléfono (Android) se entrega al final, cuando todo esté aprobado.</p>
-      <div class="etapa">Etapa 2 · Clientes y préstamos — COMPLETADA ✓</div>
-      <ul>
-        <li>Base de datos completa, Nuevo/Editar/Eliminar deudor y buscador con filtros.</li>
-      </ul>
-      <div class="etapa">Etapa 3 · Cobros — COMPLETADA ✓</div>
-      <ul>
-        <li>Pantalla Hoy con totales reales, lo que toca cobrar hoy, atrasados y acceso rápido a cobrar.</li>
-        <li>Registrar pago con abonos, adelantos, 6 formas de pago, bolívares con tasa manual y validación de referencia.</li>
-        <li>Voucher N.º 0001, 0002, 0003… con historial por cuota en la Ficha y opción de anular pagos sin reciclar números.</li>
-        <li>29 pruebas automáticas verdes y auditoría independiente aprobada (16 de 16 puntos).</li>
-      </ul>
-      <div class="etapa">Etapa 4 · No pagó y Mover fecha — COMPLETADA ✓</div>
-      <ul>
-        <li>Botones «No pagó» y «Mover fecha» en Hoy y Ficha sin romper el ritmo del cobro.</li>
-        <li>Hoja «No pagó» con recargos rápidos o «Otro monto», vista previa del calendario en vivo y guardado de preferencia para WhatsApp.</li>
-        <li>34 pruebas automáticas verdes y doble auditoría independiente aprobada (10 de 10 puntos), sin generar APK hasta la etapa final.</li>
-      </ul>
-      <div class="etapa">Etapa 5 · Tasas en vivo, bolívares y WhatsApp — COMPLETADA ✓</div>
-      <ul>
-        <li>Tasas Dólar BCV, Euro BCV, USDT y Tasa manual con cuentas en bolívares en Hoy, Deudores, Nuevo/Editar deudor, Ficha, Registrar pago, Hoja No pagó y Voucher.</li>
-        <li>Pantallas Tasas del dólar y euro (19), Mensajes de WhatsApp (20), Tasa manual (22) y hojas Tasa de esta deuda (21) y Escribirle por WhatsApp (08).</li>
-        <li>42 pruebas automáticas verdes y doble auditoría independiente aprobada (12 de 12 puntos).</li>
-      </ul>
-      <div class="etapa">Etapa 6 · Alertas y sonido — COMPLETADA ✓</div>
-      <ul>
-        <li>Pantalla Alertas y sonido (15) accesible desde la campana de Hoy o Ajustes (con subtítulo en vivo).</li>
-        <li>Recordatorio diario a la hora elegida, aviso de atrasados y prueba en tiempo real con datos reales.</li>
-        <li>46 pruebas automáticas verdes y auditoría independiente aprobada (10 de 10 puntos).</li>
-      </ul>
-      <div class="etapa">Etapa 7 · Seguridad y bloqueo — COMPLETADA ✓</div>
-      <ul>
-        <li>Bienvenida (01) y Configura tu acceso (02) con sus 3 pasos: modo de bloqueo, correo opcional y alertas.</li>
-        <li>Bloqueo verde (03) con el bloqueo del teléfono (huella) o con clave propia: teclado PIN, cuadrícula de patrón 3×3 o contraseña, con «Clave incorrecta», espera que sube tras 5 fallos (Espera 30 s, 60 s… hasta 5 min) y «Olvidé mi clave».</li>
-        <li>Ajustes → Seguridad y bloqueo (16) con las 2 opciones, «Cuándo pedir el bloqueo» y los 2 interruptores de Privacidad; cambio de clave pide la actual (16v); elegir el bloqueo del teléfono lo verifica primero.</li>
-        <li>Crear clave (17 y 18): PIN de 4 a 6 con auto-avance, patrón de 4 puntos o más y contraseña con ver/ocultar, paso 2 de confirmación y «No coinciden. Inténtalo de nuevo.»</li>
-        <li>Aviso ámbar en Hoy si el teléfono se queda sin bloqueo, subtítulo vivo en Ajustes y 52 pruebas automáticas verdes con doble auditoría aprobada (12 de 12 puntos).</li>
-      </ul>
-      <div class="etapa curso">Etapa 8 · PDF y respaldo — SIGUIENTE</div>
-      <ul>
-        <li>Estado de cuenta en PDF, respaldo por correo y recuperación desde el archivo.</li>
-      </ul>
-    </div>
-    <div class="tarjeta">
-      <h2>Cómo probar la seguridad (demo)</h2>
-      <p>Todo vive solo en el navegador y vuelve al ejemplo al recargar. La clave de ejemplo es
-      <b>PIN 2468</b> si creas una clave propia (es solo para la demo, nunca un secreto real).
-      Entra a <b>Ajustes → Seguridad y bloqueo</b> para ver la pantalla 16: allí están
-      <b>Probar bloqueo</b> (abre el Bloqueo verde) y el interruptor <b>Bloqueo del teléfono activo</b>
-      (al apagarlo sale el aviso ámbar en Hoy, como cuando el teléfono se queda sin bloqueo).
-      Toca «Con una clave solo para esta app» y crea el PIN 2468 para ver el teclado, el patrón o la
-      contraseña en el Bloqueo. Con 5 claves malas empieza la cuenta de espera.</p>
-      <button class="volver-demo" id="btnDemoBienvenida" style="margin:14px auto 0;">Ver Bienvenida y Configura tu acceso (demo)</button>
-      <button class="volver-demo" id="btnDemoBloqueo" style="margin:10px auto 0;background:#FFFFFF;color:#0F5A3C;border:1.5px solid #CFCBBF;">Ver pantalla de Bloqueo (demo)</button>
-    </div>
-    <div class="tarjeta">
-      <h2>Lo que sigue</h2>
-      <ul>
-        <li>Etapas 8 a 10 · PDF y respaldo, reportes y exportar.</li>
-        <li>Etapa 11 · pulido y app final de teléfono (única entrega instalable).</li>
-      </ul>
-    </div>
-    <div class="tarjeta">
-      <h2>Recarga para ver lo último</h2>
-      <p>Cada cambio que se sube al repositorio se publica solo en esta página. Si no ves lo nuevo,
-      recarga: la versión y la fecha de abajo te confirman qué build estás viendo.</p>
-    </div>
-    <button class="volver-demo" id="btnVolverDemo">Volver a la demo</button>
-  </section>
-
-  <div class="pie">v0.8.0 · build 14 dic 2026 · demo navegable · etapa 7 completada · vista previa, no es la app final</div>
 
 <script>
 'use strict';
 /* ========================= formato (B4.5 y B4.6) ========================= */
 var NB = '\u00A0';
-var HOY = new Date(2026, 11, 7); // el "hoy" fijo de la demo: lun 7 dic 2026
+var HOY = new Date(); HOY.setHours(0, 0, 0, 0);
+function actualizarHoy() {
+  var n = new Date(); n.setHours(0, 0, 0, 0);
+  if (n.getTime() !== HOY.getTime()) { HOY = n; if (listo) render(); }
+}
 var LIM = 100000000; // $ 1.000.000,00 en centavos
 var DIAS_C = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
 var MESES_C = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
@@ -796,17 +723,16 @@ var METODOS = [
 ];
 function infoMetodo(nombre) { return METODOS.find(function (m) { return m.nombre === nombre; }) || METODOS[1]; }
 
-var seq = 3, seqPago = 2, siguienteVoucher = 3, whatsappNoPago = false;
+var seq = 0, seqPago = 0, siguienteVoucher = 1, whatsappNoPago = false;
 var alertasCfg = { cobro: true, hora: 8, min: 0, atrasados: true, sonido: 'sonido de notificación del teléfono' };
-/* Seguridad y bloqueo (etapa 7). Clave de demo 2468: solo vive en el navegador, nunca es un secreto real. */
 var seguridad = {
-  bienvenidaTerminada: true,
-  modo: 'TELEFONO',
+  bienvenidaTerminada: false,
+  modo: null,
   tipoClave: null,
-  secreto: null,
+  sal: null,
+  hash: null,
   largoPin: 4,
-  telefonoConBloqueo: true,
-  deteccion: 'HUELLA',
+  credencial: null,
   tiempo: 'CADA_VEZ',
   ocultarRecientes: true,
   bloquearCapturas: true,
@@ -817,14 +743,237 @@ var seguridad = {
 var configAcceso = null;
 var bloq = { pin: '', pass: '', err: null, olvide: false };
 var TIMER_BLOQUEO = null;
-var pendingBioOk = null;
-var tasas = { dolarBcv: 93548, euroBcv: 101207, usdt: 108500, manual: null, predeterminada: 'DOLAR_BCV', horaTxt: '12:01 p.' + NB + 'm.', enVivo: true };
+var tasas = { dolarBcv: null, euroBcv: null, usdt: null, manual: null, predeterminada: 'DOLAR_BCV',
+  horas: { dolarBcv: null, euroBcv: null, usdt: null }, ultimoFallo: null, sinInternet: false, actualizando: false };
 var PLANTILLAS_ORIG = {
   recordatorio: 'Hola {nombre}, te recuerdo que tu cuota {cuota} por {monto} ({bolivares}) vence {cuando}. Quedo atento, gracias.',
-  atraso: 'Hola {nombre}, tienes pendiente la cuota {cuota} del {fecha} por {monto} ({bolivares}). Avísame cuando puedas resolver, gracias.',
-  enBlanco: 'Hola {nombre}, te escribo por tu cuota {cuota} de {monto} ({bolivares}).'
+  atraso: 'Hola {nombre}, tu cuota {cuota} por {monto} ({bolivares}) venció el {fecha}. ¿Cuándo puedes pagarla? Gracias.',
+  enBlanco: 'Hola {nombre}, '
 };
 var plantillasWa = { recordatorio: PLANTILLAS_ORIG.recordatorio, atraso: PLANTILLAS_ORIG.atraso, enBlanco: PLANTILLAS_ORIG.enBlanco };
+var plataforma = 'SIN_BLOQUEO';
+var listo = false, bloqueado = false, ocultoEn = 0, salidaExterna = 0, verificando = false;
+
+/* ========================= capa plataforma =========================
+   Módulos JS claros: storage / http / share / security / notifications.
+   Hooks para Capacitor COMENTADOS (sin instalar): el producto final es Android nativo (DECISIONES 33).
+   - storage: en el APK, Room + DataStore (@capacitor/preferences solo para flags).
+   - http: en el APK, CapacitorHttp (sin CORS).
+   - share: en el APK, @capacitor/share.
+   - security: en el APK, BiometricPrompt con DEVICE_CREDENTIAL.
+   - notifications: en el APK, @capacitor/local-notifications. */
+
+/* --- storage: IndexedDB real; localStorage solo para flags de arranque --- */
+var DB = null;
+function abrirDB() {
+  return new Promise(function (res, rej) {
+    if (!window.indexedDB) { rej(new Error('sin indexedDB')); return; }
+    var p = indexedDB.open('mi-cartera', 1);
+    p.onupgradeneeded = function () { p.result.createObjectStore('estado'); };
+    p.onsuccess = function () { res(p.result); };
+    p.onerror = function () { rej(p.error); };
+  });
+}
+function leerEstadoDB() {
+  return new Promise(function (res, rej) {
+    var tx = DB.transaction('estado', 'readonly');
+    var q = tx.objectStore('estado').get('raiz');
+    q.onsuccess = function () { res(q.result || null); };
+    q.onerror = function () { rej(q.error); };
+  });
+}
+function escribirEstadoDB(json) {
+  return new Promise(function (res, rej) {
+    var tx = DB.transaction('estado', 'readwrite');
+    tx.objectStore('estado').put(json, 'raiz');
+    tx.oncomplete = function () { res(); };
+    tx.onerror = function () { rej(tx.error); };
+  });
+}
+function fotoEstado() {
+  return { clientes: clientes, pagos: pagos, seq: seq, seqPago: seqPago, siguienteVoucher: siguienteVoucher,
+    whatsappNoPago: whatsappNoPago, alertasCfg: alertasCfg, seguridad: seguridad, tasas: tasas, plantillasWa: plantillasWa };
+}
+function guardar() {
+  try {
+    localStorage.setItem('mc_bienvenida', seguridad.bienvenidaTerminada ? '1' : '0');
+    localStorage.setItem('mc_bloqueo', pideBloqueo() ? '1' : '0');
+  } catch (e) {}
+  if (!DB) return;
+  var json = JSON.stringify(fotoEstado(), function (k, v) { return this[k] instanceof Date ? { __fecha: this[k].getTime() } : v; });
+  escribirEstadoDB(json).catch(function () {});
+}
+function restaurar(json) {
+  var o = JSON.parse(json, function (k, v) { return (v && typeof v === 'object' && v.__fecha != null) ? new Date(v.__fecha) : v; });
+  if (!o) return;
+  clientes = o.clientes || []; pagos = o.pagos || [];
+  seq = o.seq || 0; seqPago = o.seqPago || 0; siguienteVoucher = o.siguienteVoucher || 1;
+  whatsappNoPago = !!o.whatsappNoPago;
+  if (o.alertasCfg) alertasCfg = Object.assign(alertasCfg, o.alertasCfg);
+  if (o.seguridad) seguridad = Object.assign(seguridad, o.seguridad);
+  if (o.tasas) { tasas = Object.assign(tasas, o.tasas); tasas.horas = Object.assign({ dolarBcv: null, euroBcv: null, usdt: null }, o.tasas.horas || {}); tasas.actualizando = false; }
+  if (o.plantillasWa) plantillasWa = Object.assign(plantillasWa, o.plantillasWa);
+}
+
+/* --- security: PBKDF2-SHA256 real con Web Crypto; nunca la clave en claro --- */
+function bytesAB64(u8) { var s = ''; for (var i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]); return btoa(s); }
+function b64ABytes(b64) { var s = atob(b64); var u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+async function derivarClave(secreto, salB64) {
+  var km = await crypto.subtle.importKey('raw', new TextEncoder().encode(secreto), 'PBKDF2', false, ['deriveBits']);
+  var bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: b64ABytes(salB64), iterations: 100000, hash: 'SHA-256' }, km, 256);
+  return bytesAB64(new Uint8Array(bits));
+}
+async function crearHuella(secreto) {
+  var sal = bytesAB64(crypto.getRandomValues(new Uint8Array(16)));
+  return { sal: sal, hash: await derivarClave(secreto, sal) };
+}
+async function verificarHuella(secreto) {
+  if (!seguridad.hash || !seguridad.sal) return false;
+  return (await derivarClave(secreto, seguridad.sal)) === seguridad.hash;
+}
+async function detectarPlataforma() {
+  // En el APK: BiometricManager.canAuthenticate(BIOMETRIC_WEAK) + KeyguardManager.isDeviceSecure().
+  if (window.PublicKeyCredential && PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable) {
+    try { if (await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()) return 'WEBAUTHN'; } catch (e) {}
+  }
+  return 'SIN_BLOQUEO';
+}
+async function registrarWebAuthn() {
+  var cred = await navigator.credentials.create({ publicKey: {
+    challenge: crypto.getRandomValues(new Uint8Array(32)),
+    rp: { name: 'Mi Cartera' },
+    user: { id: crypto.getRandomValues(new Uint8Array(16)), name: 'mi-cartera', displayName: 'Mi Cartera' },
+    pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+    authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
+    timeout: 60000
+  } });
+  return bytesAB64(new Uint8Array(cred.rawId));
+}
+async function desbloquearWebAuthn() {
+  await navigator.credentials.get({ publicKey: {
+    challenge: crypto.getRandomValues(new Uint8Array(32)),
+    allowCredentials: [{ type: 'public-key', id: b64ABytes(seguridad.credencial) }],
+    userVerification: 'required', timeout: 60000
+  } });
+  return true;
+}
+function pideBloqueo() {
+  if (seguridad.modo === 'CLAVE_PROPIA') return !!seguridad.hash;
+  if (seguridad.modo === 'TELEFONO') return plataforma === 'WEBAUTHN' && !!seguridad.credencial;
+  return false;
+}
+
+/* --- http: tasas reales (B8) con timeout de 10 s y parseo decimal exacto --- */
+function decimalACentavos(t) {
+  t = String(t == null ? '' : t).trim();
+  if (!/^\d+(\.\d+)?$/.test(t)) return null;
+  var p = t.split('.');
+  var dec = (p[1] || '').slice(0, 3);
+  var c = parseInt(p[0], 10) * 100 + parseInt((dec.slice(0, 2) + '00').slice(0, 2), 10);
+  if (dec.length === 3 && +dec[2] >= 5) c += 1;
+  return c > 0 ? c : null;
+}
+function precioAUnidades(t) {
+  t = String(t == null ? '' : t).trim();
+  if (!/^\d+(\.\d+)?$/.test(t)) return null;
+  var p = t.split('.');
+  var dec = ((p[1] || '') + '0000').slice(0, 4);
+  var u = parseInt(p[0], 10) * 10000 + parseInt(dec, 10);
+  return u > 0 ? u : null;
+}
+function pedidoConTimeout(url, opts) {
+  var ctl = new AbortController();
+  var t = setTimeout(function () { ctl.abort(); }, 10000);
+  return fetch(url, Object.assign({ signal: ctl.signal }, opts)).finally(function () { clearTimeout(t); });
+}
+async function descargarTasas(forzar) {
+  if (tasas.actualizando) return;
+  var hs = [tasas.horas.dolarBcv, tasas.horas.euroBcv, tasas.horas.usdt];
+  var guardadas = hs.filter(function (h) { return h != null; });
+  var algunaNunca = guardadas.length < 3;
+  var masVieja = guardadas.length ? Math.min.apply(null, guardadas) : 0;
+  if (!forzar && !algunaNunca && Date.now() - masVieja < 30 * 60 * 1000) return;
+  tasas.actualizando = true; if (listo) render();
+  var fallos = 0, sinRespuesta = 0;
+  async function una(clave, url, opts, pick) {
+    try {
+      var res = await pedidoConTimeout(url, opts);
+      if (!res.ok) { fallos++; return; }
+      var j = await res.json();
+      var v = pick(j);
+      if (v == null) { fallos++; return; }
+      tasas[clave] = v; tasas.horas[clave] = Date.now();
+    } catch (e) {
+      fallos++;
+      if (e && (e.name === 'AbortError' || e.name === 'TypeError')) sinRespuesta++;
+    }
+  }
+  function oficial(j) { var o = (j || []).find(function (x) { return x && x.fuente === 'oficial'; }); return o ? decimalACentavos(o.promedio) : null; }
+  await Promise.all([
+    una('dolarBcv', 'https://ve.dolarapi.com/v1/dolares', {}, oficial),
+    una('euroBcv', 'https://ve.dolarapi.com/v1/euros', {}, oficial),
+    una('usdt', 'https://p2p.binance.com/bapi/c2c/v2/friendly/c2c/adv/search',
+      { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fiat: 'VES', page: 1, rows: 10, tradeType: 'BUY', asset: 'USDT', countries: [], proMerchantAds: false, shieldMerchantAds: false, publisherType: null, payTypes: [] }) },
+      function (j) {
+        var rows = (j && j.data) || []; var sum = 0, n = 0;
+        rows.slice(0, 10).forEach(function (r) { var u = precioAUnidades(r && r.adv && r.adv.price); if (u != null) { sum += u; n++; } });
+        if (!n) return null;
+        return Math.floor((2 * sum + 100 * n) / (200 * n));
+      })
+  ]);
+  tasas.actualizando = false;
+  if (fallos) { tasas.ultimoFallo = Date.now(); tasas.sinInternet = (sinRespuesta === fallos); }
+  else { tasas.ultimoFallo = null; tasas.sinInternet = false; }
+  guardar(); if (listo) render();
+}
+function horaMasViejaTasas() {
+  var hs = [tasas.horas.dolarBcv, tasas.horas.euroBcv, tasas.horas.usdt].filter(function (h) { return h != null; });
+  return hs.length ? Math.min.apply(null, hs) : null;
+}
+function textoEstadoTasas(lugar) {
+  var h = horaMasViejaTasas();
+  if (h == null) return lugar === 'hoy' ? 'Sin tasas guardadas · desliza para actualizar' : 'Aún no hay tasas guardadas';
+  var fh = new Date(h), horaTxt = hora12(fh.getHours(), fh.getMinutes());
+  var esHoy = diasEntre(fh, HOY) === 0;
+  var cuando = esHoy ? horaTxt : fechaSinDia(fh) + ' ' + horaTxt;
+  if (tasas.ultimoFallo) return (tasas.sinInternet ? 'Sin internet' : 'No se pudo actualizar') + ' · última: ' + cuando;
+  if (lugar === '19') return esHoy ? 'Actualizadas hoy a las ' + horaTxt : 'Actualizadas el ' + fechaSinDia(fh) + ' a las ' + horaTxt;
+  if (Date.now() - h < 30 * 60 * 1000) return 'en vivo · ' + horaTxt;
+  return 'actualizadas ' + cuando;
+}
+function tasasAmbar() { return horaMasViejaTasas() == null || !!tasas.ultimoFallo; }
+
+/* --- share: WhatsApp real por wa.me y compartir/descargar archivos --- */
+function abrirWhatsApp(numero, texto) {
+  // En el APK: Intent ACTION_VIEW con setPackage("com.whatsapp") / "com.whatsapp.w4b".
+  salidaExterna = Date.now();
+  window.open('https://wa.me/' + numero + '?text=' + encodeURIComponent(texto), '_blank', 'noopener,noreferrer');
+}
+function descargarArchivo(file) {
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(file); a.download = file.name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+}
+async function compartirArchivos(archivos, texto) {
+  // En el APK: @capacitor/share con FileProvider.
+  salidaExterna = Date.now();
+  if (navigator.canShare && navigator.canShare({ files: archivos })) {
+    try { await navigator.share({ files: archivos, text: texto }); return 'compartido'; }
+    catch (e) { if (e && e.name === 'AbortError') return 'cancelado'; }
+  }
+  archivos.forEach(descargarArchivo);
+  return 'descargado';
+}
+
+/* --- notifications: Notification API web --- */
+function permisoAlertas() { return (typeof Notification !== 'undefined') ? Notification.permission : 'denied'; }
+async function pedirPermisoAlertas() {
+  if (typeof Notification === 'undefined') return 'denied';
+  salidaExterna = Date.now();
+  try { return await Notification.requestPermission(); } catch (e) { return 'denied'; }
+}
 function nombreTasa(tipo) {
   return tipo === 'EURO_BCV' ? 'Euro BCV' : tipo === 'USDT' ? 'USDT' : tipo === 'MANUAL' ? 'Tasa manual' : 'Dólar BCV';
 }
@@ -880,41 +1029,7 @@ function construirMensajeWa(tpl, nombre, cuotaN, totalCuotas, montoCent, tasaCen
 function cuota(n, f, pagadoCent, pagadaEn, desp, recargoCent) {
   return { n: n, fecha: f, pagadoCent: pagadoCent || 0, pagadaEn: pagadaEn || null, desp: desp || 0, recargoCent: recargoCent || 0 };
 }
-var clientes = [
-  { id: 1, nombre: 'Luis', apellido: 'Torres', cedula: 'V-16402338', telefono: '04245550187', direccion: 'Calle 5, San Diego',
-    prestamo: { numero: 1, fecha: new Date(2026, 9, 15), fechaPrimera: new Date(2026, 9, 30), capitalCent: 20000, montoCent: 27000, plan: 'Quincenal',
-      tasaTipo: 'USDT', tasaManualCent: null, ultimoMetodo: 'Efectivo en dólares', terminadoEn: null,
-      cuotas: [
-        cuota(1, new Date(2026, 9, 30), 4500, new Date(2026, 9, 30)),
-        cuota(2, new Date(2026, 10, 13), 4500, new Date(2026, 10, 13)),
-        cuota(3, new Date(2026, 10, 27)), cuota(4, new Date(2026, 11, 11)),
-        cuota(5, new Date(2026, 11, 25)), cuota(6, new Date(2027, 0, 8))
-      ] } },
-  { id: 2, nombre: 'María', apellido: 'Pérez', cedula: 'V-12345678', telefono: '04141234567', direccion: 'Av. Bolívar, casa 12, Valencia',
-    prestamo: { numero: 1, fecha: new Date(2026, 10, 30), fechaPrimera: new Date(2026, 11, 7), capitalCent: 25000, montoCent: 32000, plan: 'Semanal',
-      tasaTipo: 'DOLAR_BCV', tasaManualCent: null, ultimoMetodo: 'Efectivo en dólares', terminadoEn: null,
-      cuotas: [
-        cuota(1, new Date(2026, 11, 7)), cuota(2, new Date(2026, 11, 14)), cuota(3, new Date(2026, 11, 21)), cuota(4, new Date(2026, 11, 28)),
-        cuota(5, new Date(2027, 0, 4)), cuota(6, new Date(2027, 0, 11)), cuota(7, new Date(2027, 0, 18)), cuota(8, new Date(2027, 0, 25))
-      ] } },
-  { id: 3, nombre: 'Pedro', apellido: 'Martínez', cedula: 'V-24887105', telefono: '04126678890', direccion: 'Barrio El Palotal, callejón 3, Valencia',
-    prestamo: { numero: 1, fecha: new Date(2026, 10, 10), fechaPrimera: new Date(2026, 11, 10), capitalCent: 36000, montoCent: 45000, plan: 'Mensual',
-      tasaTipo: 'EURO_BCV', tasaManualCent: null, ultimoMetodo: 'Efectivo en dólares', terminadoEn: null,
-      cuotas: [
-        cuota(1, new Date(2026, 11, 10)), cuota(2, new Date(2027, 0, 10)), cuota(3, new Date(2027, 1, 10)),
-        cuota(4, new Date(2027, 2, 10)), cuota(5, new Date(2027, 3, 10)), cuota(6, new Date(2027, 4, 10))
-      ] } }
-];
-var pagos = [
-  { id: 1, clienteId: 1, voucher: 1, fechaHora: new Date(2026, 9, 30, 9, 30), montoCent: 4500,
-    metodo: 'Efectivo en dólares', referencia: null, tasaCent: null, montoBsCent: null,
-    anulado: false, textoCuota: 'Cuota 1 de 6', pagadoHastaCent: 4500, saldoRestanteCent: 22500,
-    proximaFecha: new Date(2026, 10, 13), proximaMontoCent: 4500, aplicaciones: [{ cuotaN: 1, montoCent: 4500 }] },
-  { id: 2, clienteId: 1, voucher: 2, fechaHora: new Date(2026, 10, 13, 14, 15), montoCent: 4500,
-    metodo: 'Efectivo en dólares', referencia: null, tasaCent: null, montoBsCent: null,
-    anulado: false, textoCuota: 'Cuota 2 de 6', pagadoHastaCent: 9000, saldoRestanteCent: 18000,
-    proximaFecha: new Date(2026, 10, 27), proximaMontoCent: 4500, aplicaciones: [{ cuotaN: 2, montoCent: 4500 }] }
-];
+var clientes = [], pagos = [];
 
 function baseCuota(p) { return Math.floor(p.montoCent / p.cuotas.length); }
 function cuotaMonto(q, p) { return (q.n === p.cuotas.length ? p.montoCent - baseCuota(p) * (p.cuotas.length - 1) : baseCuota(p)) + (q.recargoCent || 0); }
@@ -1013,6 +1128,7 @@ function ejecutarRegistroPago(cliente, montoCent, metodoNombre, ref, tasaCent, t
     aplicaciones: apps
   };
   pagos.push(pago);
+  guardar();
   return pago;
 }
 function anularPago(pagoId) {
@@ -1030,6 +1146,7 @@ function anularPago(pagoId) {
     });
     if (debe(cl) > 0) cl.prestamo.terminadoEn = null;
   }
+  guardar();
 }
 
 /* ========================= navegación (pila con history) ========================= */
@@ -1045,15 +1162,33 @@ function pantallaActual() { return pila[pila.length - 1]; }
 function irEn(p) { pila.push(p); history.pushState({ d: pila.length }, ''); render(); }
 function reemplazarEn(p) { pila[pila.length - 1] = p; render(); }
 function atras() { if (pila.length > 1) history.back(); }
-window.addEventListener('popstate', function () { if (pila.length > 1) { pila.pop(); render(); } });
+window.addEventListener('popstate', function () {
+  if (hojaActiva) { cerrarHoja(true); return; }
+  if (dialogoActivo) { cerrarDialogo(true); return; }
+  if (saltarPop) { saltarPop = false; return; }
+  if (overlayDepth) { overlayDepth = 0; return; }
+  if (pila.length > 1) { pila.pop(); render(); }
+});
 
+var timerSnackbar = null;
 function mostrarToast(msg) {
-  var prev = document.querySelector('.toast-demo'); if (prev) prev.remove();
-  if (timerToast) clearTimeout(timerToast);
-  var t = document.createElement('div');
-  t.className = 'toast-demo'; t.setAttribute('role', 'status'); t.textContent = msg;
-  document.querySelector('.pantalla.demo').appendChild(t);
-  timerToast = setTimeout(function () { if (t.isConnected) t.remove(); }, 3200);
+  var el = document.getElementById('snackbar');
+  el.textContent = msg; el.hidden = false;
+  el.classList.toggle('sin-barra', elBarra.hidden);
+  if (timerSnackbar) clearTimeout(timerSnackbar);
+  timerSnackbar = setTimeout(function () { el.hidden = true; }, 3200);
+}
+function ajustarMontos() {
+  var els = document.querySelectorAll('.tarjeta-hoy-monto, .fila-deudor .monto, .fila-hoy-tocar .monto, .proxima .monto, .voucher-caja-monto .monto, .total-seccion');
+  Array.prototype.forEach.call(els, function (el) {
+    el.style.fontSize = '';
+    var size = parseFloat(getComputedStyle(el).fontSize);
+    while (el.scrollWidth > el.clientWidth + 1 && size > 11) { size -= 1; el.style.fontSize = size + 'px'; }
+  });
+}
+function ponerThemeColor(verde) {
+  var m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.setAttribute('content', verde ? '#0F5A3C' : '#F4F3EE');
 }
 
 var ICON = {
@@ -1094,8 +1229,26 @@ var AJUSTES = [
 ];
 
 function render() {
+  if (!listo) {
+    elPantalla.innerHTML = ''; elBarra.hidden = true; elPieAccion.hidden = true;
+    ponerThemeColor(false); return;
+  }
+  if (bloqueado) {
+    if (hojaActiva) hojaActiva.capa.hidden = true;
+    if (dialogoActivo) dialogoActivo.capa.hidden = true;
+    elBarra.hidden = true; elPieAccion.hidden = true;
+    elPantalla.classList.add('verde-pantalla');
+    elPantalla.innerHTML = renderBloqueo({ v: 'bloqueo' });
+    elPantalla.scrollTop = 0;
+    ponerThemeColor(true);
+    bindBloqueo({ v: 'bloqueo' });
+    return;
+  }
+  if (hojaActiva) hojaActiva.capa.hidden = false;
+  if (dialogoActivo) dialogoActivo.capa.hidden = false;
   var s = pantallaActual();
   var esPestana = s.v === 'pestana';
+  elBarra.hidden = !esPestana;
   elBarra.style.display = esPestana ? 'flex' : 'none';
   if (esPestana) {
     elBarra.innerHTML = [['hoy', 'Hoy', ICON.home], ['deudores', 'Deudores', ICON.users], ['reportes', 'Reportes', ICON.chart], ['ajustes', 'Ajustes', ICON.sliders]]
@@ -1104,11 +1257,13 @@ function render() {
         return '<button class="item' + (a ? ' activo' : '') + '" data-act="pestana" data-tab="' + it[0] + '"' + (a ? ' aria-current="page"' : '') + '>' + it[2] + it[1] + '</button>';
       }).join('');
   }
-  elPieAccion.hidden = s.v !== 'pago';
+  elPieAccion.hidden = !(s.v === 'pago' || s.v === 'form');
+  elPieAccion.classList.toggle('sin-borde', s.v === 'form');
   if (s.v === 'pago') elPieAccion.innerHTML = '<button class="boton-principal" id="btnGuardarPago" data-act="guardar-pago">Guardar y crear voucher</button>';
+  if (s.v === 'form') elPieAccion.innerHTML = '<button class="boton-principal" id="btnGuardarForm" data-act="guardar">' + (s.id != null ? 'Guardar cambios' : 'Guardar deudor') + '</button>';
 
   var h;
-  if (s.v === 'pestana') h = s.tab === 'hoy' ? renderHoy() : s.tab === 'reportes' ? '<div class="titulo">Reportes</div>' : s.tab === 'ajustes' ? renderAjustes() : renderDeudores();
+  if (s.v === 'pestana') h = s.tab === 'hoy' ? renderHoy() : s.tab === 'reportes' ? renderReportes() : s.tab === 'ajustes' ? renderAjustes() : renderDeudores();
   else if (s.v === 'ficha') h = renderFicha(clientes.find(function (c) { return c.id === s.id; }));
   else if (s.v === 'pago') h = renderRegistrarPago(s);
   else if (s.v === 'voucher') h = renderVoucher(s);
@@ -1121,14 +1276,14 @@ function render() {
   else if (s.v === 'seguridad') h = renderSeguridad16();
   else if (s.v === 'clave-app') h = renderClaveApp17(s);
   else if (s.v === 'crear-clave') h = renderCrearClave18(s);
-  else if (s.v === 'bloqueo' || s.v === 'verificar') h = renderBloqueo(s);
+  else if (s.v === 'verificar') h = renderBloqueo(s);
   else if (s.v === 'interna') h = '<div class="encabezado-interno"><button class="volver" data-act="atras" aria-label="Volver">' + ICON.back + '</button>' + esc(s.titulo) + '</div>';
   else h = renderForm(s);
 
-  elPantalla.classList.toggle('verde-pantalla', s.v === 'bloqueo' || s.v === 'verificar');
+  elPantalla.classList.toggle('verde-pantalla', s.v === 'verificar');
   elPantalla.innerHTML = h;
   elPantalla.scrollTop = 0;
-  if (!document.getElementById('vistaDemo').hidden) window.scrollTo(0, 0);
+  ponerThemeColor(s.v === 'verificar');
   var foco = s.v + '|' + (s.tab || '') + '|' + (s.id || '') + '|' + (s.pagoId || '') + '|' + (s.titulo || '');
   if (s.v !== 'pestana' && foco !== ultimaFoco) elPantalla.focus({ preventScroll: true });
   ultimaFoco = foco;
@@ -1139,18 +1294,25 @@ function render() {
   if (s.v === 'mensajes') bindMensajes(s);
   if (s.v === 'configura') bindConfigura();
   if (s.v === 'crear-clave') bindCrearClave(s);
-  if (s.v === 'bloqueo' || s.v === 'verificar') bindBloqueo(s);
+  if (s.v === 'verificar') bindBloqueo(s);
+  ajustarMontos();
+}
+function renderReportes() {
+  return '<div class="titulo">Reportes</div><div class="subtitulo">Cómo va tu negocio</div>' +
+    (clientes.length ? '' : '<div class="vacio">Cuando registres tu primer préstamo, aquí verás cómo va tu negocio.</div>');
 }
 
 function renderTarjetaTasasHoy() {
+  function celda(nom, v) {
+    return '<div class="celda-tasa-hoy"><div class="tn">' + nom + '</div><div class="tv">' + (v != null ? fmtTasa(v) : '—') + '</div></div>';
+  }
+  var sinTasas = horaMasViejaTasas() == null;
+  var est = tasas.actualizando ? 'Actualizando…' : textoEstadoTasas('hoy');
+  var ambar = !tasas.actualizando && tasasAmbar();
   return '<button class="tarjeta-tasas" data-act="ir-tasas">' +
-    '<div class="grid-tasas-hoy">' +
-      '<div class="celda-tasa-hoy"><div class="tn">Dólar BCV</div><div class="tv">' + fmtTasa(tasas.dolarBcv) + '</div></div>' +
-      '<div class="celda-tasa-hoy"><div class="tn">Euro BCV</div><div class="tv">' + fmtTasa(tasas.euroBcv) + '</div></div>' +
-      '<div class="celda-tasa-hoy"><div class="tn">USDT</div><div class="tv">' + fmtTasa(tasas.usdt) + '</div></div>' +
-    '</div>' +
-    '<div class="estado-tasas-hoy"><span class="punto-tasa' + (tasas.enVivo ? '' : ' ambar') + '" aria-hidden="true"></span>' +
-    '<span>' + esc(sinCortes('Bolívares por 1 unidad · en vivo · ' + tasas.horaTxt)) + '</span></div></button>';
+    '<div class="grid-tasas-hoy">' + celda('Dólar BCV', tasas.dolarBcv) + celda('Euro BCV', tasas.euroBcv) + celda('USDT', tasas.usdt) + '</div>' +
+    '<div class="estado-tasas-hoy' + (ambar ? ' ambar' : '') + '"><span class="punto-tasa' + (ambar ? ' ambar' : '') + '" aria-hidden="true"></span>' +
+    '<span>' + esc(sinCortes(sinTasas || tasas.actualizando ? est : 'Bolívares por 1 unidad · ' + est)) + '</span></div></button>';
 }
 
 /* ========================= Hoy (04) ========================= */
@@ -1257,10 +1419,10 @@ function cabeceraDeudores() {
   var activos = clientes.filter(function (c) { var e = estadoDe(c); return e !== 'TERMINADO' && e !== 'PERDIDO'; });
   var total = activos.reduce(function (s, c) { return s + debe(c); }, 0);
   var totalBs = bolivaresTotales(activos, debe);
-  return '<div class="fila-nuevo"><div><div class="titulo">Deudores</div>' +
+  return '<div class="fila-nuevo"><div class="titulo">Deudores</div>' +
+    '<button class="boton-nuevo" data-act="nuevo">+ Nuevo</button></div>' +
     (clientes.length ? '<div class="subtitulo">' + activos.length + ' ' + (activos.length === 1 ? 'activo' : 'activos') + ' · te deben <b>' + fmtM(total) + '</b>' +
-      '<br>En bolívares: <b>' + (totalBs != null ? fmtBs(totalBs) : 'Bs' + NB + '—') + '</b></div>' : '') +
-    '</div><button class="boton-nuevo" data-act="nuevo">+ Nuevo</button></div>';
+      '<br>En bolívares: <b>' + (totalBs != null ? fmtBs(totalBs) : 'Bs' + NB + '—') + '</b></div>' : '');
 }
 function renderDeudores() {
   var h = '<div id="cabDeudores">' + cabeceraDeudores() + '</div>';
@@ -1352,10 +1514,10 @@ function renderFicha(c) {
   h += '<div class="tarjeta" style="padding:0;margin-top:12px;">' +
     '<div class="fila-dato"><span class="et">Cédula</span><span class="va">' + fmtCedula(c.cedula) + '</span></div>' +
     '<div class="fila-dato"><span class="et">Teléfono</span><span class="va">' + fmtTelefono(c.telefono) + '</span></div>' +
-    (c.direccion.trim() ? '<div class="fila-dato"><span class="et">Dirección</span><span class="va">' + esc(c.direccion) + '</span></div>' : '') +
+    (c.direccion.trim() ? '<div class="fila-dato"><span class="et">Dirección</span><span class="va dir-2l">' + esc(c.direccion) + '</span></div>' : '') +
     '<button class="fila-dato" style="width:100%;align-items:center;" data-act="tasa-ficha" data-id="' + c.id + '">' +
       '<span class="et">Tasa de la deuda</span>' +
-      '<span class="va" style="color:' + (tasaVal != null ? '#0F5A3C' : '#8A4B00') + ';display:inline-flex;align-items:center;gap:4px;">' +
+      '<span class="va una-linea" style="color:' + (tasaVal != null ? '#0F5A3C' : '#8A4B00') + ';display:inline-flex;align-items:center;gap:4px;">' +
       esc(tasaRowVal) + ICON.next + '</span></button></div>';
   h += '<div class="tarjeta-verde"><div class="rotulo">Préstamo N.º' + NB + p.numero + ' · debe ahora</div>' +
     '<div class="flex" style="margin-top:6px;"><div style="flex:1;"><div class="monto-grande">' + fmtM(debC) + '</div>' +
@@ -1594,16 +1756,20 @@ function bindRegistrarPago(s) {
   refrescarRegistrarPago(s);
 }
 function guardarPago(s) {
-  var c = clientes.find(function (x) { return x.id === s.id; }); if (!c) return;
+  if (s.guardando) return;
+  var btnP = document.getElementById('btnGuardarPago');
+  if (btnP) btnP.disabled = true;
+  var c = clientes.find(function (x) { return x.id === s.id; }); if (!c) { if (btnP) btnP.disabled = false; return; }
   var mInf = infoMetodo(s.metodo), montoCent = leerNumero(s.monto);
   var tasaCent = null, tasaEtiq = null;
   if (mInf.bs) {
     tasaCent = s.tasaIdx === 0 ? tasas.dolarBcv : s.tasaIdx === 1 ? tasas.euroBcv : s.tasaIdx === 2 ? tasas.usdt : leerNumero(s.otraTasa);
     tasaEtiq = ['Dólar BCV', 'Euro BCV', 'USDT', 'Otra tasa'][s.tasaIdx];
   }
-  if (montoCent == null || montoCent <= 0 || montoCent > debe(c)) return;
-  if (mInf.bs && (tasaCent == null || tasaCent <= 0)) return;
-  if (mInf.ref && !refValida(s.referencia)) return;
+  if (montoCent == null || montoCent <= 0 || montoCent > debe(c)) { if (btnP) btnP.disabled = false; return; }
+  if (mInf.bs && (tasaCent == null || tasaCent <= 0)) { if (btnP) btnP.disabled = false; return; }
+  if (mInf.ref && !refValida(s.referencia)) { if (btnP) btnP.disabled = false; return; }
+  s.guardando = true;
   var pago = ejecutarRegistroPago(c, montoCent, s.metodo, mInf.ref ? s.referencia.trim() : null, tasaCent, tasaEtiq, s.fecha);
   reemplazarEn({ v: 'voucher', pagoId: pago.id, recienCreado: true });
 }
@@ -1703,19 +1869,23 @@ function renderAlertas() {
 function renderTasas() {
   var activos = clientes.filter(function (c) { var e = estadoDe(c); return e !== 'TERMINADO' && e !== 'PERDIDO'; });
   var pred = tasas.predeterminada;
+  function subTasa(v, extra) { return v != null ? sinCortes((extra || '') + 'Bs ' + fmtTasa(v) + ' por dólar') : 'Sin tasa guardada'; }
   var opts = [
-    ['DOLAR_BCV', 'Dólar BCV', 'Recomendada · Bs ' + fmtTasa(tasas.dolarBcv) + ' por dólar', null],
-    ['EURO_BCV', 'Euro BCV', 'Bs ' + fmtTasa(tasas.euroBcv) + ' por dólar', null],
-    ['USDT', 'USDT', 'Bs ' + fmtTasa(tasas.usdt) + ' por dólar', null],
+    ['DOLAR_BCV', 'Dólar BCV', subTasa(tasas.dolarBcv, 'Recomendada · '), null],
+    ['EURO_BCV', 'Euro BCV', subTasa(tasas.euroBcv), null],
+    ['USDT', 'USDT', subTasa(tasas.usdt), null],
     ['MANUAL', 'Tasa manual', 'Fija, no cambia con internet', tasas.manual != null ? ('Bs' + NB + fmtTasa(tasas.manual)) : 'Escribir']
   ];
+  var ambar19 = tasasAmbar() && !tasas.actualizando;
+  var est19 = tasas.actualizando ? 'Actualizando…' : textoEstadoTasas('19');
+  function val19(v) { return v != null ? fmtBs(v) : 'Bs' + NB + '—'; }
   return '<div class="encabezado-interno"><button class="volver" data-act="atras" aria-label="Volver">' + ICON.back + '</button>Tasas del dólar y euro</div>' +
-    '<div class="estado-tasas-hoy" style="border-top:0;padding-top:4px;margin-top:8px;"><span class="punto-tasa" aria-hidden="true"></span>' +
-      '<span>' + esc(sinCortes('Actualizadas hoy · ' + tasas.horaTxt)) + '</span></div>' +
-    '<div class="tarjeta-tasa-19 principal"><div><div class="nom">Dólar BCV</div><span class="chip-19">Oficial</span></div><div class="val">' + fmtBs(tasas.dolarBcv) + '</div></div>' +
-    '<div class="tarjeta-tasa-19"><div><div class="nom">Euro BCV</div><span class="chip-19">Oficial</span></div><div class="val">' + fmtBs(tasas.euroBcv) + '</div></div>' +
-    '<div class="tarjeta-tasa-19"><div><div class="nom">USDT</div><span class="chip-19">En vivo</span></div><div class="val">' + fmtBs(tasas.usdt) + '</div></div>' +
-    '<button class="btn-actualizar-19" data-act="actualizar-tasas">Actualizar ahora</button>' +
+    '<div class="estado-tasas-hoy' + (ambar19 ? ' ambar' : '') + '" style="border-top:0;padding-top:4px;margin-top:8px;"><span class="punto-tasa' + (ambar19 ? ' ambar' : '') + '" aria-hidden="true"></span>' +
+      '<span>' + esc(sinCortes(est19)) + '</span></div>' +
+    '<div class="tarjeta-tasa-19 principal"><div><div class="nom">Dólar BCV</div><span class="chip-19">Oficial</span></div><div class="val">' + val19(tasas.dolarBcv) + '</div></div>' +
+    '<div class="tarjeta-tasa-19"><div><div class="nom">Euro BCV</div><span class="chip-19 euro">Oficial</span></div><div class="val">' + val19(tasas.euroBcv) + '</div></div>' +
+    '<div class="tarjeta-tasa-19"><div><div class="nom">USDT</div><span class="chip-19">En vivo</span></div><div class="val">' + val19(tasas.usdt) + '</div></div>' +
+    '<button class="btn-actualizar-19" data-act="actualizar-tasas"' + (tasas.actualizando ? ' disabled' : '') + '>' + (tasas.actualizando ? 'Actualizando…' : 'Actualizar ahora') + '</button>' +
     '<div class="seccion" style="margin-top:20px;">Tasa para las deudas nuevas</div>' +
     '<div class="ayuda-campo" style="margin-top:0;margin-bottom:4px;">Con esta tasa la app calcula cuánto te deben en bolívares.</div>' +
     opts.map(function (op) {
@@ -1738,9 +1908,10 @@ function renderTasaManual(s) {
       '<div class="error-campo" id="e-tasaMan" hidden></div></div>' +
     '<div class="seccion">Partir de una tasa de hoy</div>' +
     '<div class="chips-partir">' +
-      '<button class="chip-partir" data-act="partir-tasa" data-val="' + tasas.dolarBcv + '">Dólar BCV<b>' + fmtTasa(tasas.dolarBcv) + '</b></button>' +
-      '<button class="chip-partir" data-act="partir-tasa" data-val="' + tasas.euroBcv + '">Euro BCV<b>' + fmtTasa(tasas.euroBcv) + '</b></button>' +
-      '<button class="chip-partir" data-act="partir-tasa" data-val="' + tasas.usdt + '">USDT<b>' + fmtTasa(tasas.usdt) + '</b></button>' +
+      [['dolarBcv', 'Dólar BCV'], ['euroBcv', 'Euro BCV'], ['usdt', 'USDT']].map(function (it) {
+        var v = tasas[it[0]];
+        return '<button class="chip-partir"' + (v != null ? ' data-act="partir-tasa" data-val="' + v + '"' : ' disabled') + '>' + it[1] + '<b>' + (v != null ? fmtTasa(v) : '—') + '</b></button>';
+      }).join('') +
     '</div>' +
     '<div class="seccion">Así quedan las cuentas</div>' +
     '<div class="tarjeta" style="padding:0;margin-top:8px;" id="cuentasTasaMan"></div>' +
@@ -1865,11 +2036,11 @@ function renderForm(s) {
     '<div class="caja-fecha"><button class="boton-fecha" id="fbtFecha" tabindex="-1"' + (b ? ' disabled' : '') + '>' + fechaCorta(m.primera) + '</button>' +
     '<input type="date" id="ffecha" value="' + iso(m.primera) + '" aria-labelledby="lblFecha"' + (b ? ' disabled' : '') + '></div>' +
     '<div class="error-campo" id="e-fecha" hidden></div></div></div>' +
-    '<button type="button" class="fila-tasa-form" id="filaTasaForm" data-act="tasa-form">' +
+    '<div class="campo"><span class="etiqueta">Tasa de la deuda (para ver los bolívares)</span>' +
+    '<button type="button" class="fila-tasa-form" id="filaTasaForm" style="margin-top:0;" data-act="tasa-form">' +
       '<span class="izq"><div class="tit" id="tasaFormTit"></div><div class="sub" id="tasaFormSub"></div></span>' +
-      '<span class="cam">Cambiar' + ICON.next + '</span></button>' +
-    '<div class="tarjeta-verde" id="cardCuotas" hidden></div>' +
-    '<button class="boton-principal" data-act="guardar">' + (edit ? 'Guardar cambios' : 'Guardar deudor') + '</button>';
+      '<span class="cam">Cambiar' + ICON.next + '</span></button></div>' +
+    '<div class="tarjeta-verde" id="cardCuotas" hidden></div>';
   if (edit) h += '<button class="boton-texto-ambar" data-act="pedir-borrar" data-id="' + s.id + '">Eliminar deudor</button>';
   return h;
 }
@@ -1920,8 +2091,13 @@ function refrescarForm(s) {
   var m = s.m, er = erroresForm(s); s._errores = er;
   ['nombre', 'apellido', 'cedula', 'telefono', 'capital', 'ganancia', 'total', 'cuotas'].forEach(function (k) {
     var el = document.getElementById('e-' + k); if (!el) return;
-    var ver = er[k] && (s.saveAttempt || s.tocado[k]);
+    var ver = !!(er[k] && (s.saveAttempt || s.tocado[k]));
     el.hidden = !ver; if (ver) el.textContent = er[k];
+    var inp = document.getElementById('f' + k);
+    if (inp) {
+      var cont = inp.closest('.prefijo-caja') || inp;
+      cont.classList.toggle('error', ver);
+    }
   });
   var fEl = document.getElementById('e-fecha');
   if (fEl) { var pasada = !m.bloqueado && diasEntre(m.primera, HOY) > 0; fEl.hidden = !pasada; if (pasada) fEl.textContent = 'Esta fecha ya pasó: las cuotas vencidas saldrán como atrasadas.'; }
@@ -2025,15 +2201,20 @@ function cambiarUnidad(s, u) {
   var el = document.getElementById('fganancia'); if (el) el.value = m.ganancia;
 }
 function guardarForm(s) {
+  if (s.guardando) return;
+  var btnG = document.getElementById('btnGuardarForm');
+  if (btnG) btnG.disabled = true;
   s.saveAttempt = true;
   sincronizar(s, 'blur'); refrescarForm(s);
   var er = s._errores;
   var kk = ['nombre', 'apellido', 'cedula', 'telefono', 'capital', 'ganancia', 'total', 'cuotas'].filter(function (k) { return er[k]; })[0];
   if (kk) {
+    if (btnG) btnG.disabled = false;
     var el = document.getElementById('e-' + kk);
     if (el) { el.hidden = false; el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
     return;
   }
+  s.guardando = true;
   var m = s.m, ced = leerCedula(m.cedula), n = leerEntero(m.cuotas), tot = totalCents(s), cap = capCents(s);
   var tel = (m.telefono.trim().charAt(0) === '+' ? '+' : '') + m.telefono.replace(/\D/g, '');
   var datos = { nombre: m.nombre.trim(), apellido: m.apellido.trim(), cedula: ced, telefono: tel, direccion: m.direccion.trim() };
@@ -2044,6 +2225,7 @@ function guardarForm(s) {
     for (var i = 0; i < n; i++) c.prestamo.cuotas.push(cuota(i + 1, addPeriodos(m.primera, i, m.plan)));
     Object.assign(c, datos);
     clientes.push(c);
+    guardar();
     reemplazarEn({ v: 'ficha', id: c.id });
   } else {
     var cl = clientes.find(function (x) { return x.id === s.id; });
@@ -2056,9 +2238,47 @@ function guardarForm(s) {
       cl.prestamo.cuotas = [];
       for (var j = 0; j < n; j++) cl.prestamo.cuotas.push(cuota(j + 1, addPeriodos(m.primera, j, m.plan)));
     }
+    guardar();
     atras();
   }
 }
+
+/* ========================= BottomSheet reutilizable (08, 10 y 21) ========================= */
+var hojaActiva = null, dialogoActivo = null, overlayDepth = 0, saltarPop = false;
+function pushOverlay() { if (!overlayDepth) { history.pushState({ ov: true }, ''); overlayDepth = 1; } }
+function soltarOverlay() { if (overlayDepth) { overlayDepth = 0; saltarPop = true; history.back(); } }
+function abrirHoja(construir, alCerrar) {
+  if (hojaActiva) cerrarHoja(true);
+  var capa = document.createElement('div');
+  capa.className = 'hoja-capa';
+  capa.setAttribute('role', 'dialog'); capa.setAttribute('aria-modal', 'true');
+  capa.innerHTML = '<div class="hoja-panel"><div class="hoja-manija" aria-hidden="true"></div><div class="hoja-cuerpo"></div></div>';
+  document.getElementById('app').appendChild(capa);
+  var st = { capa: capa, panel: capa.querySelector('.hoja-panel'), cuerpo: capa.querySelector('.hoja-cuerpo'), alCerrar: alCerrar || null };
+  hojaActiva = st;
+  st.pintar = function () { st.cuerpo.innerHTML = construir(); };
+  st.pintar();
+  pushOverlay();
+  capa.addEventListener('click', function (ev) { if (ev.target === capa) cerrarHoja(); });
+  var manija = capa.querySelector('.hoja-manija'), y0 = null;
+  manija.addEventListener('pointerdown', function (e) { y0 = e.clientY; try { manija.setPointerCapture(e.pointerId); } catch (err) {} e.preventDefault(); });
+  manija.addEventListener('pointermove', function (e) { if (y0 == null) return; st.panel.style.transform = 'translateY(' + Math.max(0, e.clientY - y0) + 'px)'; });
+  manija.addEventListener('pointerup', function (e) { if (y0 == null) return; var dy = e.clientY - y0; y0 = null; st.panel.style.transform = ''; if (dy > 80) cerrarHoja(); });
+  manija.addEventListener('pointercancel', function () { y0 = null; st.panel.style.transform = ''; });
+  return st;
+}
+function cerrarHoja(mantener) {
+  if (!hojaActiva) return;
+  var st = hojaActiva; hojaActiva = null;
+  st.capa.remove();
+  if (st.alCerrar) st.alCerrar();
+  if (!mantener) soltarOverlay();
+}
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'Escape') return;
+  if (hojaActiva) { cerrarHoja(); return; }
+  if (dialogoActivo) cerrarDialogo();
+});
 
 /* ========================= Hoja No pagó (10) ========================= */
 var hojaNoPago = null;
@@ -2067,7 +2287,7 @@ function textoPeriodoParrafo(plan, k) {
   if (plan === 'Quincenal') return k === 1 ? 'una quincena' : k + ' quincenas';
   return k === 1 ? 'un mes' : k + ' meses';
 }
-function calcularCorrimientoDemo(c, recargoCent) {
+function calcularCorrimiento(c, recargoCent) {
   if (!c) return null;
   var p = c.prestamo, e = estadoDe(c);
   if (e !== 'HOY' && e !== 'ATRASADO') return null;
@@ -2096,16 +2316,6 @@ function calcularCorrimientoDemo(c, recargoCent) {
     periodoParrafo: textoPeriodoParrafo(p.plan, k)
   };
 }
-function abrirHojaNoPago(clienteId) {
-  var c = clientes.find(function (x) { return x.id === clienteId; });
-  if (!calcularCorrimientoDemo(c, 0)) return;
-  hojaNoPago = { clienteId: clienteId, chip: 0, otroTexto: '', intentoError: false };
-  renderHojaNoPago();
-}
-function cerrarHojaNoPago() {
-  var prev = document.querySelector('.hoja-capa'); if (prev) prev.remove();
-  hojaNoPago = null;
-}
 function recargoOtroValido(txt) {
   var v = leerNumero(txt);
   return v != null && v >= 1 && v <= 100000 ? v : null;
@@ -2118,12 +2328,49 @@ function recargoDeHoja(h) {
   if (h.chip === 4) { var v = recargoOtroValido(h.otroTexto); return v != null ? v : 0; }
   return 0;
 }
-function renderHojaNoPago() {
-  var prev = document.querySelector('.hoja-capa'); if (prev) prev.remove();
-  if (!hojaNoPago) return;
+function abrirHojaNoPago(clienteId) {
+  var c = clientes.find(function (x) { return x.id === clienteId; });
+  if (!calcularCorrimiento(c, 0)) return;
+  hojaNoPago = { clienteId: clienteId, chip: 0, otroTexto: '', intentoError: false };
+  var st = abrirHoja(pintarHojaNoPago, function () { hojaNoPago = null; });
+  st.capa.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-hoja]'); if (!b) return;
+    var act = b.dataset.hoja;
+    if (act === 'chip') { hojaNoPago.chip = +b.dataset.idx; hojaNoPago.intentoError = false; st.pintar(); }
+    else if (act === 'wa') { whatsappNoPago = !whatsappNoPago; guardar(); st.pintar(); }
+    else if (act === 'confirmar') confirmarNoPago(st);
+    else if (act === 'cerrar') cerrarHoja();
+  });
+  st.capa.addEventListener('input', function (ev) {
+    if (ev.target.id !== 'hOtro') return;
+    hojaNoPago.otroTexto = ev.target.value; hojaNoPago.intentoError = false;
+    var c2 = clientes.find(function (x) { return x.id === hojaNoPago.clienteId; });
+    var nres = calcularCorrimiento(c2, recargoDeHoja(hojaNoPago));
+    if (!nres) return;
+    var cards = st.capa.querySelectorAll('.cal-monto'), nvis = nres.filas.slice(0, 4);
+    nvis.forEach(function (f2, i2) { if (cards[i2]) cards[i2].textContent = fmtM(f2.monto); });
+    var parr = st.capa.querySelector('.cal-parr b');
+    if (parr) parr.textContent = textoCierreNoPago(c2, nres);
+  });
+  st.capa.addEventListener('focusout', function (ev) {
+    if (ev.target.id !== 'hOtro') return;
+    var v = recargoOtroValido(ev.target.value);
+    if (v != null) { hojaNoPago.otroTexto = fmtNum(v); ev.target.value = hojaNoPago.otroTexto; }
+  });
+}
+function textoCierreNoPago(c, res) {
+  var tasaValH = valorTasaPrestamo(c.prestamo);
+  var bsAntesH = bolivaresDe(res.debeAntes, tasaValH), bsDespH = bolivaresDe(res.debeDespues, tasaValH);
+  var finAntes = bsAntesH != null ? (' (' + fmtBs(bsAntesH) + ').') : '.';
+  var finDesp = bsDespH != null ? (' (' + fmtBs(bsDespH) + ').') : '.';
+  return res.recargoCent > 0
+    ? sinCortes('Lo que debe pasa de ' + fmtM(res.debeAntes) + ' a ' + fmtM(res.debeDespues) + finDesp)
+    : sinCortes('Lo que debe sigue en ' + fmtM(res.debeAntes) + finAntes);
+}
+function pintarHojaNoPago() {
   var c = clientes.find(function (x) { return x.id === hojaNoPago.clienteId; });
-  var rec = recargoDeHoja(hojaNoPago), res = calcularCorrimientoDemo(c, rec);
-  if (!res) { hojaNoPago = null; return; }
+  var rec = recargoDeHoja(hojaNoPago), res = calcularCorrimiento(c, rec);
+  if (!res) return '';
   var nom = c.nombre.trim().split(/\s+/)[0] || c.nombre;
   var tit = res.esMover ? ('Mover la cuota ' + res.objetivo.n + ' de ' + nom) : (nom + ' no pagó la cuota ' + res.objetivo.n);
   var fl = fechaLarga(res.objetivo.fecha);
@@ -2131,20 +2378,7 @@ function renderHojaNoPago() {
   var chips = [['0', 'No aumentar'], ['1', sinCortes('$ 2,00')], ['2', sinCortes('$ 5,00')], ['3', sinCortes('$ 10,00')], ['4', 'Otro monto']];
   var errOtro = hojaNoPago.chip === 4 && hojaNoPago.intentoError && recargoOtroValido(hojaNoPago.otroTexto) == null ? 'Escribe un monto válido.' : null;
   var vis = res.filas.slice(0, 4), rest = res.filas.length - vis.length;
-  var tasaValH = valorTasaPrestamo(c.prestamo);
-  var bsAntesH = bolivaresDe(res.debeAntes, tasaValH), bsDespH = bolivaresDe(res.debeDespues, tasaValH);
-  var finAntes = bsAntesH != null ? (' (' + fmtBs(bsAntesH) + ').') : '.';
-  var finDesp = bsDespH != null ? (' (' + fmtBs(bsDespH) + ').') : '.';
-  var cierre = res.recargoCent > 0
-    ? sinCortes('Lo que debe pasa de ' + fmtM(res.debeAntes) + ' a ' + fmtM(res.debeDespues) + finDesp)
-    : sinCortes('Lo que debe sigue en ' + fmtM(res.debeAntes) + finAntes);
-
-  var capa = document.createElement('div');
-  capa.className = 'hoja-capa';
-  capa.setAttribute('role', 'dialog'); capa.setAttribute('aria-modal', 'true');
-  capa.innerHTML = '<div class="hoja-panel">' +
-    '<div class="hoja-manija"></div>' +
-    '<div class="hoja-tit">' + esc(tit) + '</div>' +
+  return '<div class="hoja-tit">' + esc(tit) + '</div>' +
     '<div class="hoja-sub">' + esc(sub) + '</div>' +
     '<div class="hoja-preg">¿Le aumentas algo por el retraso?</div>' +
     '<div class="chips-recargo">' + chips.map(function (ch) {
@@ -2160,67 +2394,50 @@ function renderHojaNoPago() {
         '<span class="cal-monto">' + fmtM(fl2.monto) + '</span></div>';
     }).join('') +
     (rest > 0 ? '<div class="cal-mas">y ' + rest + ' ' + (rest === 1 ? 'cuota' : 'cuotas') + ' más</div>' : '') +
-    '<div class="cal-parr">Todo se corre ' + esc(res.periodoParrafo) + ', en orden, sin juntarse con otra fecha. <b>' + esc(cierre) + '</b></div></div>' +
+    '<div class="cal-parr">Todo se corre ' + esc(res.periodoParrafo) + ', en orden, sin juntarse con otra fecha. <b>' + esc(textoCierreNoPago(c, res)) + '</b></div></div>' +
     '<button type="button" class="fila-switch" data-hoja="wa" role="switch" aria-checked="' + whatsappNoPago + '">' +
       '<span class="txt">Escribirle por WhatsApp al guardar</span>' +
       '<span class="switch-pista' + (whatsappNoPago ? ' on' : '') + '"><span class="switch-circ"></span></span>' +
     '</button>' +
     '<button type="button" class="btn-confirmar-oscuro" data-hoja="confirmar">' + (res.esMover ? 'Confirmar: mover fecha' : 'Confirmar: no pagó') + '</button>' +
-    '<button type="button" class="btn-cancelar-hoja" data-hoja="cerrar">Cancelar</button>' +
-  '</div>';
-
-  document.querySelector('.pantalla.demo').appendChild(capa);
-  capa.addEventListener('mousedown', function (ev) { if (ev.target === capa) cerrarHojaNoPago(); });
-  capa.addEventListener('click', function (ev) {
-    var b = ev.target.closest('[data-hoja]'); if (!b) return;
-    var act = b.dataset.hoja;
-    if (act === 'chip') {
-      hojaNoPago.chip = +b.dataset.idx; hojaNoPago.intentoError = false; renderHojaNoPago();
-    } else if (act === 'wa') {
-      whatsappNoPago = !whatsappNoPago; renderHojaNoPago();
-    } else if (act === 'cerrar') {
-      cerrarHojaNoPago();
-    } else if (act === 'confirmar') {
-      if (hojaNoPago.chip === 4 && recargoOtroValido(hojaNoPago.otroTexto) == null) {
-        hojaNoPago.intentoError = true; renderHojaNoPago(); return;
-      }
-      var finalRes = calcularCorrimientoDemo(c, recargoDeHoja(hojaNoPago));
-      if (!finalRes) { cerrarHojaNoPago(); return; }
-      var antFechaObj = new Date(finalRes.objetivo.fecha);
-      finalRes.actualizadas.forEach(function (u) {
-        var q = c.prestamo.cuotas.find(function (x) { return x.n === u.n; });
-        if (q) { q.desp = u.desp; q.fecha = u.fecha; q.recargoCent = u.recargoCent; }
-      });
-      cerrarHojaNoPago(); render();
-      if (whatsappNoPago) {
-        abrirHojaWhatsapp(c.id, 1, antFechaObj);
-      } else {
-        mostrarToast(finalRes.esMover ? 'Fecha movida en orden.' : 'No pagó registrado.');
-      }
-    }
+    '<button type="button" class="btn-cancelar-hoja" data-hoja="cerrar">Cancelar</button>';
+}
+var ultimoToqueExterno = 0;
+function toqueExterno() {
+  var ahora = Date.now();
+  if (ahora - ultimoToqueExterno < 1000) return false;
+  ultimoToqueExterno = ahora; return true;
+}
+function confirmarNoPago(st) {
+  var b = st.capa.querySelector('[data-hoja="confirmar"]');
+  if (b && b.disabled) return;
+  if (hojaNoPago.chip === 4 && recargoOtroValido(hojaNoPago.otroTexto) == null) {
+    hojaNoPago.intentoError = true; st.pintar(); return;
+  }
+  var c = clientes.find(function (x) { return x.id === hojaNoPago.clienteId; });
+  var finalRes = calcularCorrimiento(c, recargoDeHoja(hojaNoPago));
+  if (!finalRes) { cerrarHoja(); return; }
+  if (b) b.disabled = true;
+  var antFechaObj = new Date(finalRes.objetivo.fecha);
+  var saldoNuevoObj = cuotaSaldo(finalRes.objetivo, c.prestamo) + finalRes.recargoCent;
+  finalRes.actualizadas.forEach(function (u) {
+    var q = c.prestamo.cuotas.find(function (x) { return x.n === u.n; });
+    if (q) { q.desp = u.desp; q.fecha = u.fecha; q.recargoCent = u.recargoCent; }
   });
-  var inpO = document.getElementById('hOtro');
-  if (inpO) {
-    inpO.focus();
-    inpO.setSelectionRange(inpO.value.length, inpO.value.length);
-    inpO.addEventListener('input', function () {
-      hojaNoPago.otroTexto = inpO.value; hojaNoPago.intentoError = false;
-      var nr = recargoDeHoja(hojaNoPago), nres = calcularCorrimientoDemo(c, nr);
-      if (!nres) return;
-      var cards = capa.querySelectorAll('.cal-monto'), nvis = nres.filas.slice(0, 4);
-      nvis.forEach(function (f2, i2) { if (cards[i2]) cards[i2].textContent = fmtM(f2.monto); });
-      var parr = capa.querySelector('.cal-parr b');
-      if (parr) {
-        var nBsA = bolivaresDe(nres.debeAntes, tasaValH), nBsD = bolivaresDe(nres.debeDespues, tasaValH);
-        parr.textContent = nres.recargoCent > 0
-          ? sinCortes('Lo que debe pasa de ' + fmtM(nres.debeAntes) + ' a ' + fmtM(nres.debeDespues) + (nBsD != null ? ' (' + fmtBs(nBsD) + ').' : '.'))
-          : sinCortes('Lo que debe sigue en ' + fmtM(nres.debeAntes) + (nBsA != null ? ' (' + fmtBs(nBsA) + ').' : '.'));
-      }
-    });
-    inpO.addEventListener('blur', function () {
-      var v = recargoOtroValido(inpO.value);
-      if (v != null) { hojaNoPago.otroTexto = fmtNum(v); inpO.value = hojaNoPago.otroTexto; }
-    });
+  guardar();
+  var conWa = whatsappNoPago, esMover = finalRes.esMover;
+  var objN = finalRes.objetivo.n, totalN = c.prestamo.cuotas.length;
+  var nuevaFechaObj = finalRes.actualizadas.find(function (u) { return u.n === objN; }).fecha;
+  cerrarHoja(); render();
+  if (conWa) {
+    var telWa = normalizarTelWa(c.telefono);
+    if (!telWa) { mostrarToast('Revisa el teléfono de este deudor'); return; }
+    if (!toqueExterno()) return;
+    var tasaVal = valorTasaPrestamo(c.prestamo);
+    var msg = construirMensajeWa(plantillasWa.atraso, c.nombre, objN, totalN, saldoNuevoObj, tasaVal, antFechaObj, nuevaFechaObj);
+    abrirWhatsApp(telWa, msg);
+  } else {
+    mostrarToast(esMover ? 'Fecha movida en orden.' : 'No pagó registrado.');
   }
 }
 
@@ -2233,13 +2450,12 @@ function abrirHojaTasaDeuda(opts) {
     manualTxt: opts.manualCent != null ? fmtNum(opts.manualCent) : (tasas.manual != null ? fmtNum(tasas.manual) : ''),
     err: null
   };
-  function renderH21() {
-    var prev = document.querySelector('.hoja-capa'); if (prev) prev.remove();
+  var hoja = abrirHoja(pintarHojaTasa, null);
+  function pintarHojaTasa() {
     var sub;
     if (st.nombre && st.montoCent != null) sub = st.nombre + ' debe ' + fmtM(st.montoCent) + '. Elige con qué tasa calcular los bolívares.';
     else if (st.montoCent != null) sub = 'Esta deuda es de ' + fmtM(st.montoCent) + '. Elige con qué tasa calcular los bolívares.';
     else sub = 'Elige con qué tasa calcular los bolívares.';
-
     var fijos = [
       ['DOLAR_BCV', 'Dólar BCV', tasas.dolarBcv],
       ['EURO_BCV', 'Euro BCV', tasas.euroBcv],
@@ -2247,12 +2463,7 @@ function abrirHojaTasaDeuda(opts) {
     ];
     var mCent = leerNumero(st.manualTxt);
     var mBs = (st.montoCent != null && mCent != null && mCent > 0) ? bolivaresDe(st.montoCent, mCent) : null;
-
-    var capa = document.createElement('div');
-    capa.className = 'hoja-capa'; capa.setAttribute('role', 'dialog'); capa.setAttribute('aria-modal', 'true');
-    capa.innerHTML = '<div class="hoja-panel">' +
-      '<div class="hoja-manija"></div>' +
-      '<div class="hoja-tit">Tasa de esta deuda</div>' +
+    return '<div class="hoja-tit">Tasa de esta deuda</div>' +
       '<div class="hoja-sub">' + esc(sinCortes(sub)) + '</div>' +
       '<div style="margin-top:12px;">' +
         fijos.map(function (it) {
@@ -2263,61 +2474,56 @@ function abrirHojaTasaDeuda(opts) {
             '<span class="circ-radio" aria-hidden="true"></span>' +
             '<span class="txt"><div class="tit">' + esc(it[1]) + '</div>' +
             '<div class="sub">' + (disp ? esc(sinCortes('Bs ' + fmtTasa(it[2]) + ' por dólar')) : 'Sin tasa') + '</div></span>' +
-            (totBs ? '<span class="der" style="color:#17211C;">' + esc(totBs) + '</span>' : '') + '</button>';
+            (totBs ? '<span class="der" style="color:var(--texto);">' + esc(totBs) + '</span>' : '') + '</button>';
         }).join('') +
-        '<button type="button" class="opcion-radio' + (st.tipo === 'MANUAL' ? ' elegido' : '') + '" data-h21="sel" data-t="MANUAL">' +
-          '<span class="circ-radio" aria-hidden="true"></span>' +
-          '<span class="txt"><div class="tit">Tasa manual</div></span>' +
+        '<button type="button" class="opcion-radio' + (st.tipo === 'MANUAL' ? ' elegido' : '') + '" data-h21="sel" data-t="MANUAL" style="align-items:flex-start;">' +
+          '<span class="circ-radio" aria-hidden="true" style="margin-top:2px;"></span>' +
+          '<span class="txt"><div class="tit">Tasa manual</div>' +
+          (st.tipo === 'MANUAL' ? '<div class="campo" style="margin-top:10px;"><label class="etiqueta" for="h21Man">Bolívares por 1 dólar</label>' +
+            '<div class="prefijo-caja"><span class="prefijo">Bs' + NB + '</span><input id="h21Man" inputmode="decimal" autocomplete="off" placeholder="0,00" value="' + esc(st.manualTxt) + '"></div>' +
+            '<div id="h21Calc" class="ayuda-campo" style="color:var(--verde);font-weight:700;">' +
+              (st.montoCent != null ? esc(sinCortes(fmtM(st.montoCent) + ' × ' + (mCent > 0 ? fmtTasa(mCent) : '—') + ' = ' + (mBs != null ? fmtBs(mBs) : 'Bs —'))) : '') +
+            '</div>' +
+            (st.err ? '<div class="error-campo">' + esc(st.err) + '</div>' : '') + '</div>' : '') +
+          '</span>' +
           '<span class="der" style="font-size:13px;">La escribes tú</span></button>' +
       '</div>' +
-      (st.tipo === 'MANUAL' ? '<div class="campo" style="margin-top:12px;"><label class="etiqueta" for="h21Man">Bolívares por 1 dólar</label>' +
-        '<div class="prefijo-caja"><span class="prefijo">Bs' + NB + '</span><input id="h21Man" inputmode="decimal" autocomplete="off" placeholder="0,00" value="' + esc(st.manualTxt) + '"></div>' +
-        '<div id="h21Calc" class="ayuda-campo" style="color:#0F5A3C;font-weight:700;">' +
-          (st.montoCent != null ? esc(sinCortes(fmtM(st.montoCent) + ' × ' + (mCent > 0 ? fmtTasa(mCent) : '—') + ' = ' + (mBs != null ? fmtBs(mBs) : 'Bs —'))) : '') +
-        '</div>' +
-        (st.err ? '<div class="error-campo">' + esc(st.err) + '</div>' : '') + '</div>' : '') +
-      '<div class="nota-nopago" style="margin-top:12px;">Si cambias la tasa, las cuentas en bolívares se actualizan con la nueva tasa.</div>' +
-      '<button type="button" class="btn-confirmar-oscuro" data-h21="usar">Usar esta tasa</button>' +
-      '<button type="button" class="btn-cancelar-hoja" data-h21="cerrar">Cancelar</button>' +
-    '</div>';
-
-    document.querySelector('.pantalla.demo').appendChild(capa);
-    capa.addEventListener('mousedown', function (ev) { if (ev.target === capa) capa.remove(); });
-    capa.addEventListener('click', function (ev) {
-      var b = ev.target.closest('[data-h21]'); if (!b) return;
-      var a = b.dataset.h21;
-      if (a === 'sel') { st.tipo = b.dataset.t; st.err = null; renderH21(); }
-      else if (a === 'cerrar') capa.remove();
-      else if (a === 'usar') {
-        var mVal = null;
-        if (st.tipo === 'MANUAL') {
-          mVal = leerNumero(st.manualTxt);
-          if (mVal == null || mVal <= 0 || mVal > 100000000) {
-            st.err = 'Escribe un número mayor que 0.'; renderH21(); return;
-          }
-        }
-        capa.remove();
-        opts.onAplicar(st.tipo, mVal);
-      }
-    });
-    var inp21 = document.getElementById('h21Man');
-    if (inp21) {
-      inp21.addEventListener('input', function () {
-        st.manualTxt = inp21.value; st.err = null;
-        var mv = leerNumero(st.manualTxt);
-        var calc = document.getElementById('h21Calc');
-        if (calc && st.montoCent != null) {
-          var mb = mv > 0 ? bolivaresDe(st.montoCent, mv) : null;
-          calc.textContent = sinCortes(fmtM(st.montoCent) + ' × ' + (mv > 0 ? fmtTasa(mv) : '—') + ' = ' + (mb != null ? fmtBs(mb) : 'Bs —'));
-        }
-      });
-      inp21.addEventListener('blur', function () {
-        var mv = leerNumero(inp21.value);
-        if (mv != null && mv > 0) { st.manualTxt = fmtNum(mv); inp21.value = st.manualTxt; }
-      });
-    }
+      '<div class="nota-nopago" style="margin-top:12px;">Dólar BCV, Euro BCV y USDT cambian cada día y los bolívares se recalculan solos. La tasa manual queda fija hasta que la cambies. La deuda siempre se guarda en dólares.</div>' +
+      '<button type="button" class="boton-principal" data-h21="usar">Usar esta tasa</button>';
   }
-  renderH21();
+  hoja.capa.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-h21]'); if (!b) return;
+    var a = b.dataset.h21;
+    if (a === 'sel') { st.tipo = b.dataset.t; st.err = null; hoja.pintar(); }
+    else if (a === 'usar') {
+      if (b.disabled) return;
+      var mVal = null;
+      if (st.tipo === 'MANUAL') {
+        mVal = leerNumero(st.manualTxt);
+        if (mVal == null || mVal <= 0 || mVal > 100000000) {
+          st.err = 'Escribe una tasa válida, por ejemplo 1.050,00'; hoja.pintar(); return;
+        }
+      }
+      b.disabled = true;
+      cerrarHoja();
+      opts.onAplicar(st.tipo, mVal);
+    }
+  });
+  hoja.capa.addEventListener('input', function (ev) {
+    if (ev.target.id !== 'h21Man') return;
+    st.manualTxt = ev.target.value; st.err = null;
+    var mv = leerNumero(st.manualTxt);
+    var calc = document.getElementById('h21Calc');
+    if (calc && st.montoCent != null) {
+      var mb = mv > 0 ? bolivaresDe(st.montoCent, mv) : null;
+      calc.textContent = sinCortes(fmtM(st.montoCent) + ' × ' + (mv > 0 ? fmtTasa(mv) : '—') + ' = ' + (mb != null ? fmtBs(mb) : 'Bs —'));
+    }
+  });
+  hoja.capa.addEventListener('focusout', function (ev) {
+    if (ev.target.id !== 'h21Man') return;
+    var mv = leerNumero(ev.target.value);
+    if (mv != null && mv > 0) { st.manualTxt = fmtNum(mv); ev.target.value = st.manualTxt; }
+  });
 }
 
 /* ========================= Hoja Escribirle por WhatsApp (08) ========================= */
@@ -2329,78 +2535,71 @@ function abrirHojaWhatsapp(clienteId, opcionInicial, fechaAnteriorObj) {
   var op = opcionInicial != null ? opcionInicial : (e === 'ATRASADO' ? 1 : 0);
   var saldoObj = cuotaSaldo(obj, p), tasaVal = valorTasaPrestamo(p);
   var fCuota = (op === 1 && fechaAnteriorObj) ? fechaAnteriorObj : obj.fecha;
-
   function textoDeOpcion(idx) {
     if (idx === 0) return construirMensajeWa(plantillasWa.recordatorio, c.nombre, obj.n, n, saldoObj, tasaVal, obj.fecha, obj.fecha);
     if (idx === 1) return construirMensajeWa(plantillasWa.atraso, c.nombre, obj.n, n, saldoObj, tasaVal, fCuota, obj.fecha);
     return construirMensajeWa(plantillasWa.enBlanco, c.nombre, obj.n, n, saldoObj, tasaVal, obj.fecha, obj.fecha);
   }
   var st = { op: op, texto: textoDeOpcion(op), err: null };
-
-  function renderH08() {
-    var prev = document.querySelector('.hoja-capa'); if (prev) prev.remove();
-    var capa = document.createElement('div');
-    capa.className = 'hoja-capa'; capa.setAttribute('role', 'dialog'); capa.setAttribute('aria-modal', 'true');
+  var hoja = abrirHoja(pintarHojaWa, null);
+  function pintarHojaWa() {
     var ops = [[0, 'Recordatorio de cuota'], [1, 'Cobro por atraso'], [2, 'Mensaje en blanco']];
-    capa.innerHTML = '<div class="hoja-panel">' +
-      '<div class="hoja-manija"></div>' +
-      '<div class="hoja-tit">Escribirle a ' + esc(nom) + '</div>' +
+    return '<div class="hoja-tit">Escribirle a ' + esc(nom) + '</div>' +
       '<div class="hoja-sub">' + esc('WhatsApp · ' + fmtTelefono(c.telefono)) + '</div>' +
-      '<div style="margin-top:12px;">' + ops.map(function (it) {
+      '<div class="hoja-preg">¿Qué mensaje le mandas?</div>' +
+      '<div style="margin-top:10px;">' + ops.map(function (it) {
         var sel = st.op === it[0];
         return '<button type="button" class="opcion-radio' + (sel ? ' elegido' : '') + '" style="min-height:48px;padding:10px 14px;" data-h08="op" data-idx="' + it[0] + '">' +
-          '<span class="circ-radio" aria-hidden="true"></span>' +
-          '<span class="txt"><div class="tit">' + esc(it[1]) + '</div></span></button>';
+          '<span class="txt"><div class="tit">' + esc(it[1]) + '</div></span>' +
+          '<span class="circ-radio" aria-hidden="true"></span></button>';
       }).join('') + '</div>' +
-      '<div class="campo" style="margin-top:12px;"><label class="etiqueta" for="h08Txt">Vista previa del mensaje</label>' +
-        '<textarea class="caja-msg" id="h08Txt">' + esc(st.texto) + '</textarea></div>' +
-      '<button type="button" class="btn-confirmar-oscuro" style="background:#0F5A3C;" data-h08="abrir">' + ICON.chat + '<span style="margin-left:8px;">Abrir WhatsApp</span></button>' +
+      '<div class="campo" style="margin-top:12px;"><label class="etiqueta" for="h08Txt">Así saldrá (puedes cambiarlo antes de enviar)</label>' +
+        '<textarea class="caja-msg wa-previa" id="h08Txt">' + esc(st.texto) + '</textarea></div>' +
+      '<button type="button" class="boton-principal btn-wa-abrir" data-h08="abrir">' + ICON.chat + '<span>Abrir WhatsApp</span></button>' +
       (st.err ? '<div class="error-campo" style="margin-top:8px;">' + esc(st.err) + '</div>' : '') +
-      '<div class="nota-nopago" style="text-align:center;">Se abre WhatsApp con el mensaje listo. Tú tocas enviar.</div>' +
-      '<button type="button" class="btn-cancelar-hoja" data-h08="cerrar">Cancelar</button>' +
-    '</div>';
-
-    document.querySelector('.pantalla.demo').appendChild(capa);
-    capa.addEventListener('mousedown', function (ev) { if (ev.target === capa) capa.remove(); });
-    capa.addEventListener('click', function (ev) {
-      var b = ev.target.closest('[data-h08]'); if (!b) return;
-      var a = b.dataset.h08;
-      if (a === 'op') { st.op = +b.dataset.idx; st.texto = textoDeOpcion(st.op); st.err = null; renderH08(); }
-      else if (a === 'cerrar') capa.remove();
-      else if (a === 'abrir') {
-        var telWa = normalizarTelWa(c.telefono);
-        if (!telWa) { st.err = 'Revisa el teléfono de este deudor.'; renderH08(); return; }
-        capa.remove();
-        mostrarToast('En la app de teléfono abre WhatsApp con el mensaje listo para ' + fmtTelefono(c.telefono) + '.');
-      }
-    });
-    var tx = document.getElementById('h08Txt');
-    if (tx) tx.addEventListener('input', function () { st.texto = tx.value; });
+      '<div class="nota-nopago" style="text-align:center;">Se abre WhatsApp con el mensaje listo. Tú tocas enviar.</div>';
   }
-  renderH08();
+  hoja.capa.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-h08]'); if (!b) return;
+    var a = b.dataset.h08;
+    if (a === 'op') { st.op = +b.dataset.idx; st.texto = textoDeOpcion(st.op); st.err = null; hoja.pintar(); }
+    else if (a === 'abrir') {
+      if (!toqueExterno()) return;
+      var telWa = normalizarTelWa(c.telefono);
+      if (!telWa) { st.err = 'Revisa el teléfono de este deudor'; hoja.pintar(); return; }
+      cerrarHoja();
+      abrirWhatsApp(telWa, st.texto);
+    }
+  });
+  hoja.capa.addEventListener('input', function (ev) {
+    if (ev.target.id === 'h08Txt') st.texto = ev.target.value;
+  });
 }
 
 /* ========================= diálogo ========================= */
 var focoPrevio = null;
 function abrirDialogo(html) {
-  var prev = document.querySelector('.capa'); if (prev) prev.remove();
+  if (dialogoActivo) { dialogoActivo.caja.innerHTML = html; var b0 = dialogoActivo.capa.querySelector('button'); if (b0) b0.focus(); return; }
   var capa = document.createElement('div');
   capa.className = 'capa';
   capa.setAttribute('role', 'dialog'); capa.setAttribute('aria-modal', 'true');
   capa.innerHTML = '<div class="caja-dialogo">' + html + '</div>';
-  document.querySelector('.pantalla.demo').appendChild(capa);
+  document.getElementById('app').appendChild(capa);
   focoPrevio = document.activeElement;
+  dialogoActivo = { capa: capa, caja: capa.querySelector('.caja-dialogo') };
+  pushOverlay();
   var btn = capa.querySelector('button'); if (btn) btn.focus();
   capa.addEventListener('mousedown', function (e) { if (e.target === capa) cerrarDialogo(); });
-  capa.addEventListener('keydown', function (e) { if (e.key === 'Escape') cerrarDialogo(); });
 }
-function cerrarDialogo() {
-  var capa = document.querySelector('.capa'); if (capa) capa.remove();
+function cerrarDialogo(mantener) {
+  if (!dialogoActivo) return;
+  dialogoActivo.capa.remove(); dialogoActivo = null;
   if (focoPrevio && focoPrevio.isConnected) focoPrevio.focus();
+  if (!mantener) soltarOverlay();
 }
 
 /* ========================= eventos ========================= */
-document.querySelector('.pantalla.demo').addEventListener('click', function (e) {
+document.getElementById('app').addEventListener('click', function (e) {
   var t = e.target.closest('[data-act]'); if (!t) return;
   var a = t.dataset.act, s = pantallaActual();
   if (a === 'pestana') {
@@ -2416,8 +2615,8 @@ document.querySelector('.pantalla.demo').addEventListener('click', function (e) 
   else if (a === 'whatsapp') abrirHojaWhatsapp(+t.dataset.id);
   else if (a === 'ir-tasas') irEn({ v: 'tasas' });
   else if (a === 'ir-alertas') irEn({ v: 'alertas' });
-  else if (a === 'al-cobro') { alertasCfg.cobro = !alertasCfg.cobro; render(); }
-  else if (a === 'al-atr' && alertasCfg.cobro) { alertasCfg.atrasados = !alertasCfg.atrasados; render(); }
+  else if (a === 'al-cobro') { alertasCfg.cobro = !alertasCfg.cobro; guardar(); render(); }
+  else if (a === 'al-atr' && alertasCfg.cobro) { alertasCfg.atrasados = !alertasCfg.atrasados; guardar(); render(); }
   else if (a === 'al-hora' && alertasCfg.cobro) {
     var vHora = pad2(alertasCfg.hora) + ':' + pad2(alertasCfg.min);
     abrirDialogo('<h3>Hora del aviso</h3><div class="campo"><input type="time" class="caja" id="dlgHoraIn" value="' + vHora + '"></div>' +
@@ -2439,20 +2638,17 @@ document.querySelector('.pantalla.demo').addEventListener('click', function (e) 
     if (alertasCfg.cobro && alertasCfg.atrasados && atrP.length) {
       txtP += ' | Tienes ' + atrP.length + (atrP.length === 1 ? ' deudor atrasado' : ' deudores atrasados') + ' · ' + fmtM(atrP.reduce(function (ac, cl) { return ac + atrasadoTotalDe(cl); }, 0));
     }
-    mostrarToast('Aviso de prueba: ' + txtP);
+    probarAlertaReal(txtP);
   }
   else if (a === 'ir-mensajes') irEn({ v: 'mensajes', rec: plantillasWa.recordatorio, atr: plantillasWa.atraso, bla: plantillasWa.enBlanco, ultimoCampo: 'msgRec' });
   else if (a === 'ir-manual') irEn({ v: 'tasa-manual', txt: tasas.manual != null ? fmtNum(tasas.manual) : '', todas: false, err: null });
   else if (a === 'actualizar-tasas') {
-    var ahoraD = new Date();
-    tasas.horaTxt = hora12(ahoraD.getHours(), ahoraD.getMinutes());
-    render();
-    mostrarToast('Tasas actualizadas.');
+    descargarTasas(true);
   } else if (a === 'elegir-pred') {
     tasas.predeterminada = t.dataset.tipo;
-    render();
+    guardar(); render();
   } else if (a === 'pedir-todas-tasas') {
-    abrirDialogo('<h3>Usar en todas las deudas</h3><p>¿Cambiar todas las deudas activas a ' + esc(nombreTasa(tasas.predeterminada)) + '?</p>' +
+    abrirDialogo('<h3>Usar en todas las deudas</h3><p>¿Cambiar todas las deudas activas a ' + esc(nombreTasa(tasas.predeterminada)) + '? Los dólares no cambian; solo los bolívares.</p>' +
       '<div class="acciones-dialogo"><button class="boton-texto secundario" data-dlg="cancelar">Cancelar</button>' +
       '<button class="boton-texto" data-dlg="confirmar-todas-tasas">Aplicar</button></div>');
   } else if (a === 'partir-tasa' && s.v === 'tasa-manual') {
@@ -2468,12 +2664,13 @@ document.querySelector('.pantalla.demo').addEventListener('click', function (e) 
     }
   } else if (a === 'guardar-tasa-man' && s.v === 'tasa-manual') {
     var vM = leerNumero(s.txt);
-    if (vM == null || vM <= 0 || vM > 100000000) { s.err = 'Escribe un número mayor que 0.'; refrescarTasaManual(s); return; }
+    if (vM == null || vM <= 0 || vM > 100000000) { s.err = 'Escribe una tasa válida, por ejemplo 1.050,00'; refrescarTasaManual(s); return; }
     tasas.manual = vM; tasas.predeterminada = 'MANUAL';
     if (s.todas) clientes.forEach(function (cl) {
       var es = estadoDe(cl);
       if (es !== 'TERMINADO' && es !== 'PERDIDO' && cl.prestamo.tasaTipo === 'MANUAL') cl.prestamo.tasaManualCent = vM;
     });
+    guardar();
     atras();
   } else if (a === 'ins-var' && s.v === 'mensajes') {
     var cid = s.ultimoCampo || 'msgRec', elT = document.getElementById(cid);
@@ -2495,6 +2692,7 @@ document.querySelector('.pantalla.demo').addEventListener('click', function (e) 
     });
     if (!okM) return;
     plantillasWa.recordatorio = s.rec; plantillasWa.atraso = s.atr; plantillasWa.enBlanco = s.bla;
+    guardar();
     atras();
   } else if (a === 'pedir-orig-msgs' && s.v === 'mensajes') {
     abrirDialogo('<p>¿Volver a los textos originales? Se pierden tus cambios.</p>' +
@@ -2519,7 +2717,7 @@ document.querySelector('.pantalla.demo').addEventListener('click', function (e) 
       manualCent: cf.prestamo.tasaManualCent,
       onAplicar: function (tp, mc) {
         cf.prestamo.tasaTipo = tp; cf.prestamo.tasaManualCent = mc;
-        render();
+        guardar(); render();
         mostrarToast('Tasa de la deuda actualizada.');
       }
     });
@@ -2530,81 +2728,85 @@ document.querySelector('.pantalla.demo').addEventListener('click', function (e) 
   else if (a === 'editar') irEn(formNuevo(+t.dataset.id));
   else if (a === 'atras') atras();
   else if (a === 'interna') irEn({ v: 'interna', titulo: t.dataset.titulo });
-  /* Seguridad y bloqueo (etapa 7) */
+  /* Seguridad y bloqueo */
   else if (a === 'ir-seguridad') irEn({ v: 'seguridad' });
   else if (a === 'aviso-sin-bloqueo') irEn({ v: 'clave-app', origen: 'hoy' });
-  else if (a === 'demo-salir-primer') { configAcceso = null; pila = [{ v: 'pestana', tab: 'hoy' }]; render(); }
   else if (a === 'bien-empezar') { initConfigAcceso(); irEn({ v: 'configura' }); }
-  else if (a === 'bien-recuperar') {
-    abrirDialogo('<h3>Recuperar mis datos de un respaldo</h3><p>En la app real eliges el archivo del respaldo y, al confirmar con &quot;Reemplazar&quot;, se reemplazan todos los datos de este teléfono.</p>' +
-      '<div class="acciones-dialogo"><button class="boton-texto secundario" data-dlg="cancelar">Cancelar</button>' +
-      '<button class="boton-texto" data-dlg="recuperar-demo">Elegir archivo (demo)</button></div>');
-  }
-  else if (a === 'cfg-op1') { if (configAcceso && deteccionActiva() !== 'SIN_BLOQUEO') { configAcceso.modo = 'TELEFONO'; render(); } }
+  else if (a === 'bien-recuperar') elegirArchivoRespaldo();
+  else if (a === 'cfg-op1') { if (configAcceso && plataforma !== 'SIN_BLOQUEO') { configAcceso.modo = 'TELEFONO'; render(); } }
   else if (a === 'cfg-op2') irEn({ v: 'clave-app', origen: '02' });
   else if (a === 'cfg-alertas') {
-    if (configAcceso && !configAcceso.alertas) { configAcceso.alertas = true; render(); mostrarToast('Demo: en la app real Android pide permiso de notificaciones.'); }
+    if (!configAcceso) return;
+    pedirPermisoAlertas().then(function (p) {
+      configAcceso.alertas = p === 'granted';
+      render();
+      if (p !== 'granted') mostrarToast('Las alertas están bloqueadas. Puedes permitirlas en los ajustes del navegador.');
+    });
   }
   else if (a === 'cfg-listo') {
-    if (!configAcceso || !configAcceso.modo) return;
+    if (!configAcceso || !configAcceso.modo || t.disabled) return;
     var correoCfg = (configAcceso.correo || '').trim();
-    if (correoCfg && !esCorreoValidoDemo(correoCfg)) { configAcceso.errCorreo = 'Escribe un correo válido'; render(); }
-    else {
-      seguridad.correo = correoCfg;
-      if (configAcceso.modo === 'TELEFONO') { seguridad.modo = 'TELEFONO'; seguridad.secreto = null; seguridad.tipoClave = null; }
-      else seguridad.modo = 'CLAVE_PROPIA';
-      seguridad.bienvenidaTerminada = true;
-      configAcceso = null; limpiarFallosDemo();
-      pila = [{ v: 'pestana', tab: 'hoy' }]; render();
-    }
+    if (correoCfg && !esCorreoValido(correoCfg)) { configAcceso.errCorreo = 'Escribe un correo válido'; render(); return; }
+    t.disabled = true;
+    finalizarConfigura(correoCfg).catch(function () {
+      t.disabled = false;
+      mostrarToast('No se pudo verificar el bloqueo del teléfono. Elige una clave propia.');
+    });
   }
   else if (a === 'seg-op1') {
-    if (deteccionActiva() !== 'SIN_BLOQUEO' && clavePropiaActiva()) {
-      abrirPromptBloqueoDemo(function () {
-        seguridad.modo = 'TELEFONO'; seguridad.secreto = null; seguridad.tipoClave = null; limpiarFallosDemo();
-        render(); mostrarToast('Ahora la app usa el bloqueo de tu teléfono.');
-      });
-    }
+    if (plataforma === 'SIN_BLOQUEO' || t.disabled) return;
+    if (seguridad.modo === 'TELEFONO' && seguridad.credencial) return;
+    t.disabled = true;
+    registrarWebAuthn().then(function (cred) {
+      seguridad.modo = 'TELEFONO'; seguridad.credencial = cred;
+      seguridad.hash = null; seguridad.sal = null; seguridad.tipoClave = null;
+      limpiarFallos(); guardar(); render();
+      mostrarToast('Ahora la app usa el bloqueo de tu teléfono.');
+    }).catch(function () { t.disabled = false; mostrarToast('No se pudo verificar el bloqueo del teléfono.'); });
   }
   else if (a === 'seg-op2') {
     if (clavePropiaActiva()) { resetBloq(); irEn({ v: 'verificar' }); }
     else irEn({ v: 'clave-app', origen: '16' });
   }
-  else if (a === 'seg-tiempo') { seguridad.tiempo = t.dataset.t; render(); }
+  else if (a === 'seg-tiempo') { seguridad.tiempo = t.dataset.t; guardar(); render(); }
   else if (a === 'seg-priv') {
     if (t.dataset.p === 'ocultar') seguridad.ocultarRecientes = !seguridad.ocultarRecientes;
     else seguridad.bloquearCapturas = !seguridad.bloquearCapturas;
-    render();
+    guardar(); render();
   }
-  else if (a === 'probar-bloqueo') {
-    if (seguridad.modo === 'TELEFONO' && !seguridad.telefonoConBloqueo) mostrarToast('Con el bloqueo del teléfono apagado, la app entra sin pedir nada.');
-    else { resetBloq(); irEn({ v: 'bloqueo' }); }
-  }
-  else if (a === 'demo-tel-bloqueo') { seguridad.telefonoConBloqueo = !seguridad.telefonoConBloqueo; render(); }
-  else if (a === 'bio-demo') abrirPromptBloqueoDemo(function () { atras(); });
-  else if (a === 'demo-salir-bloqueo') atras();
   else if (a === 'olvide-clave') {
-    if (esperaSegundosDemo() > 0) return;
-    if (seguridad.telefonoConBloqueo) {
-      abrirPromptBloqueoDemo(function () { resetBloq(); pila.pop(); irEn({ v: 'clave-app', origen: 'hoy' }); });
+    if (esperaSegundos() > 0 || t.disabled) return;
+    if (plataforma === 'WEBAUTHN' && seguridad.credencial) {
+      t.disabled = true;
+      desbloquearWebAuthn().then(function () {
+        resetBloq(); bloqueado = false;
+        pila = [{ v: 'pestana', tab: 'hoy' }];
+        irEn({ v: 'clave-app', origen: 'olvide' });
+      }).catch(function () { t.disabled = false; });
     } else { bloq.olvide = true; render(); }
   }
-  else if (a === 'pass-entrar') verificarSecretoDemo(bloq.pass);
+  else if (a === 'bio-telefono') {
+    if (t.disabled || !seguridad.credencial) return;
+    t.disabled = true;
+    desbloquearWebAuthn().then(function () { desbloquearApp(); })
+      .catch(function () { t.disabled = false; });
+  }
+  else if (a === 'pass-entrar') verificarSecreto(bloq.pass);
   else if (a === 'pin-tecla') {
     if (s.v === 'crear-clave') accionPin18(s, t.dataset.d);
-    else if ((s.v === 'bloqueo' || s.v === 'verificar') && esperaSegundosDemo() === 0) {
+    else if ((bloqueado || s.v === 'verificar') && esperaSegundos() === 0 && !verificando) {
       var largoMeta = seguridad.largoPin || 4;
       if (bloq.pin.length < largoMeta) {
         bloq.pin += t.dataset.d; bloq.err = null;
-        if (bloq.pin.length === largoMeta) verificarSecretoDemo(bloq.pin);
+        if (bloq.pin.length === largoMeta) verificarSecreto(bloq.pin);
         else render();
       }
     }
   }
   else if (a === 'pin-borrar') {
     if (s.v === 'crear-clave') borrarPin18(s);
-    else if (s.v === 'bloqueo' || s.v === 'verificar') {
-      if (esperaSegundosDemo() > 0) return;
+    else if (bloqueado || s.v === 'verificar') {
+      if (esperaSegundos() > 0 || verificando) return;
       if (bloq.pin) bloq.pin = bloq.pin.slice(0, -1);
       else if (bloq.err) bloq.err = null;
       render();
@@ -2631,12 +2833,14 @@ document.querySelector('.pantalla.demo').addEventListener('click', function (e) 
   } else if (a === 'guardar-pago' && s.v === 'pago') {
     guardarPago(s);
   } else if (a === 'compartir-wa') {
-    mostrarToast('En la app de teléfono abre WhatsApp con la imagen del comprobante lista para enviar.');
+    if (t.disabled) return;
+    t.disabled = true;
+    compartirVoucher(s.pagoId, 'wa').finally(function () { t.disabled = false; });
   } else if (a === 'compartir-img') {
     abrirDialogo('<h3>Compartir como</h3>' +
       '<div style="display:flex;flex-direction:column;gap:4px;">' +
-        '<button class="boton-texto" style="text-align:left;" data-dlg="demo-img">Imagen</button>' +
-        '<button class="boton-texto" style="text-align:left;" data-dlg="demo-pdf">PDF</button>' +
+        '<button class="boton-texto" style="text-align:left;" data-dlg="voucher-img">Imagen</button>' +
+        '<button class="boton-texto" style="text-align:left;" data-dlg="voucher-pdf">PDF</button>' +
       '</div><div class="acciones-dialogo"><button class="boton-texto secundario" data-dlg="cancelar">Cancelar</button></div>');
   } else if (a === 'ver-cuota-pagos') {
     var cl = clientes.find(function (x) { return x.id === +t.dataset.id; });
@@ -2664,16 +2868,17 @@ document.querySelector('.pantalla.demo').addEventListener('click', function (e) 
     if (idd) irEn({ v: 'ficha', id: idd });
   }
 });
-document.querySelector('.pantalla.demo').addEventListener('click', function (e) {
+document.getElementById('app').addEventListener('click', function (e) {
   var t = e.target.closest('[data-dlg]'); if (!t) return;
   var d = t.dataset.dlg, s = pantallaActual();
   if (d === 'eliminar' && s.v === 'form' && s.id != null) {
     var id = s.id; cerrarDialogo();
     clientes = clientes.filter(function (c) { return c.id !== id; });
     pagos = pagos.filter(function (p) { return p.clienteId !== id; });
+    guardar();
     pila = [{ v: 'pestana', tab: 'deudores' }]; render();
   } else if (d === 'ver-voucher') {
-    var pid = +t.dataset.pid; cerrarDialogo();
+    var pid = +t.dataset.pid; cerrarDialogo(true);
     irEn({ v: 'voucher', pagoId: pid, recienCreado: false });
   } else if (d === 'pedir-anular') {
     var pg = pagos.find(function (p) { return p.id === +t.dataset.pid; });
@@ -2683,12 +2888,11 @@ document.querySelector('.pantalla.demo').addEventListener('click', function (e) 
       '<button class="boton-texto peligro" data-dlg="confirmar-anular" data-pid="' + pg.id + '">Anular pago</button></div>');
   } else if (d === 'confirmar-anular') {
     var apid = +t.dataset.pid; cerrarDialogo();
-    anularPago(apid); render();
+    anularPago(apid); guardar(); render();
     mostrarToast('Pago anulado.');
-  } else if (d === 'demo-img') {
-    cerrarDialogo(); mostrarToast('En la app real exporta la imagen del comprobante en alta calidad.');
-  } else if (d === 'demo-pdf') {
-    cerrarDialogo(); mostrarToast('En la app real genera el PDF del comprobante listo para compartir.');
+  } else if (d === 'voucher-img' || d === 'voucher-pdf') {
+    var vpid = s.pagoId; cerrarDialogo();
+    compartirVoucher(vpid, d === 'voucher-img' ? 'img' : 'pdf');
   } else if (d === 'confirmar-todas-tasas') {
     cerrarDialogo();
     clientes.forEach(function (cl) {
@@ -2698,10 +2902,12 @@ document.querySelector('.pantalla.demo').addEventListener('click', function (e) 
         cl.prestamo.tasaManualCent = tasas.predeterminada === 'MANUAL' ? tasas.manual : null;
       }
     });
+    guardar();
     mostrarToast('Tasa aplicada a todas las deudas activas.');
   } else if (d === 'confirmar-orig-msgs') {
     cerrarDialogo();
     plantillasWa = { recordatorio: PLANTILLAS_ORIG.recordatorio, atraso: PLANTILLAS_ORIG.atraso, enBlanco: PLANTILLAS_ORIG.enBlanco };
+    guardar();
     if (s.v === 'mensajes') {
       s.rec = plantillasWa.recordatorio; s.atr = plantillasWa.atraso; s.bla = plantillasWa.enBlanco;
       render();
@@ -2712,43 +2918,26 @@ document.querySelector('.pantalla.demo').addEventListener('click', function (e) 
       var pts = inpH.value.split(':');
       alertasCfg.hora = +pts[0]; alertasCfg.min = +pts[1];
     }
-    cerrarDialogo(); render();
+    guardar(); cerrarDialogo(); render();
   } else if (d === 'set-sonido') {
     alertasCfg.sonido = t.dataset.s;
-    cerrarDialogo(); render();
-  } else if (d === 'bio-ok') {
-    cerrarDialogo();
-    var fBio = pendingBioOk; pendingBioOk = null;
-    if (fBio) fBio();
-  } else if (d === 'recuperar-demo') {
-    cerrarDialogo();
-    mostrarToast('Demo: en la app real el respaldo reemplaza todos los datos.');
-    initConfigAcceso(); irEn({ v: 'configura' });
-  } else { pendingBioOk = null; cerrarDialogo(); }
+    guardar(); cerrarDialogo(); render();
+  } else { cerrarDialogo(); }
 });
 
-/* ========================= Seguridad y bloqueo (etapa 7) ========================= */
-function clavePropiaActiva() { return seguridad.modo === 'CLAVE_PROPIA' && seguridad.secreto != null; }
-function deteccionActiva() { return seguridad.telefonoConBloqueo ? seguridad.deteccion : 'SIN_BLOQUEO'; }
+/* ========================= Seguridad y bloqueo ========================= */
+function clavePropiaActiva() { return seguridad.modo === 'CLAVE_PROPIA' && seguridad.hash != null; }
+function deteccionActiva() { return plataforma === 'WEBAUTHN' ? 'BLOQUEO_TELEFONO' : 'SIN_BLOQUEO'; }
 function textoDeteccion02() {
   var det = deteccionActiva();
-  if (det === 'HUELLA') return 'Se detectó: huella digital. Si tu teléfono usa patrón, PIN o clave, la app usa ese mismo.';
-  if (det === 'ROSTRO') return 'Se detectó: rostro. Si tu teléfono usa patrón, PIN o clave, la app usa ese mismo.';
   if (det === 'BLOQUEO_TELEFONO') return 'Se detectó: PIN, patrón o contraseña. La app usa ese mismo bloqueo.';
   return 'Tu teléfono no tiene bloqueo';
 }
-function textoMetodo03() {
-  var det = deteccionActiva();
-  if (det === 'HUELLA') return 'Con huella digital';
-  if (det === 'ROSTRO') return 'Con tu rostro';
-  return 'Con el bloqueo del teléfono';
-}
-function nombreBio16() {
-  var det = deteccionActiva();
-  if (det === 'HUELLA') return 'huella digital';
-  if (det === 'ROSTRO') return 'rostro';
-  if (det === 'BLOQUEO_TELEFONO') return 'PIN, patrón o contraseña';
-  return null;
+function textoMetodo03() { return 'Con el bloqueo del teléfono'; }
+function nombreBio16() { return deteccionActiva() === 'BLOQUEO_TELEFONO' ? 'PIN, patrón o contraseña' : null; }
+function notaWebBloqueo() {
+  if (plataforma === 'WEBAUTHN') return '';
+  return '<div class="nota-web-bloqueo">En el navegador, el bloqueo del teléfono aplica en la app instalada. Aquí puedes crear una clave solo para esta app.</div>';
 }
 function textoClavePropiaCorta(t) {
   return t === 'PIN' ? 'Usa un PIN propio' : t === 'PATRON' ? 'Usa un patrón propio' : 'Usa una contraseña propia';
@@ -2757,42 +2946,50 @@ function subtituloSeguridad() {
   if (seguridad.modo === 'CLAVE_PROPIA' && seguridad.tipoClave) {
     return seguridad.tipoClave === 'PIN' ? 'Con PIN propio' : seguridad.tipoClave === 'PATRON' ? 'Con patrón propio' : 'Con contraseña propia';
   }
-  if (seguridad.telefonoConBloqueo) return 'Usa el bloqueo del teléfono';
+  if (pideBloqueo()) return 'Usa el bloqueo del teléfono';
   return 'Sin bloqueo: crea una clave';
 }
 function avisoSinBloqueoHoy() {
-  if (seguridad.modo !== 'TELEFONO' || seguridad.telefonoConBloqueo) return '';
+  if (seguridad.modo !== 'TELEFONO' || pideBloqueo()) return '';
   return '<button class="aviso-ambar-hoy" data-act="aviso-sin-bloqueo">' + ICON.alertaTri +
     '<span>Tu teléfono ya no tiene bloqueo. Crea una clave para esta app</span></button>';
 }
-function segundosPorFallosDemo(f) {
+function segundosPorFallos(f) {
   if (f < 5) return 0;
   return Math.min(300, 30 << Math.min(f - 5, 4));
 }
-function esperaSegundosDemo() {
+function esperaSegundos() {
+  var esperado = segundosPorFallos(seguridad.fallos);
   var rest = seguridad.bloqueadoHasta - Date.now();
+  if (rest > esperado * 1000) {
+    seguridad.bloqueadoHasta = Date.now() + esperado * 1000;
+    rest = esperado * 1000;
+    guardar();
+  }
   return rest > 0 ? Math.min(300, Math.ceil(rest / 1000)) : 0;
 }
-function registrarFalloDemo() {
+function registrarFallo() {
   seguridad.fallos++;
-  var seg = segundosPorFallosDemo(seguridad.fallos);
+  var seg = segundosPorFallos(seguridad.fallos);
   if (seg > 0) { seguridad.bloqueadoHasta = Date.now() + seg * 1000; bloq.err = null; }
   else bloq.err = 'Clave incorrecta';
+  guardar();
 }
-function limpiarFallosDemo() { seguridad.fallos = 0; seguridad.bloqueadoHasta = 0; }
+function limpiarFallos() { seguridad.fallos = 0; seguridad.bloqueadoHasta = 0; guardar(); }
 function resetBloq() { bloq = { pin: '', pass: '', err: null, olvide: false }; }
 function asegurarTickBloqueo() {
   var s = pantallaActual();
-  var enVerde = s.v === 'bloqueo' || s.v === 'verificar';
-  if (!(enVerde && esperaSegundosDemo() > 0)) {
+  var enVerde = bloqueado || s.v === 'verificar';
+  if (!(enVerde && esperaSegundos() > 0)) {
     if (TIMER_BLOQUEO) { clearInterval(TIMER_BLOQUEO); TIMER_BLOQUEO = null; }
     return;
   }
   if (TIMER_BLOQUEO) return;
   TIMER_BLOQUEO = setInterval(function () {
-    if (esperaSegundosDemo() <= 0) {
+    if (esperaSegundos() <= 0) {
       clearInterval(TIMER_BLOQUEO); TIMER_BLOQUEO = null;
       seguridad.bloqueadoHasta = 0; bloq.err = null;
+      guardar();
     }
     render();
   }, 1000);
@@ -2800,13 +2997,72 @@ function asegurarTickBloqueo() {
 function encabezadoInterno(t) {
   return '<div class="encabezado-interno"><button class="volver" data-act="atras" aria-label="Volver">' + ICON.back + '</button>' + esc(t) + '</div>';
 }
-function abrirPromptBloqueoDemo(alOk) {
-  pendingBioOk = alOk;
-  abrirDialogo('<div class="prompt-bio"><div class="circ-bio">' + ICON.bio + '</div>' +
-    '<div class="tit">Mi Cartera</div><div class="sub">Desbloquea para ver tus deudores</div>' +
-    '<div class="acciones-dialogo" style="justify-content:center;gap:8px;">' +
-    '<button class="boton-texto secundario" data-dlg="cancelar">Cancelar</button>' +
-    '<button class="boton-texto" data-dlg="bio-ok">Desbloquear (demo)</button></div></div>');
+function desbloquearApp() { bloqueado = false; resetBloq(); render(); }
+async function verificarSecreto(secreto) {
+  if (verificando || esperaSegundos() > 0) return;
+  verificando = true; render();
+  var ok = false;
+  try { ok = await verificarHuella(secreto); } catch (e) { ok = false; }
+  verificando = false;
+  var s = pantallaActual();
+  if (ok) {
+    limpiarFallos(); resetBloq();
+    if (!bloqueado && s.v === 'verificar') { pila.pop(); irEn({ v: 'clave-app', origen: '16' }); }
+    else desbloquearApp();
+  } else {
+    registrarFallo();
+    bloq.pin = ''; bloq.pass = '';
+    render();
+  }
+}
+async function finalizarConfigura(correoCfg) {
+  if (configAcceso.modo === 'TELEFONO') {
+    var cred = await registrarWebAuthn();
+    seguridad.modo = 'TELEFONO'; seguridad.credencial = cred;
+    seguridad.hash = null; seguridad.sal = null; seguridad.tipoClave = null;
+  } else {
+    seguridad.modo = 'CLAVE_PROPIA';
+  }
+  seguridad.correo = correoCfg;
+  seguridad.bienvenidaTerminada = true;
+  configAcceso = null;
+  limpiarFallos();
+  bloqueado = false;
+  guardar();
+  pila = [{ v: 'pestana', tab: 'hoy' }];
+  history.replaceState({ d: 1 }, '');
+  render();
+}
+function elegirArchivoRespaldo() {
+  var inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = '.json,application/json';
+  inp.style.display = 'none';
+  document.body.appendChild(inp);
+  salidaExterna = Date.now();
+  inp.addEventListener('change', function () {
+    var f = inp.files && inp.files[0];
+    inp.remove();
+    if (!f) return;
+    f.text().then(function (txt) {
+      var o = null;
+      try { o = JSON.parse(txt); } catch (e) {}
+      var valido = o && typeof o === 'object' && o.app === 'Mi Cartera' && Array.isArray(o.clientes) && Array.isArray(o.pagos);
+      if (!valido) { mostrarToast('Este archivo no es un respaldo de Mi Cartera.'); return; }
+      mostrarToast('Este archivo es un respaldo de Mi Cartera. La recuperación completa llega con el respaldo por correo.');
+    }).catch(function () { mostrarToast('Este archivo no es un respaldo de Mi Cartera.'); });
+  });
+  inp.click();
+}
+function probarAlertaReal(txtP) {
+  if (typeof Notification === 'undefined') { mostrarToast('Aviso de prueba: ' + txtP); return; }
+  if (Notification.permission === 'granted') {
+    new Notification('Mi Cartera', { body: txtP, tag: 'mi-cartera-prueba' });
+    return;
+  }
+  pedirPermisoAlertas().then(function (p) {
+    if (p === 'granted') new Notification('Mi Cartera', { body: txtP, tag: 'mi-cartera-prueba' });
+    else mostrarToast('Las alertas están bloqueadas. Toca para permitirlas en los ajustes del navegador.');
+  });
 }
 
 /* --- componentes de clave (B12 / 03 / 18) --- */
@@ -2828,8 +3084,8 @@ function tecladoPinHtml(sobreVerde, apagado) {
   h += '<button class="tecla-borrar" data-act="pin-borrar" aria-label="Borrar">' + ICON.borrar + '</button>';
   return h + '</div>';
 }
-function esPinValidoDemo(pin) { return pin.length >= 4 && pin.length <= 6 && /^[0-9]+$/.test(pin); }
-function esContrasenaValidaDemo(t) { return t.length >= 6 && !/\s/.test(t) && /[A-Za-zÁÉÍÓÚÑáéíóúñ]/.test(t) && /[0-9]/.test(t); }
+function esPinValido(pin) { return pin.length >= 4 && pin.length <= 6 && /^[0-9]+$/.test(pin); }
+function esContrasenaValida(t) { return t.length >= 6 && !/\s/.test(t) && /[A-Za-zÁÉÍÓÚÑáéíóúñ]/.test(t) && /[0-9]/.test(t); }
 function codPatron(pts) { return pts.join('-'); }
 function campoPassHtml(id, valor, sobreVerde, ver, conError) {
   return '<div class="campo-pass' + (sobreVerde ? '' : ' claro') + (conError ? ' error' : '') + '" id="campo_' + id + '">' +
@@ -2917,34 +3173,31 @@ function refrescarMsgVerde(txt) {
 function renderBloqueo(s) {
   var h = '<div class="verde-lienzo">';
   if (s.v === 'verificar') h += '<button class="volver-blanco" data-act="atras" aria-label="Volver">' + ICON.back + '</button>';
-  else h += '<div class="demo-salir" style="width:100%;"><button class="chip-demo-control" data-act="demo-salir-bloqueo">Salir (demo)</button></div>';
-  h += '<div class="icono-app-bloqueo" style="margin-top:' + (s.v === 'verificar' ? '8px' : '20px') + ';">' +
+  h += '<div class="icono-app-bloqueo" style="margin-top:' + (s.v === 'verificar' ? '8px' : '64px') + ';">' +
     '<span class="circ"><span style="width:32px;height:32px;display:block;">' + ICON.dolar + '</span></span></div>';
   h += '<div class="verde-tit">Mi Cartera</div><div class="verde-sub">Desbloquea para ver tus deudores</div>';
   if (!clavePropiaActiva()) {
-    var det = deteccionActiva();
-    var icono = det === 'HUELLA' ? ICON.bio : det === 'ROSTRO' ? ICON.face : ICON.lock;
-    h += '<button class="circ-bio" data-act="bio-demo" aria-label="Desbloquear">' + icono + '</button>';
+    h += '<button class="circ-bio" data-act="bio-telefono" aria-label="Desbloquear">' + ICON.bio + '</button>';
     h += '<div class="verde-toca">Toca para desbloquear</div>';
     h += '<div class="verde-metodo">' + esc(textoMetodo03()) + '</div>';
-    h += '<button class="btn-borde-blanco" data-act="bio-demo">Usar el PIN, patrón o clave del teléfono</button>';
+    h += '<button class="btn-borde-blanco" data-act="bio-telefono">Usar el PIN, patrón o clave del teléfono</button>';
     h += '<div class="verde-nota">Esta app se abre con el mismo bloqueo que usas para desbloquear tu teléfono.</div>';
   } else {
-    var seg = esperaSegundosDemo();
+    var seg = esperaSegundos();
     var msg = seg > 0 ? ('Espera ' + seg + NB + 's') : (bloq.err || '');
     var tipo = seguridad.tipoClave;
     if (tipo === 'PIN') {
       var largo = seguridad.largoPin || 4;
       h += '<div class="puntos-pin">' + puntosPinHtml(largo, bloq.pin.length, true) + '</div>';
       h += '<div class="msg-verde" id="msgVerde">' + esc(msg) + '</div>';
-      h += tecladoPinHtml(true, seg > 0);
+      h += tecladoPinHtml(true, seg > 0 || verificando);
     } else if (tipo === 'PATRON') {
       h += '<div id="cuadPatron" class="cuadricula-patron"></div>';
       h += '<div class="msg-verde" id="msgVerde">' + esc(msg) + '</div>';
     } else {
       h += campoPassHtml('passBloq', bloq.pass, true, false, false);
       h += '<div class="msg-verde" id="msgVerde">' + esc(msg) + '</div>';
-      h += '<button class="btn-entrar-verde" id="btnEntrarVerde" data-act="pass-entrar"' + (seg > 0 || !bloq.pass ? ' disabled' : '') + '>Entrar</button>';
+      h += '<button class="btn-entrar-verde" id="btnEntrarVerde" data-act="pass-entrar"' + (seg > 0 || verificando || !bloq.pass ? ' disabled' : '') + '>Entrar</button>';
     }
     if (s.v === 'bloqueo') {
       h += '<button class="btn-olvide" data-act="olvide-clave"' + (seg > 0 ? ' disabled' : '') + '>Olvidé mi clave</button>';
@@ -2953,19 +3206,6 @@ function renderBloqueo(s) {
   }
   return h + '</div>';
 }
-function verificarSecretoDemo(secreto) {
-  if (esperaSegundosDemo() > 0) return;
-  var s = pantallaActual();
-  if (secreto === seguridad.secreto) {
-    limpiarFallosDemo(); resetBloq();
-    if (s.v === 'verificar') { pila.pop(); irEn({ v: 'clave-app', origen: '16' }); }
-    else atras();
-  } else {
-    registrarFalloDemo();
-    bloq.pin = ''; bloq.pass = '';
-    render();
-  }
-}
 function bindBloqueo(s) {
   asegurarTickBloqueo();
   if (!clavePropiaActiva()) return;
@@ -2973,12 +3213,12 @@ function bindBloqueo(s) {
     var cont = document.getElementById('cuadPatron');
     if (cont) bindPatron(cont, {
       sobreVerde: true, fijo: [],
-      deshabilitado: function () { return esperaSegundosDemo() > 0; },
+      deshabilitado: function () { return esperaSegundos() > 0 || verificando; },
       onInicio: function () { bloq.err = null; refrescarMsgVerde(''); },
       onSoltar: function (pts) {
-        if (esperaSegundosDemo() > 0) return;
+        if (esperaSegundos() > 0 || verificando) return;
         if (pts.length < 4) { bloq.err = 'Une al menos 4 puntos.'; render(); return; }
-        verificarSecretoDemo(codPatron(pts));
+        verificarSecreto(codPatron(pts));
       }
     });
   }
@@ -2989,9 +3229,9 @@ function bindBloqueo(s) {
       if (inp.value !== v) inp.value = v;
       bloq.pass = v;
       var b = document.getElementById('btnEntrarVerde');
-      if (b) b.disabled = !v || esperaSegundosDemo() > 0;
+      if (b) b.disabled = !v || esperaSegundos() > 0 || verificando;
     });
-    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter' && bloq.pass) verificarSecretoDemo(bloq.pass); });
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter' && bloq.pass) verificarSecreto(bloq.pass); });
     var ojo = document.getElementById('ojo_passBloq');
     if (ojo) ojo.addEventListener('click', function () {
       var ver = inp.type === 'password';
@@ -3009,8 +3249,7 @@ function renderBienvenida() {
     [ICON.chat, 'WhatsApp y vouchers', 'Cobra y manda comprobantes en un toque'],
     [ICON.tabla, 'Respaldo por correo', 'Recupera todo si pierdes el teléfono']
   ];
-  return '<div class="demo-salir"><button class="chip-demo-control" data-act="demo-salir-primer">Salir al estado actual (demo)</button></div>' +
-    '<div class="icono-app-bienvenida"><span style="width:52px;height:52px;display:block;">' + ICON.dolar + '</span></div>' +
+  return '<div class="icono-app-bienvenida"><span style="width:52px;height:52px;display:block;">' + ICON.dolar + '</span></div>' +
     '<div class="bienvenida-tit">Mi Cartera</div>' +
     '<div class="bienvenida-sub">Lleva el control de quién te debe, sin papeles ni tickets acumulados.</div>' +
     beneficios.map(function (b) {
@@ -3027,18 +3266,17 @@ function initConfigAcceso() {
     modo: deteccionActiva() !== 'SIN_BLOQUEO' ? 'TELEFONO' : null,
     correo: seguridad.correo || '',
     errCorreo: null,
-    alertas: true
+    alertas: permisoAlertas() === 'granted'
   };
 }
-function esCorreoValidoDemo(c) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c); }
+function esCorreoValido(c) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c); }
 function renderConfigura() {
   if (!configAcceso) initConfigAcceso();
   var sinBlq = deteccionActiva() === 'SIN_BLOQUEO';
   var op1 = configAcceso.modo === 'TELEFONO';
   var op2 = configAcceso.modo === 'CLAVE_PROPIA';
   var titOp2 = op2 && seguridad.tipoClave ? textoClavePropiaCorta(seguridad.tipoClave) : 'Con una clave solo para esta app';
-  return '<div class="demo-salir"><button class="chip-demo-control" data-act="demo-salir-primer">Salir al estado actual (demo)</button></div>' +
-    '<div class="encabezado-interno"><button class="volver" data-act="atras" aria-label="Volver">' + ICON.back + '</button></div>' +
+  return '<div class="encabezado-interno"><button class="volver" data-act="atras" aria-label="Volver">' + ICON.back + '</button></div>' +
     '<div class="tit-pantalla-grande" style="margin-top:8px;">Configura tu acceso</div>' +
     '<div class="sub-pantalla-grande">Son 3 pasos y los puedes cambiar después en Ajustes.</div>' +
     '<div class="enc-paso"><span class="num">1</span><span class="txt">¿Cómo quieres desbloquear la app?</span></div>' +
@@ -3046,6 +3284,7 @@ function renderConfigura() {
       '<span class="cuerpo"><span class="tit">Con el bloqueo de mi teléfono</span>' +
       '<div class="sub">' + esc(textoDeteccion02()) + '</div></span>' +
       '<span class="marca-circ' + (op1 ? ' on' : '') + '">' + (op1 ? ICON.check : '') + '</span></button>' +
+    (sinBlq ? notaWebBloqueo() : '') +
     '<button class="tarjeta-opcion' + (op2 ? ' elegida' : '') + '" data-act="cfg-op2">' +
       '<span class="cuerpo"><span class="tit">' + esc(titOp2) + '</span>' +
       '<div class="sub">PIN, patrón o contraseña distintos a los del teléfono.</div></span>' +
@@ -3067,7 +3306,7 @@ function bindConfigura() {
   if (!inp) return;
   inp.addEventListener('input', function () {
     configAcceso.correo = inp.value;
-    if (configAcceso.errCorreo && (!inp.value.trim() || esCorreoValidoDemo(inp.value.trim()))) {
+    if (configAcceso.errCorreo && (!inp.value.trim() || esCorreoValido(inp.value.trim()))) {
       configAcceso.errCorreo = null;
       inp.classList.remove('error');
       var err = inp.parentNode.querySelector('.error-campo');
@@ -3093,6 +3332,7 @@ function renderSeguridad16() {
     '<div class="sub" style="margin-top:10px;">' + (sinBlq ? 'Tu teléfono no tiene bloqueo'
       : 'Hoy tu teléfono usa: <b>' + esc(nombreBio16()) + '.</b> Si cambias el bloqueo del teléfono (patrón, PIN o clave), la app lo sigue sola.') + '</div></span>' +
     '<span class="marca-circ' + (telMarcada ? ' on' : '') + '">' + (telMarcada ? ICON.check : '') + '</span></button>';
+  if (sinBlq) h += notaWebBloqueo();
   h += '<button class="tarjeta-opcion' + (kp ? ' elegida' : '') + '" data-act="seg-op2">' +
     '<span class="cuerpo"><span class="tit">' + esc(kp ? textoClavePropiaCorta(seguridad.tipoClave) : 'Con una clave solo para esta app') + '</span>' +
     '<div class="sub">PIN, patrón o contraseña distintos a los del teléfono.</div></span>' +
@@ -3107,11 +3347,6 @@ function renderSeguridad16() {
   h += '<div class="tarjeta" style="padding:0;margin-top:8px;">' +
     filaPrivacidad16('ocultar', 'Ocultar la app en "recientes"', 'No muestra tus deudores al cambiar de app', seguridad.ocultarRecientes) +
     filaPrivacidad16('capturas', 'No permitir capturas de pantalla', 'Protege cédulas y teléfonos', seguridad.bloquearCapturas) + '</div>';
-  h += '<div class="caja-demo-16"><div class="rot">CONTROLES DE LA DEMO (no están en la app)</div>' +
-    '<button class="boton-principal" data-act="probar-bloqueo">Probar bloqueo</button>' +
-    '<button type="button" class="fila-switch" style="margin-top:10px;" data-act="demo-tel-bloqueo" role="switch" aria-checked="' + seguridad.telefonoConBloqueo + '">' +
-    '<span class="txt">Bloqueo del teléfono activo</span><span class="switch-pista' + (seguridad.telefonoConBloqueo ? ' on' : '') + '"><span class="switch-circ"></span></span></button>' +
-    '<div class="ayuda-campo">Apágalo para ver el aviso ámbar de Hoy y el cambio a clave propia.</div></div>';
   return h;
 }
 
@@ -3152,14 +3387,14 @@ function renderCrearClave18(s) {
   var t = textosCrearClave(s.tipo, s.paso);
   var h = '<div class="encabezado-interno"><button class="volver" data-act="paso-volver" aria-label="Volver">' + ICON.back + '</button>' +
     '<span style="font-size:15px;font-weight:700;color:#5A655F;">Paso ' + s.paso + ' de 2</span></div>';
-  h += '<div style="text-align:center;margin-top:16px;"><div style="font-size:24px;font-weight:800;color:#17211C;line-height:1.2;">' + esc(t[0]) + '</div>' +
+  h += '<div style="text-align:center;margin-top:16px;"><div style="font-size:26px;font-weight:800;color:#17211C;line-height:1.2;">' + esc(t[0]) + '</div>' +
     '<div class="sub-pantalla-grande" style="margin-top:8px;">' + esc(t[1]).split('\n').join('<br>') + '</div></div>';
   if (s.tipo === 'PIN') {
     var total = s.paso === 1 ? 6 : s.secreto1.length;
     h += '<div class="puntos-pin" style="margin-top:28px;">' + puntosPinHtml(total, s.pin.length, false) + '</div>';
     h += '<div class="msg-claro">' + esc(s.err || '') + '</div>';
     h += tecladoPinHtml(false, false);
-    if (s.paso === 1) h += '<button class="boton-principal" style="margin-top:24px;" data-act="crear-continuar"' + (esPinValidoDemo(s.pin) ? '' : ' disabled') + '>Continuar</button>';
+    if (s.paso === 1) h += '<button class="boton-principal" style="margin-top:24px;" data-act="crear-continuar"' + (esPinValido(s.pin) ? '' : ' disabled') + '>Continuar</button>';
   } else if (s.tipo === 'PATRON') {
     h += '<div id="cuadPatron" class="cuadricula-patron"></div>';
     h += '<div class="msg-claro">' + esc(s.err || '') + '</div>';
@@ -3167,7 +3402,7 @@ function renderCrearClave18(s) {
   } else {
     h += campoPassHtml('passCrear', s.pass, false, s.ver, !!s.err);
     h += '<div class="msg-claro' + (s.err === 'Usa letras y números, mínimo 6.' ? ' izq' : '') + '">' + esc(s.err || '') + '</div>';
-    h += '<button class="boton-principal" style="margin-top:24px;" data-act="crear-continuar"' + (esContrasenaValidaDemo(s.pass) ? '' : ' disabled') + '>Continuar</button>';
+    h += '<button class="boton-principal" style="margin-top:24px;" data-act="crear-continuar"' + (esContrasenaValida(s.pass) ? '' : ' disabled') + '>Continuar</button>';
   }
   return h;
 }
@@ -3180,19 +3415,31 @@ function buscarEnPila(v) {
   for (var i = pila.length - 1; i >= 0; i--) if (pila[i].v === v) return i;
   return -1;
 }
-function guardarClaveDemo(s) {
-  seguridad.tipoClave = s.tipo;
-  seguridad.secreto = s.secreto1;
-  if (s.tipo === 'PIN') seguridad.largoPin = s.secreto1.length;
-  if (s.origen !== '02') seguridad.modo = 'CLAVE_PROPIA';
-  if (configAcceso) configAcceso.modo = 'CLAVE_PROPIA';
-  limpiarFallosDemo();
-  mostrarToast('Listo, tu clave quedó guardada.');
-  var idxv = s.origen === '02' ? buscarEnPila('configura') : s.origen === '16' ? buscarEnPila('seguridad') : -1;
-  pila = idxv >= 0 ? pila.slice(0, idxv + 1) : [{ v: 'pestana', tab: 'hoy' }];
-  render();
+async function guardarClave(s) {
+  if (s.guardando) return;
+  s.guardando = true;
+  try {
+    var huella = await crearHuella(s.secreto1);
+    seguridad.tipoClave = s.tipo;
+    seguridad.sal = huella.sal;
+    seguridad.hash = huella.hash;
+    if (s.tipo === 'PIN') seguridad.largoPin = s.secreto1.length;
+    if (s.origen !== '02') seguridad.modo = 'CLAVE_PROPIA';
+    if (configAcceso) configAcceso.modo = 'CLAVE_PROPIA';
+    limpiarFallos();
+    guardar();
+    mostrarToast('Listo, tu clave quedó guardada.');
+    var idxv = s.origen === '02' ? buscarEnPila('configura') : s.origen === '16' ? buscarEnPila('seguridad') : -1;
+    pila = idxv >= 0 ? pila.slice(0, idxv + 1) : [{ v: 'pestana', tab: 'hoy' }];
+    render();
+  } catch (e) {
+    s.guardando = false;
+    s.err = 'No se pudo guardar la clave. Inténtalo de nuevo.';
+    render();
+  }
 }
 function accionPin18(s, d) {
+  if (s.guardando) return;
   if (s.paso === 1) {
     if (s.pin.length >= 6) return;
     s.pin += d; s.err = null;
@@ -3202,7 +3449,7 @@ function accionPin18(s, d) {
     if (s.pin.length >= s.secreto1.length) return;
     s.pin += d; s.err = null;
     if (s.pin.length === s.secreto1.length) {
-      if (s.pin === s.secreto1) guardarClaveDemo(s);
+      if (s.pin === s.secreto1) guardarClave(s);
       else fallarNoCoinciden18(s);
     } else render();
   }
@@ -3225,7 +3472,7 @@ function bindCrearClave(s) {
           render();
         } else {
           if (pts.length < 4) { s.err = 'Une al menos 4 puntos.'; render(); return; }
-          if (codPatron(pts) === s.secreto1) guardarClaveDemo(s);
+          if (codPatron(pts) === s.secreto1) guardarClave(s);
           else fallarNoCoinciden18(s);
         }
       }
@@ -3238,7 +3485,7 @@ function bindCrearClave(s) {
       var v = inp.value.replace(/\s/g, '');
       if (inp.value !== v) inp.value = v;
       s.pass = v;
-      s.err = (v && !esContrasenaValidaDemo(v)) ? 'Usa letras y números, mínimo 6.' : null;
+      s.err = (v && !esContrasenaValida(v)) ? 'Usa letras y números, mínimo 6.' : null;
       var campo = document.getElementById('campo_passCrear');
       if (campo) campo.classList.toggle('error', !!s.err);
       var msg = document.querySelector('.msg-claro');
@@ -3247,9 +3494,9 @@ function bindCrearClave(s) {
         msg.classList.toggle('izq', s.err === 'Usa letras y números, mínimo 6.');
       }
       var btn = document.querySelector('[data-act="crear-continuar"]');
-      if (btn) btn.disabled = !esContrasenaValidaDemo(v);
+      if (btn) btn.disabled = !esContrasenaValida(v);
     });
-    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter' && esContrasenaValidaDemo(s.pass)) accionContinuar18(s); });
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter' && esContrasenaValida(s.pass)) accionContinuar18(s); });
     var ojo = document.getElementById('ojo_passCrear');
     if (ojo) ojo.addEventListener('click', function () {
       s.ver = !s.ver;
@@ -3265,50 +3512,224 @@ function refrescarMsgClave(s) {
 }
 function accionContinuar18(s) {
   if (s.tipo === 'PIN') {
-    if (s.paso === 1 && esPinValidoDemo(s.pin)) { s.paso = 2; s.secreto1 = s.pin; s.pin = ''; s.err = null; render(); }
+    if (s.paso === 1 && esPinValido(s.pin)) { s.paso = 2; s.secreto1 = s.pin; s.pin = ''; s.err = null; render(); }
   } else if (s.tipo === 'PATRON') {
     if (s.paso === 1 && s.patron.length >= 4) { s.paso = 2; s.secreto1 = codPatron(s.patron); s.patron = []; s.err = null; render(); }
   } else {
-    if (!esContrasenaValidaDemo(s.pass)) return;
+    if (!esContrasenaValida(s.pass)) return;
     if (s.paso === 1) { s.paso = 2; s.secreto1 = s.pass; s.pass = ''; s.err = null; render(); }
-    else if (s.pass === s.secreto1) guardarClaveDemo(s);
+    else if (s.pass === s.secreto1) guardarClave(s);
     else fallarNoCoinciden18(s);
   }
 }
 
-/* ========================= vista avances ========================= */
-var vDemo = document.getElementById('vistaDemo'), vAv = document.getElementById('vistaAvances');
-document.getElementById('btnAvances').addEventListener('click', function () {
-  vDemo.hidden = true; vAv.hidden = false;
-  document.body.classList.remove('en-demo');
-  window.scrollTo(0, 0);
-});
-document.getElementById('btnVolverDemo').addEventListener('click', function () {
-  vAv.hidden = true; vDemo.hidden = false;
-  document.body.classList.add('en-demo');
-  window.scrollTo(0, 0);
-  render();
-});
-function volverDemoDesdeAvances() {
-  vAv.hidden = true; vDemo.hidden = false;
-  document.body.classList.add('en-demo');
-  window.scrollTo(0, 0);
+/* ========================= voucher real: PNG 1080 px y PDF 360 pt ========================= */
+function coloresVoucher() {
+  var cs = getComputedStyle(document.documentElement);
+  function v(n, def) { var x = cs.getPropertyValue(n).trim(); return x || def; }
+  return { verde: v('--verde', '#0F5A3C'), verdeClaro: v('--verde-claro', '#E3F0E8'), texto: v('--texto', '#17211C'),
+    sec: v('--texto-sec', '#5A655F'), borde: v('--borde-campo', '#CFCBBF'), rojo: v('--rojo-texto', '#A12B1F'),
+    rojoFondo: v('--rojo-fondo', '#FBE4E1'), superficie: v('--superficie', '#FFFFFF') };
 }
-document.getElementById('btnDemoBienvenida').addEventListener('click', function () {
-  volverDemoDesdeAvances();
-  initConfigAcceso();
-  pila = [{ v: 'pestana', tab: 'hoy' }];
-  irEn({ v: 'bienvenida' });
-});
-document.getElementById('btnDemoBloqueo').addEventListener('click', function () {
-  volverDemoDesdeAvances();
-  resetBloq();
-  pila = [{ v: 'pestana', tab: 'hoy' }];
-  irEn({ v: 'bloqueo' });
-});
+function dibujarVoucher(pago, cl) {
+  var S = 3, W = 1080, M = 48, C = coloresVoucher();
+  var med = document.createElement('canvas'); med.width = W; med.height = 100;
+  var mx = med.getContext('2d');
+  function font(size, weight) { return weight + ' ' + (size * S) + 'px Inter, sans-serif'; }
+  function lineas(txt, size, weight, maxW) {
+    mx.font = font(size, weight);
+    var words = String(txt).split(/\s+/), out = [], cur = '';
+    words.forEach(function (w) {
+      var probe = cur ? cur + ' ' + w : w;
+      if (mx.measureText(probe).width > maxW && cur) { out.push(cur); cur = w; } else cur = probe;
+    });
+    if (cur) out.push(cur);
+    return out;
+  }
+  var ops = [], y = M;
+  function put(txt, x, size, weight, color, align, maxW, lh) {
+    var ls = lineas(txt, size, weight, maxW || (W - 2 * M));
+    ls.forEach(function (ln, i) { ops.push({ t: ln, x: x, y: y + i * (lh || size * S * 1.3), size: size, weight: weight, color: color, align: align || 'left' }); });
+    y += ls.length * (lh || size * S * 1.3);
+    return ls.length;
+  }
+  function dashed() { ops.push({ dash: true, y: y }); y += S * 10; }
+  function fila(et, va, grande, sec) {
+    var lE = lineas(et, 13, 600, W * 0.44), lV = lineas(va, grande ? 16 : 13.5, grande ? 800 : 700, W * 0.5);
+    var n = Math.max(lE.length, lV.length), lh = 13 * S * 1.35;
+    lE.forEach(function (ln, i) { ops.push({ t: ln, x: M, y: y + i * lh, size: 13, weight: 600, color: C.sec, align: 'left' }); });
+    lV.forEach(function (ln, i) { ops.push({ t: ln, x: W - M, y: y + i * lh, size: grande ? 16 : 13.5, weight: grande ? 800 : 700, color: sec ? C.sec : C.texto, align: 'right' }); });
+    y += n * lh + S * 6;
+  }
+  // cabecera
+  var lTit = lineas('COMPROBANTE DE PAGO', 12.5, 800, W * 0.5);
+  lTit.forEach(function (ln, i) { ops.push({ t: ln, x: M, y: y + i * 12.5 * S * 1.25, size: 12.5, weight: 800, color: C.texto, align: 'left', ls: 0.04 }); });
+  ops.push({ t: fmtVoucher(pago.voucher), x: W - M, y: y, size: 18, weight: 800, color: C.texto, align: 'right' });
+  var fh = fechaConAnio(pago.fechaHora) + ' · ' + hora12(pago.fechaHora.getHours(), pago.fechaHora.getMinutes());
+  ops.push({ t: fh, x: W - M, y: y + 18 * S * 1.3, size: 11.5, weight: 600, color: C.sec, align: 'right' });
+  y += Math.max(lTit.length * 12.5 * S * 1.25, 18 * S * 1.3 + 11.5 * S * 1.3) + S * 8;
+  if (pago.anulado) {
+    ops.push({ t: 'ANULADO', x: W - M, y: y, size: 12, weight: 800, color: C.rojo, align: 'right', caja: C.rojoFondo });
+    y += 12 * S * 1.6;
+  }
+  dashed();
+  put('Recibido de', M, 13, 600, C.sec);
+  put(cl.nombre + ' ' + cl.apellido, M, 18, 800, C.texto);
+  put('C.I. ' + fmtCedula(cl.cedula), M, 13, 600, C.sec);
+  y += S * 8;
+  // caja verde del monto
+  var lMonto = ['Monto pagado', fmtM(pago.montoCent)];
+  var lCuota = lineas(pago.textoCuota, 13, 700, W * 0.34);
+  var cajaH = S * 14 + 13 * S * 1.3 + 26 * S * 1.2 + S * 14;
+  ops.push({ caja: C.verdeClaro, x: M, y: y, w: W - 2 * M, h: cajaH, r: 14 * S });
+  ops.push({ t: 'Monto pagado', x: M + S * 14, y: y + S * 14, size: 13, weight: 700, color: C.verde, align: 'left' });
+  ops.push({ t: fmtM(pago.montoCent), x: M + S * 14, y: y + S * 14 + 13 * S * 1.3, size: 26, weight: 800, color: C.verde, align: 'left' });
+  lCuota.forEach(function (ln, i) { ops.push({ t: ln, x: W - M - S * 14, y: y + S * 14 + i * 13 * S * 1.3, size: 13, weight: 700, color: C.verde, align: 'right' }); });
+  y += cajaH + S * 12;
+  fila('Método', pago.metodo);
+  if (pago.referencia) fila('Referencia', refMostrar(pago.referencia));
+  if (pago.montoBsCent != null) fila('Pagó en bolívares', fmtBs(pago.montoBsCent));
+  if (pago.tasaCent != null) fila(pago.tasaEtiqueta || 'Tasa', fmtTasa(pago.tasaCent), false, true);
+  dashed();
+  fila('Pagado hasta hoy', fmtM(pago.pagadoHastaCent));
+  fila('Saldo restante', fmtM(pago.saldoRestanteCent), true);
+  if (pago.saldoRestanteBsCent != null) fila('En bolívares (' + (pago.saldoTasaEtiqueta || '') + ')', fmtBs(pago.saldoRestanteBsCent), false, true);
+  fila('Próxima cuota', pago.proximaFecha ? (fechaCorta(pago.proximaFecha) + ' · ' + fmtM(pago.proximaMontoCent)) : 'Deuda pagada por completo');
+  y += S * 6;
+  put('Gracias por su pago.', W / 2, 13, 600, C.sec, 'center');
+  y += M;
+  var canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = Math.ceil(y);
+  var ctx = canvas.getContext('2d');
+  ctx.fillStyle = C.superficie; ctx.fillRect(0, 0, W, canvas.height);
+  ctx.textBaseline = 'top';
+  ops.forEach(function (o) {
+    if (o.dash) {
+      ctx.strokeStyle = C.borde; ctx.lineWidth = S; ctx.setLineDash([6, 6]);
+      ctx.beginPath(); ctx.moveTo(M, o.y); ctx.lineTo(W - M, o.y); ctx.stroke(); ctx.setLineDash([]);
+      return;
+    }
+    if (o.caja && o.w) {
+      ctx.fillStyle = o.caja;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(o.x, o.y, o.w, o.h, o.r); else ctx.rect(o.x, o.y, o.w, o.h);
+      ctx.fill();
+      return;
+    }
+    ctx.font = font(o.size, o.weight);
+    ctx.fillStyle = o.color;
+    ctx.textAlign = o.align;
+    if (o.ls) {
+      // letter-spacing manual para el rótulo
+      var chars = o.t.split(''), total = 0;
+      chars.forEach(function (ch) { total += ctx.measureText(ch).width + o.size * S * o.ls; });
+      var xx = o.align === 'right' ? o.x - total : o.align === 'center' ? o.x - total / 2 : o.x;
+      ctx.textAlign = 'left';
+      chars.forEach(function (ch) { ctx.fillText(ch, xx, o.y); xx += ctx.measureText(ch).width + o.size * S * o.ls; });
+      return;
+    }
+    if (o.caja && !o.w) {
+      var tw = ctx.measureText(o.t).width;
+      var bx = o.align === 'right' ? o.x - tw - S * 8 : o.x - S * 8;
+      ctx.fillStyle = o.caja; ctx.fillRect(bx, o.y - S * 4, tw + S * 16, o.size * S * 1.5);
+      ctx.fillStyle = o.color;
+    }
+    ctx.fillText(o.t, o.x, o.y);
+  });
+  return canvas;
+}
+function pdfDeImagen(canvas) {
+  var dataUrl = canvas.toDataURL('image/jpeg', 0.95);
+  var bin = atob(dataUrl.split(',')[1]);
+  var wPt = 360, hPt = canvas.height / 3;
+  var content = 'q ' + wPt + ' 0 0 ' + hPt + ' 0 0 cm /Im1 Do Q';
+  var objs = [];
+  objs[1] = '<< /Type /Catalog /Pages 2 0 R >>';
+  objs[2] = '<< /Type /Pages /Kids [3 0 R] /Count 1 >>';
+  objs[3] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + wPt + ' ' + hPt + '] /Resources << /XObject << /Im1 4 0 R >> >> /Contents 5 0 R >>';
+  objs[4] = '<< /Type /XObject /Subtype /Image /Width ' + canvas.width + ' /Height ' + canvas.height + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + bin.length + ' >>\nstream\n' + bin + '\nendstream';
+  objs[5] = '<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream';
+  var pdf = '%PDF-1.4\n';
+  var offsets = [0];
+  for (var i = 1; i <= 5; i++) { offsets[i] = pdf.length; pdf += i + ' 0 obj\n' + objs[i] + '\nendobj\n'; }
+  var xref = pdf.length;
+  pdf += 'xref\n0 6\n0000000000 65535 f \n';
+  for (var j = 1; j <= 5; j++) pdf += String(offsets[j]).padStart(10, '0') + ' 00000 n \n';
+  pdf += 'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF';
+  var u8 = new Uint8Array(pdf.length);
+  for (var k = 0; k < pdf.length; k++) u8[k] = pdf.charCodeAt(k) & 0xff;
+  return new Blob([u8], { type: 'application/pdf' });
+}
+async function compartirVoucher(pagoId, modo) {
+  var pago = pagos.find(function (p) { return p.id === pagoId; });
+  var cl = pago ? clientes.find(function (c) { return c.id === pago.clienteId; }) : null;
+  if (!pago || !cl) return;
+  try {
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    var canvas = dibujarVoucher(pago, cl);
+    var nombre = 'voucher-' + String(pago.voucher).padStart(4, '0');
+    var texto = 'Comprobante de pago ' + fmtVoucher(pago.voucher);
+    var archivo;
+    if (modo === 'pdf') archivo = new File([pdfDeImagen(canvas)], nombre + '.pdf', { type: 'application/pdf' });
+    else archivo = await new Promise(function (res) { canvas.toBlob(function (b) { res(new File([b], nombre + '.png', { type: 'image/png' })); }, 'image/png'); });
+    var r = await compartirArchivos([archivo], texto);
+    if (r === 'descargado') mostrarToast(modo === 'pdf' ? 'PDF del comprobante descargado.' : 'Imagen del comprobante descargada.');
+  } catch (e) {
+    mostrarToast('No se pudo generar el comprobante. Inténtalo de nuevo.');
+  }
+}
 
+/* ========================= temporizadores de bloqueo y ciclo de vida ========================= */
+function registrarOculto() { if (!ocultoEn) ocultoEn = Date.now(); }
+window.addEventListener('pagehide', registrarOculto);
+document.addEventListener('visibilitychange', function () {
+  if (document.visibilityState === 'hidden') { registrarOculto(); return; }
+  actualizarHoy();
+  var salio = ocultoEn; ocultoEn = 0;
+  var ext = salidaExterna; salidaExterna = 0;
+  if (!listo || bloqueado || !seguridad.bienvenidaTerminada || !pideBloqueo()) return;
+  if (ext && Date.now() - ext < 120000) return;
+  if (!salio) return;
+  var umbral = seguridad.tiempo === 'UN_MINUTO' ? 60000 : seguridad.tiempo === 'CINCO_MINUTOS' ? 300000 : 0;
+  if (seguridad.tiempo === 'CADA_VEZ' || Date.now() - salio >= umbral) {
+    bloqueado = true; resetBloq(); render();
+  }
+});
+setInterval(actualizarHoy, 60000);
+var pullY = null;
+elPantalla.addEventListener('touchstart', function (e) {
+  var s = pantallaActual();
+  pullY = (elPantalla.scrollTop === 0 && s.v === 'pestana' && s.tab === 'hoy') ? e.touches[0].clientY : null;
+}, { passive: true });
+elPantalla.addEventListener('touchend', function (e) {
+  if (pullY == null) return;
+  var dy = e.changedTouches[0].clientY - pullY; pullY = null;
+  if (dy > 70) descargarTasas(true);
+}, { passive: true });
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
+
+/* ========================= arranque ========================= */
 history.replaceState({ d: 1 }, '');
 render();
+(async function () {
+  try {
+    DB = await abrirDB();
+    var raw = await leerEstadoDB();
+    if (raw) restaurar(raw);
+  } catch (e) {}
+  plataforma = await detectarPlataforma();
+  if (!seguridad.bienvenidaTerminada) {
+    pila = [{ v: 'bienvenida' }];
+  } else {
+    pila = [{ v: 'pestana', tab: 'hoy' }];
+    if (pideBloqueo()) { bloqueado = true; resetBloq(); }
+  }
+  listo = true;
+  render();
+  descargarTasas(false);
+})();
 </script>
 </body>
 </html>

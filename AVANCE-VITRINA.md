@@ -1,7 +1,6 @@
 # Avance · Vitrina navegable
 
-Repo: `E:\APPS\Mi Cartera App\web` (rama `main`). Entrega: `docs/index.html` **v0.8.0** en un solo fichero
-(CSS y JS inline, sin CDN).
+Repo: `E:\APPS\Mi Cartera App\web` (rama `main`). Entrega: `docs/index.html` **v0.9.0** («vitrina real» sin rótulos de demo; CSS y JS inline + fuentes Inter locales, `manifest.webmanifest`, `sw.js` e íconos locales, sin CDN).
 
 ## Estado
 
@@ -34,10 +33,14 @@ Repo: `E:\APPS\Mi Cartera App\web` (rama `main`). Entrega: `docs/index.html` **v
   - Controles de demo (etiquetados, no están en la app): `Probar bloqueo` e interruptor `Bloqueo del teléfono activo` dentro de 16, `Salir (demo)` en 03/01/02 y dos botones en la vista Avances para ver 01→02 y 03. Clave de demo documentada en Avances: **PIN 2468** (solo memoria, nunca un secreto real).
   - Vista **Avances** y pie actualizados a `v0.8.0` (etapa 7 completada con sus 52 pruebas y auditoría 12/12; etapa 8 · PDF y respaldo siguiente).
   - Verificación: `herramientas/navegador/probar-seguridad.mjs` (77 pasos, 26 capturas `seg-*.png`, 0 errores de consola, log `probar-seguridad.log`) y `regresion-v080.mjs` (flujos de etapas 2-6 verdes, 0 errores, log `regresion-v080.log`).
+- [x] **v0.9.0 (Refactor «vitrina real», 2026-12-22, DECISIONES 33)**:
+  - Demolición total del modo demo: eliminados banner superior, botón/vista `Avances`, pie de versión, marco de teléfono y tarjeta `CONTROLES DE LA DEMO` en 16; barrido global de cadenas prohibidas = 0.
+  - Layout real a pantalla completa (`100dvh`, `viewport-fit=cover`, `safe-area-inset-*`) en móvil ≤500px y contenedor limpio de `430px` en escritorio, solo tema claro, `theme-color` dinámico (`#F4F3EE` / `#0F5A3C` en 03 y 16v).
+  - Persistencia real en IndexedDB (arranque limpio con 0 deudores en `01 Bienvenida`, fechas restauradas correctamente y todo sobrevive a recargas) y capa de plataforma aislada en JS (`storage` / `http` / `share` / `security` / `notifications`) con hooks comentados para Capacitor (sin instalarlo; la app final sigue siendo Android nativa).
+  - Seguridad real en navegador: `PBKDF2-SHA256` (`crypto.subtle`, 100.000 iteraciones, sal 16 B Base64, nunca la clave en claro), esperas progresivas persistidas (5 fallos → 30 s..300 s bajando cada segundo), temporizadores con `visibilitychange`/`pagehide` y excepción de 2 min al abrir WhatsApp/compartir/selectores, WebAuthn cuando existe y clave propia siempre utilizable.
+  - Fidelidad visual B4 y correcciones pantalla por pantalla: Inter local en 5 pesos (`web/docs/assets/`), `tnum`, sin sombras en tarjetas, montos con `\u00A0` y reducción hasta 11px sin ellipsis, `+ Nuevo deudor` mantenido en el encabezado de Hoy (DECISIONES 31), botones de fila de Hoy en 1 línea, cabecera y chips full-bleed de Deudores 05, etiqueta de tasa y botón fijo al pie en 06, `Tasa de la deuda` en 1 línea en 07, `BottomSheet` reutilizable en 08/10/21 (cierre tocando fuera, swipe, Escape, atrás y `Cancelar`), WhatsApp real por `wa.me` con normalización B9, comprobantes PNG 1080px y PDF 360pt reales en cliente, tasas reales por fetch (B8) con timeout de 10 s, `manifest.webmanifest` y Service Worker `sw.js` offline.
+  - Verificación: `herramientas/navegador/probar-real-v090.mjs` (38 checks, 0 errores de consola, capturas `v090-*.png`) y `herramientas/navegador/regresion-v090.mjs` (11 checks, 0 errores de consola).
 
-## Datos de ejemplo fijados (hoy de la demo = lun 7 dic 2026)
+## Arranque de la versión v0.9.0
 
-- Luis Torres · quincenal · 6 cuotas de $ 45,00 (total $ 270,00) · cuotas 1–2 pagadas (vouchers `N.º 0001` y `N.º 0002` de oct/nov 2026, `Efectivo en dólares`) · cuota 3 atrasada (vence vie 27 nov, 10 días) · debe $ 180,00 · atrasado.
-- María Pérez · semanal · 8 cuotas de $ 40,00 (total $ 320,00) · cuota 1 HOY (lun 7 dic) · debe $ 320,00.
-- Pedro Martínez · mensual · 6 cuotas de $ 75,00 (total $ 450,00) · cuota 1 próxima (mié 10 dic) · debe $ 450,00 · al día.
-- `Cobrado en diciembre` arranca en `$ 0,00` (`0 pagos`) porque los pagos históricos de Luis son de octubre y noviembre; cada nuevo pago registrado en diciembre actualiza el contador al instante.
+- Desde `v0.9.0` no se cargan datos ficticios al abrir: un navegador limpio arranca en `01 Bienvenida` con `0` deudores y guarda todos los cambios de forma persistente en IndexedDB.
