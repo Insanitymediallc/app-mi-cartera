@@ -615,8 +615,27 @@
   .seg-14 button.activo { background: #FFFFFF; color: #17211C; font-weight: 700; box-shadow: 0 1px 2px rgba(23,33,28,0.08); }
   .seg-14.apagado { opacity: 0.4; }
   .fila-btns-pdf { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
-  .btn-sec-pdf { min-height: 48px; border-radius: 14px; background: #FFFFFF; border: 1.5px solid #CFCBBF; color: #17211C; font-size: 14px; font-weight: 700; padding: 6px 8px; text-align: center; line-height: 1.25; display: flex; align-items: center; justify-content: center; }
+  .btn-sec-pdf { min-height: 48px; border-radius: 14px; background: #FFFFFF; border: 1.5px solid #CFCBBF; color: #17211C; font-size: 15px; font-weight: 600; padding: 4px 8px; text-align: center; line-height: 1.25; display: flex; align-items: center; justify-content: center; }
   .btn-sec-pdf:disabled { opacity: 0.4; }
+  /* Etapa 10: Exportar datos (28) */
+  .exp-sec-tit { margin-top: 18px; font-size: 17px; font-weight: 700; color: #17211C; }
+  .exp-fila { width: 100%; padding: 14px 16px; display: flex; align-items: center; gap: 14px; text-align: left; }
+  .exp-fila + .exp-fila { border-top: 1px solid #EEEBE2; }
+  .exp-fila.no-disp { cursor: default; }
+  .exp-check { flex: none; width: 24px; height: 24px; border-radius: 7px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; }
+  .exp-check.on { background: #0F5A3C; color: #FFFFFF; }
+  .exp-check.off { background: #FFFFFF; border: 2px solid #B9B5A8; }
+  .exp-check.no-disp { background: #EEEBE2; border: 2px solid #CFCBBF; }
+  .exp-fila .tit { font-size: 16.5px; font-weight: 700; color: #17211C; }
+  .exp-fila.no-disp .tit { color: #5A655F; }
+  .exp-fila .sub { margin-top: 2px; font-size: 13px; font-weight: 600; color: #5A655F; line-height: 1.35; }
+  .exp-formatos { margin-top: 10px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .exp-fmt-card { background: #FFFFFF; border: 1px solid #E3E0D6; border-radius: 14px; padding: 12px; text-align: left; display: flex; flex-direction: column; }
+  .exp-fmt-card.elegido { background: #E3F0E8; border: 2px solid #0F5A3C; }
+  .exp-fmt-card .tit { font-size: 17px; font-weight: 800; color: #17211C; }
+  .exp-fmt-card .desc { margin-top: 6px; font-size: 12.5px; font-weight: 600; color: #5A655F; line-height: 1.35; }
+  .exp-fmt-card.elegido .desc { color: #17211C; }
+  .exp-nota-csv { margin-top: 12px; font-size: 13px; font-weight: 600; color: #5A655F; line-height: 1.4; }
   /* Etapa 9: Ficha multi-préstamo, Nuevo préstamo (29) y Reportes (23-27) */
   .chip-estado.perdido { background: #FBE4E1; color: #A12B1F; border: 1px solid #EBB3AB; }
   .chip-estado.activo { background: #E3F0E8; color: #0F5A3C; border: 1px solid #BFD9C8; }
@@ -861,11 +880,13 @@ var periodoReportes = 'ESTE_MES';
 var alertasCfg = { cobro: true, hora: 8, min: 0, atrasados: true, sonido: 'sonido de notificación del teléfono' };
 var respaldoCfg = { ultimoFecha: null, recordatorio: true };
 var pdfCfg = { soloConDeuda: true, historial: true, cuotas: true };
+var exportarCfg = { formato: 'EXCEL', resumen: true, clientes: true, prestamos: true, pagos: true, cuotas: false };
 var respaldoPendiente = null;
 var respaldoDesde13 = false;
 var respaldoOcupado = false;
 var pdfOcupado = false;
 var estadoCuentaOcupado = false;
+var exportarOcupado = false;
 var seguridad = {
   bienvenidaTerminada: false,
   modo: null,
@@ -935,7 +956,7 @@ function escribirEstadoDB(json) {
 function fotoEstado() {
   return { clientes: clientes, pagos: pagos, seq: seq, seqPago: seqPago, siguienteVoucher: siguienteVoucher,
     whatsappNoPago: whatsappNoPago, periodoReportes: periodoReportes, alertasCfg: alertasCfg, respaldoCfg: respaldoCfg, pdfCfg: pdfCfg,
-    seguridad: seguridad, tasas: tasas, plantillasWa: plantillasWa };
+    exportarCfg: exportarCfg, seguridad: seguridad, tasas: tasas, plantillasWa: plantillasWa };
 }
 function guardar() {
   try {
@@ -956,6 +977,7 @@ function restaurar(json) {
   if (o.alertasCfg) alertasCfg = Object.assign(alertasCfg, o.alertasCfg);
   if (o.respaldoCfg) respaldoCfg = Object.assign(respaldoCfg, o.respaldoCfg);
   if (o.pdfCfg) pdfCfg = Object.assign(pdfCfg, o.pdfCfg);
+  if (o.exportarCfg) exportarCfg = Object.assign(exportarCfg, o.exportarCfg);
   if (o.seguridad) seguridad = Object.assign(seguridad, o.seguridad);
   if (o.tasas) { tasas = Object.assign(tasas, o.tasas); tasas.horas = Object.assign({ dolarBcv: null, euroBcv: null, usdt: null }, o.tasas.horas || {}); tasas.actualizando = false; }
   if (o.plantillasWa) plantillasWa = Object.assign(plantillasWa, o.plantillasWa);
@@ -1524,12 +1546,13 @@ function render() {
         return '<button class="item' + (a ? ' activo' : '') + '" data-act="pestana" data-tab="' + it[0] + '"' + (a ? ' aria-current="page"' : '') + '>' + it[2] + it[1] + '</button>';
       }).join('');
   }
-  elPieAccion.hidden = !(s.v === 'pago' || s.v === 'form' || s.v === 'pdf' || s.v === 'nuevo-prestamo');
-  elPieAccion.classList.toggle('sin-borde', s.v === 'form' || s.v === 'pdf' || s.v === 'nuevo-prestamo');
+  elPieAccion.hidden = !(s.v === 'pago' || s.v === 'form' || s.v === 'pdf' || s.v === 'nuevo-prestamo' || s.v === 'exportar');
+  elPieAccion.classList.toggle('sin-borde', s.v === 'form' || s.v === 'pdf' || s.v === 'nuevo-prestamo' || s.v === 'exportar');
   if (s.v === 'pago') elPieAccion.innerHTML = '<button class="boton-principal" id="btnGuardarPago" data-act="guardar-pago">Guardar y crear voucher</button>';
   if (s.v === 'form') elPieAccion.innerHTML = '<button class="boton-principal" id="btnGuardarForm" data-act="guardar">' + (s.id != null ? 'Guardar cambios' : 'Guardar deudor') + '</button>';
   if (s.v === 'nuevo-prestamo') elPieAccion.innerHTML = '<button class="boton-principal" id="btnGuardarNuevoPrestamo" data-act="guardar-nuevo-prestamo">Guardar préstamo</button>';
   if (s.v === 'pdf') elPieAccion.innerHTML = renderPiePdf14();
+  if (s.v === 'exportar') elPieAccion.innerHTML = renderPieExportar28();
 
   var h;
   if (s.v === 'pestana') h = s.tab === 'hoy' ? renderHoy() : s.tab === 'reportes' ? renderReportes() : s.tab === 'ajustes' ? renderAjustes() : renderDeudores();
@@ -1546,6 +1569,7 @@ function render() {
   else if (s.v === 'progreso') h = renderProgreso25(s);
   else if (s.v === 'categorias') h = renderCategorias26(s);
   else if (s.v === 'prestamos') h = renderPrestamos27(s);
+  else if (s.v === 'exportar') h = renderExportar28();
   else if (s.v === 'pago') h = renderRegistrarPago(s);
   else if (s.v === 'voucher') h = renderVoucher(s);
   else if (s.v === 'tasas') h = renderTasas();
@@ -1564,11 +1588,19 @@ function render() {
   else h = renderForm(s);
 
   elPantalla.classList.toggle('verde-pantalla', s.v === 'verificar');
-  elPantalla.innerHTML = h;
-  elPantalla.scrollTop = 0;
-  ponerThemeColor(s.v === 'verificar');
   var foco = s.v + '|' + (s.tab || '') + '|' + (s.id || '') + '|' + (s.pagoId || '') + '|' + (s.titulo || '');
-  if (s.v !== 'pestana' && foco !== ultimaFoco) elPantalla.focus({ preventScroll: true });
+  var mismoFoco = foco === ultimaFoco;
+  var prevScrollExp = (mismoFoco && s.v === 'exportar') ? elPantalla.scrollTop : null;
+  var prevChipsEl = (mismoFoco && (s.v === 'exportar' || (esPestana && s.tab === 'reportes'))) ? elPantalla.querySelector('.rep-chips') : null;
+  var prevChipsLeft = prevChipsEl ? prevChipsEl.scrollLeft : null;
+  elPantalla.innerHTML = h;
+  elPantalla.scrollTop = prevScrollExp != null ? prevScrollExp : 0;
+  if (prevChipsLeft != null) {
+    var nuevoChipsEl = elPantalla.querySelector('.rep-chips');
+    if (nuevoChipsEl) nuevoChipsEl.scrollLeft = prevChipsLeft;
+  }
+  ponerThemeColor(s.v === 'verificar');
+  if (s.v !== 'pestana' && !mismoFoco) elPantalla.focus({ preventScroll: true });
   ultimaFoco = foco;
   if (esPestana && s.tab === 'deudores') bindBuscar();
   if (s.v === 'form' || s.v === 'nuevo-prestamo') bindForm(s);
@@ -1579,6 +1611,7 @@ function render() {
   if (s.v === 'configura') bindConfigura();
   if (s.v === 'crear-clave') bindCrearClave(s);
   if (s.v === 'verificar') bindBloqueo(s);
+  if (s.v === 'exportar') bindExportar28(s);
   ajustarMontos();
 }
 /* ========================= Etapa 9: Reportes (23 a 27) ========================= */
@@ -1957,6 +1990,888 @@ function renderPrestamos27(s) {
           '<span style="color:#5A655F;font-weight:600;">' + sinCortes(x.pct + ' % pagado') + '</span></div>' +
           '<div class="pres-barra"><div class="pres-barra-fill' + (x.est === 'PERDIDO' ? ' perdido' : '') + '" style="width:' + x.pct + '%;"></div></div></button>';
       }).join('')) + '</div>';
+}
+
+/* ========================= Etapa 10: Exportar datos (28) + PDF reporte + Excel (.xlsx) + CSV ========================= */
+var TABLAS_EXP = [
+  ['RESUMEN', 'resumen', 'Resumen del negocio'],
+  ['CLIENTES', 'clientes', 'Clientes'],
+  ['PRESTAMOS', 'prestamos', 'Préstamos'],
+  ['PAGOS', 'pagos', 'Pagos'],
+  ['CUOTAS', 'cuotas', 'Cuotas']
+];
+function claveTablaExportarW(t) {
+  var it = TABLAS_EXP.find(function (x) { return x[0] === t; });
+  return it ? it[1] : 'resumen';
+}
+function formatoPermiteTablaW(fmt, t) {
+  if (fmt === 'PDF') return t === 'RESUMEN' || t === 'CLIENTES';
+  if (fmt === 'CSV') return t !== 'RESUMEN';
+  return true;
+}
+function notaTablaNoDispW(fmt, t) {
+  if (fmt === 'PDF' && (t === 'PRESTAMOS' || t === 'PAGOS' || t === 'CUOTAS')) return 'Solo en Excel o CSV';
+  if (fmt === 'CSV' && t === 'RESUMEN') return 'Solo en PDF o Excel';
+  return null;
+}
+function tablasEfectivasExportarW() {
+  return TABLAS_EXP.map(function (x) { return x[0]; }).filter(function (t) {
+    return formatoPermiteTablaW(exportarCfg.formato, t) && !!exportarCfg[claveTablaExportarW(t)];
+  });
+}
+function conteosExportarW(periodo) {
+  var todosP = todosLosPrestamosW();
+  var pIds = {};
+  todosP.forEach(function (it) { pIds[it.p.id] = true; });
+  var cIds = {};
+  clientes.forEach(function (c) { cIds[c.id] = true; });
+  var cantPrest = todosP.filter(function (it) { return enPeriodoW(it.p.fecha, periodo); }).length;
+  var cantPagos = pagos.filter(function (pg) { return cIds[pg.clienteId] && enPeriodoW(pg.fechaHora, periodo); }).length;
+  var cantCuotas = 0;
+  todosP.forEach(function (it) {
+    it.p.cuotas.forEach(function (q) { if (enPeriodoW(q.fecha, periodo)) cantCuotas++; });
+  });
+  return { clientes: clientes.length, prestamos: cantPrest, pagos: cantPagos, cuotas: cantCuotas };
+}
+function subtituloCasillaExportarW(t, cnt) {
+  if (t === 'RESUMEN') return 'Capital, ganancia, cobros y categorías';
+  if (t === 'CLIENTES') return cantTxt(cnt.clientes, 'cliente', 'clientes') + ' con su categoría';
+  if (t === 'PRESTAMOS') return cantTxt(cnt.prestamos, 'préstamo', 'préstamos') + ' con capital y ganancia';
+  if (t === 'PAGOS') return cantTxt(cnt.pagos, 'pago', 'pagos') + ' con voucher, método y tasa';
+  return cantTxt(cnt.cuotas, 'cuota', 'cuotas') + ' con su fecha y estado';
+}
+function renderExportar28() {
+  var cnt = conteosExportarW(periodoReportes);
+  var fmt = exportarCfg.formato;
+  return '<div class="encabezado-interno"><button class="volver" data-act="atras" aria-label="Volver">' + ICON.back + '</button>Exportar datos</div>' +
+    '<div class="exp-sec-tit" style="margin-top:14px;">Qué quieres exportar</div>' +
+    '<div class="tarjeta" style="padding:0;margin-top:10px;">' +
+    TABLAS_EXP.map(function (it) {
+      var cod = it[0], k = it[1], tit = it[2];
+      var perm = formatoPermiteTablaW(fmt, cod);
+      var nota = notaTablaNoDispW(fmt, cod);
+      var on = perm && !!exportarCfg[k];
+      var sub = sinCortes(nota || subtituloCasillaExportarW(cod, cnt));
+      if (!perm) {
+        return '<div class="exp-fila no-disp" aria-disabled="true">' +
+          '<span class="exp-check no-disp" aria-hidden="true"></span>' +
+          '<span style="flex:1;min-width:0;"><div class="tit">' + esc(tit) + '</div><div class="sub">' + esc(sub) + '</div></span></div>';
+      }
+      return '<button type="button" class="exp-fila" data-act="exp-casilla" data-tabla="' + cod + '" role="checkbox" aria-checked="' + on + '"' + (exportarOcupado ? ' disabled' : '') + '>' +
+        '<span class="exp-check ' + (on ? 'on' : 'off') + '" aria-hidden="true">' + (on ? ICON.check : '') + '</span>' +
+        '<span style="flex:1;min-width:0;"><div class="tit">' + esc(tit) + '</div><div class="sub">' + esc(sub) + '</div></span></button>';
+    }).join('') +
+    '</div>' +
+    '<div class="exp-sec-tit">De qué fechas</div>' +
+    renderChipsPeriodoW() +
+    '<div class="exp-sec-tit" style="margin-top:8px;">En qué formato</div>' +
+    '<div class="exp-formatos" role="radiogroup" aria-label="Formato">' +
+      [['PDF', 'PDF', 'Para leer o imprimir'],
+       ['EXCEL', 'Excel', 'Archivo .xlsx con una hoja por tabla'],
+       ['CSV', 'CSV', 'Para otros programas. Abre en Excel']].map(function (f) {
+        var el = fmt === f[0];
+        return '<button type="button" class="exp-fmt-card' + (el ? ' elegido' : '') + '" data-act="exp-formato" data-fmt="' + f[0] + '" role="radio" aria-checked="' + el + '"' + (exportarOcupado ? ' disabled' : '') + '>' +
+          '<div class="tit">' + esc(f[1]) + '</div><div class="desc">' + esc(f[2]) + '</div></button>';
+      }).join('') +
+    '</div>' +
+    '<div class="exp-nota-csv">El CSV va separado por punto y coma, con acentos y decimales con coma: abre bien en Excel en español.</div>';
+}
+function renderPieExportar28() {
+  var des = (exportarOcupado || tablasEfectivasExportarW().length === 0) ? ' disabled' : '';
+  return '<button class="boton-principal" data-act="exp-compartir"' + des + '>Compartir</button>' +
+    '<div class="fila-btns-pdf">' +
+      '<button class="btn-sec-pdf" data-act="exp-guardar"' + des + '>Guardar en el teléfono</button>' +
+      '<button class="btn-sec-pdf" data-act="exp-correo"' + des + '>Enviar por correo</button>' +
+    '</div>';
+}
+function bindExportar28(s) {
+  if (s.chipCentrado) return;
+  var cont = elPantalla.querySelector('.rep-chips');
+  var sel = cont ? cont.querySelector('.chip-filtro.elegido') : null;
+  if (!cont || !sel) return;
+  var izq = sel.offsetLeft - cont.offsetLeft;
+  var der = izq + sel.offsetWidth;
+  if (der > cont.scrollLeft + cont.clientWidth) {
+    cont.scrollLeft = der - cont.clientWidth + 20;
+  } else if (izq < cont.scrollLeft) {
+    cont.scrollLeft = Math.max(0, izq - 20);
+  }
+  s.chipCentrado = true;
+}
+
+function primerPrestamoFechaW() {
+  var minF = null;
+  todosLosPrestamosW().forEach(function (it) {
+    var f = it.p.fecha instanceof Date ? it.p.fecha : new Date(it.p.fecha);
+    if (!minF || f.getTime() < minF.getTime()) minF = f;
+  });
+  return minF;
+}
+function textoPeriodoExcelW(periodo) {
+  var y = HOY.getFullYear(), m = HOY.getMonth(), d = HOY.getDate();
+  if (periodo === 'ESTE_MES') {
+    return d === 1 ? ('Este mes (' + fechaConAnio(HOY) + ')') : ('Este mes (1 al ' + d + ' ' + MESES_C[m] + ' ' + y + ')');
+  }
+  if (periodo === 'MES_PASADO') {
+    var uMesPas = new Date(y, m, 0);
+    return 'Mes pasado (1 al ' + uMesPas.getDate() + ' ' + MESES_C[uMesPas.getMonth()] + ' ' + uMesPas.getFullYear() + ')';
+  }
+  if (periodo === 'ESTE_ANIO') {
+    if (m === 0 && d === 1) return 'Este año ' + y + ' (' + fechaConAnio(HOY) + ')';
+    if (m === 0) return 'Este año ' + y + ' (1 al ' + d + ' ' + MESES_C[0] + ' ' + y + ')';
+    return 'Este año ' + y + ' (1 ene al ' + fechaConAnio(HOY) + ')';
+  }
+  var ini = primerPrestamoFechaW() || HOY;
+  return diasEntre(ini, HOY) === 0 ? ('Todo (' + fechaConAnio(HOY) + ')') : ('Todo (' + fechaConAnio(ini) + ' al ' + fechaConAnio(HOY) + ')');
+}
+function textoPeriodoPdfW(periodo) {
+  var y = HOY.getFullYear(), m = HOY.getMonth(), d = HOY.getDate();
+  var mesCap = MESES_L[m].charAt(0).toUpperCase() + MESES_L[m].slice(1);
+  if (periodo === 'ESTE_MES') {
+    return d === 1 ? (mesCap + ' ' + y + ' · ' + fechaConAnio(HOY)) : (mesCap + ' ' + y + ' · del 1 al ' + d + ' ' + MESES_C[m] + ' ' + y);
+  }
+  if (periodo === 'MES_PASADO') {
+    var uMesPas = new Date(y, m, 0);
+    var mpCap = MESES_L[uMesPas.getMonth()].charAt(0).toUpperCase() + MESES_L[uMesPas.getMonth()].slice(1);
+    return mpCap + ' ' + uMesPas.getFullYear() + ' · del 1 al ' + uMesPas.getDate() + ' ' + MESES_C[uMesPas.getMonth()] + ' ' + uMesPas.getFullYear();
+  }
+  if (periodo === 'ESTE_ANIO') {
+    if (m === 0 && d === 1) return 'Año ' + y + ' · ' + fechaConAnio(HOY);
+    if (m === 0) return 'Año ' + y + ' · del 1 al ' + d + ' ' + MESES_C[0] + ' ' + y;
+    return 'Año ' + y + ' · del 1 ene al ' + fechaConAnio(HOY);
+  }
+  var ini = primerPrestamoFechaW() || HOY;
+  return diasEntre(ini, HOY) === 0 ? ('Todo · ' + fechaConAnio(HOY)) : ('Todo · del ' + fechaConAnio(ini) + ' al ' + fechaConAnio(HOY));
+}
+function calcularPaganATiempoAnioActualNumW() {
+  var evalAnio = 0, aTiempo = 0;
+  todosLosPrestamosW().forEach(function (it) {
+    it.p.cuotas.forEach(function (q, idx) {
+      var orig = addPeriodos(it.p.fechaPrimera, idx, it.p.plan);
+      if (orig.getFullYear() !== HOY.getFullYear()) return;
+      var lim = masDias(orig, 3);
+      if (diasEntre(lim, HOY) > 0) {
+        evalAnio++;
+        if (q.pagadaEn && diasEntre(q.pagadaEn, lim) >= 0) aTiempo++;
+      }
+    });
+  });
+  return evalAnio > 0 ? Math.round(aTiempo * 100 / evalAnio) : null;
+}
+function compararClienteApellidoW(a, b) {
+  var ca = (a.apellido + ', ' + a.nombre).localeCompare(b.apellido + ', ' + b.nombre, 'es', { sensitivity: 'base' });
+  if (ca !== 0) return ca;
+  var cn = a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' });
+  if (cn !== 0) return cn;
+  return a.id - b.id;
+}
+function textoCuotaCortoDePagoW(pg, p) {
+  if (pg.textoCuotaCorto) return pg.textoCuotaCorto;
+  var totalQ = p && p.cuotas ? p.cuotas.length : 1;
+  var ns = (pg.aplicaciones || []).map(function (a) { return a.cuotaN; }).sort(function (a, b) { return a - b; });
+  var esAbono = /abono/i.test(pg.textoCuota || '');
+  if (!ns.length) return (pg.textoCuota || '').replace(/^Cuotas?\s+/i, '').replace(/^Abono a cuota\s+/i, '');
+  var seguidas = true;
+  for (var i = 1; i < ns.length; i++) if (ns[i] !== ns[i - 1] + 1) { seguidas = false; break; }
+  var cuerpo = ns.length === 1 ? String(ns[0]) : seguidas ? (ns[0] + '–' + ns[ns.length - 1]) : listaNumerosTexto(ns);
+  return cuerpo + ' de ' + totalQ + (esAbono ? ' · abono' : '');
+}
+function quitarControlesExpW(s) {
+  var out = '', str = String(s == null ? '' : s);
+  for (var i = 0; i < str.length; i++) {
+    var c = str.charCodeAt(i);
+    if ((c <= 0x1F && c !== 9 && c !== 10 && c !== 13) || c === 0x7F) continue;
+    out += str[i];
+  }
+  return out;
+}
+function escaparXmlExpW(s) {
+  return quitarControlesExpW(s).replace(/[&<>"]/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+  });
+}
+function entrecomillarCsvW(s) {
+  return /[;"\r\n]/.test(s) ? ('"' + s.replace(/"/g, '""') + '"') : s;
+}
+function fmtTextoCsvW(s) {
+  var p1 = quitarControlesExpW(s);
+  if (!p1) return '';
+  var p2 = /^[=+\-@\t\r]/.test(p1) ? ("'" + p1) : p1;
+  return entrecomillarCsvW(p2);
+}
+function fmtRefCsvW(s) {
+  var p1 = quitarControlesExpW(s);
+  if (!p1) return '';
+  return entrecomillarCsvW('="' + p1 + '"');
+}
+function fmtTelCsvW(telMostrado) {
+  var p1 = quitarControlesExpW(telMostrado);
+  if (!p1) return '';
+  return /^0\d{3}-\d{3} \d{4}$/.test(p1) ? fmtTextoCsvW(p1) : fmtRefCsvW(p1);
+}
+function centavosPunto2W(cent) {
+  var neg = cent < 0;
+  var abs = Math.abs(Math.round(cent));
+  return (neg ? '-' : '') + Math.floor(abs / 100) + '.' + String(abs % 100).padStart(2, '0');
+}
+function diasExcel1899W(f) {
+  var d = f instanceof Date ? f : new Date(f);
+  return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(1899, 11, 30)) / 86400000);
+}
+function fraccionHora16W(h, m) {
+  var tot = BigInt(h * 60 + m);
+  var esc16 = 10000000000000000n;
+  var q = (tot * esc16 + 720n) / 1440n;
+  var s = q.toString().padStart(16, '0');
+  return '0.' + s;
+}
+function colExcelW(idx) {
+  var n = idx + 1, s = '';
+  while (n > 0) {
+    var r = (n - 1) % 26;
+    s = String.fromCharCode(65 + r) + s;
+    n = Math.floor((n - 1) / 26);
+  }
+  return s;
+}
+function construirHojasExportarW(tablas, periodo) {
+  var setT = {};
+  tablas.forEach(function (t) { setT[t] = true; });
+  var todosP = todosLosPrestamosW();
+  var clOrd = clientes.slice().sort(compararClienteApellidoW);
+  var out = [];
+
+  if (setT.RESUMEN) {
+    var ahora = calcularEstadoAhoraW();
+    var res = calcularResumenPeriodoW(periodo);
+    var pagosVivosPer = pagos.filter(function (pg) { return !pg.anulado && enPeriodoW(pg.fechaHora, periodo); });
+    var capRecPer = pagosVivosPer.reduce(function (s, pg) { return s + capitalDePagoW(pg, buscarPrestamoDePagoW(pg)); }, 0);
+    var presPer = todosP.filter(function (it) { return enPeriodoW(it.p.fecha, periodo); }).length;
+    var ctsCat = { BUENO: 0, REGULAR: 0, MALO: 0, NUEVO: 0 };
+    clientes.forEach(function (c) { ctsCat[calcularCategoriaCliente(c).tipo]++; });
+    var paganPct = calcularPaganATiempoAnioActualNumW();
+    out.push({
+      tabla: 'RESUMEN', nombre: 'Resumen', anchos: [30, 38], fijar: false,
+      enc: ['Dato', 'Valor'],
+      filas: [
+        [{ t: 'T', v: 'Período' }, { t: 'T', v: textoPeriodoExcelW(periodo) }],
+        [{ t: 'T', v: 'Emitido' }, { t: 'F', v: HOY }],
+        [{ t: 'T', v: 'Capital en la calle (USD)' }, { t: 'M', v: ahora.capCalle }],
+        [{ t: 'T', v: 'Te deben (USD)' }, { t: 'M', v: ahora.teDeben }],
+        [{ t: 'T', v: 'Te deben (Bs)' }, ahora.teDebenBs != null ? { t: 'M', v: ahora.teDebenBs } : { t: 'V' }],
+        [{ t: 'T', v: 'Total cobrado (USD)' }, { t: 'M', v: res.totalCob }],
+        [{ t: 'T', v: 'Capital recuperado (USD)' }, { t: 'M', v: capRecPer }],
+        [{ t: 'T', v: 'Ganancia cobrada (USD)' }, { t: 'M', v: res.ganCob }],
+        [{ t: 'T', v: 'Intereses (USD)' }, { t: 'M', v: res.intereses }],
+        [{ t: 'T', v: 'Recargos (USD)' }, { t: 'M', v: res.recargos }],
+        [{ t: 'T', v: 'Pérdidas (USD)' }, { t: 'M', v: res.perdidas }],
+        [{ t: 'T', v: 'Resultado (USD)' }, { t: 'M', v: res.resultado }],
+        [{ t: 'T', v: 'Ganancia por cobrar (USD)' }, { t: 'M', v: ahora.ganCobrar }],
+        [{ t: 'T', v: 'Capital prestado (USD)' }, { t: 'M', v: res.capPrest }],
+        [{ t: 'T', v: 'Préstamos' }, { t: 'E', v: presPer }],
+        [{ t: 'T', v: 'Clientes buenos' }, { t: 'E', v: ctsCat.BUENO }],
+        [{ t: 'T', v: 'Clientes regulares' }, { t: 'E', v: ctsCat.REGULAR }],
+        [{ t: 'T', v: 'Clientes malos' }, { t: 'E', v: ctsCat.MALO }],
+        [{ t: 'T', v: 'Clientes nuevos' }, { t: 'E', v: ctsCat.NUEVO }],
+        [{ t: 'T', v: 'Pagan a tiempo (%)' }, paganPct != null ? { t: 'P', v: paganPct * 100 } : { t: 'V' }]
+      ]
+    });
+  }
+
+  if (setT.CLIENTES) {
+    var mapEstCl = { ATRASADO: 'Atrasado', HOY: 'Hoy', AL_DIA: 'Al día', TERMINADO: 'Terminado', PERDIDO: 'Perdido' };
+    out.push({
+      tabla: 'CLIENTES', nombre: 'Clientes', anchos: [14, 14, 14, 15, 26, 11, 19, 13, 16, 27, 11, 15], fijar: true,
+      enc: ['Nombre', 'Apellido', 'Cédula', 'Teléfono', 'Dirección', 'Categoría', 'Préstamos activos', 'Debe (USD)', 'Debe (Bs)', 'Capital en la calle (USD)', 'Estado', 'Cliente desde'],
+      filas: clOrd.map(function (c) {
+        var ps = prestamosDeCliente(c);
+        var cat = calcularCategoriaCliente(c);
+        var acts = ps.filter(function (p) { return esActivoEstado(estadoPrestamoW(p)); });
+        var debUsd = 0, debBs = 0, capC = 0;
+        acts.forEach(function (p) {
+          var d = debePrestamoW(p);
+          debUsd += d;
+          capC += capitalEnLaCallePrestamoW(c, p);
+          var bs = bolivaresDe(d, valorTasaPrestamo(p));
+          debBs = (debBs == null || bs == null) ? null : debBs + bs;
+        });
+        var minF = null;
+        ps.forEach(function (p) {
+          var f = p.fecha instanceof Date ? p.fecha : new Date(p.fecha);
+          if (!minF || f.getTime() < minF.getTime()) minF = f;
+        });
+        return [
+          { t: 'T', v: c.nombre },
+          { t: 'T', v: c.apellido },
+          { t: 'T', v: fmtCedula(c.cedula) },
+          { t: 'TEL', v: fmtTelefono(c.telefono) },
+          { t: 'T', v: c.direccion || '' },
+          { t: 'T', v: cat.etiquetaCorta },
+          { t: 'E', v: acts.length },
+          { t: 'M', v: debUsd },
+          debBs != null ? { t: 'M', v: debBs } : { t: 'V' },
+          { t: 'M', v: capC },
+          { t: 'T', v: mapEstCl[estadoDe(c)] || 'Al día' },
+          minF ? { t: 'F', v: minF } : { t: 'V' }
+        ];
+      })
+    });
+  }
+
+  if (setT.PRESTAMOS) {
+    var presFil = todosP.filter(function (it) { return enPeriodoW(it.p.fecha, periodo); }).sort(function (a, b) {
+      var da = (a.p.fecha instanceof Date ? a.p.fecha : new Date(a.p.fecha)).getTime();
+      var db = (b.p.fecha instanceof Date ? b.p.fecha : new Date(b.p.fecha)).getTime();
+      return db !== da ? (db - da) : ((b.p.id || 0) - (a.p.id || 0));
+    });
+    out.push({
+      tabla: 'PRESTAMOS', nombre: 'Préstamos', anchos: [20, 13, 14, 12, 15, 16, 14, 22, 16, 14, 12, 11, 8, 16, 12, 11, 24], fijar: true,
+      enc: ['Cliente', 'Cédula', 'Préstamo N.º', 'Fecha', 'Capital (USD)', 'Ganancia (USD)', 'Ganancia (%)', 'Total a cobrar (USD)', 'Recargos (USD)', 'Pagado (USD)', 'Debe (USD)', 'Plan', 'Cuotas', 'Cuotas pagadas', 'Tasa', 'Estado', 'Terminó o se perdió el'],
+      filas: presFil.map(function (it) {
+        var c = it.c, p = it.p;
+        var gan = p.montoCent - p.capitalCent;
+        var ganPctCent = p.capitalCent > 0 ? Math.round(gan * 10000 / p.capitalCent) : 0;
+        var recs = p.cuotas.reduce(function (s, q) { return s + (q.recargoCent || 0); }, 0);
+        var pag = pagadoPrestamoW(p), deb = debePrestamoW(p);
+        var qPag = p.cuotas.filter(function (q) { return cuotaPagada(q, p); }).length;
+        var est = estadoPrestamoW(p);
+        var estTxt = esActivoEstado(est) ? 'Activo' : est === 'TERMINADO' ? 'Terminado' : 'Perdido';
+        var fFin = est === 'PERDIDO' ? p.perdidoEn : est === 'TERMINADO' ? (p.terminadoEn || null) : null;
+        return [
+          { t: 'T', v: c.nombre + ' ' + c.apellido },
+          { t: 'T', v: fmtCedula(c.cedula) },
+          { t: 'E', v: p.numero },
+          { t: 'F', v: p.fecha instanceof Date ? p.fecha : new Date(p.fecha) },
+          { t: 'M', v: p.capitalCent },
+          { t: 'M', v: gan },
+          { t: 'P', v: ganPctCent },
+          { t: 'M', v: p.montoCent },
+          { t: 'M', v: recs },
+          { t: 'M', v: pag },
+          { t: 'M', v: deb },
+          { t: 'T', v: p.plan },
+          { t: 'E', v: p.cuotas.length },
+          { t: 'E', v: qPag },
+          { t: 'T', v: nombreTasa(p.tasaTipo || 'DOLAR_BCV') },
+          { t: 'T', v: estTxt },
+          fFin ? { t: 'F', v: fFin instanceof Date ? fFin : new Date(fFin) } : { t: 'V' }
+        ];
+      })
+    });
+  }
+
+  if (setT.PAGOS) {
+    var clPorId = {};
+    clientes.forEach(function (c) { clPorId[c.id] = c; });
+    var pgFil = pagos.filter(function (pg) { return clPorId[pg.clienteId] && enPeriodoW(pg.fechaHora, periodo); }).sort(function (a, b) {
+      var da = (a.fechaHora instanceof Date ? a.fechaHora : new Date(a.fechaHora)).getTime();
+      var db = (b.fechaHora instanceof Date ? b.fechaHora : new Date(b.fechaHora)).getTime();
+      return da !== db ? (da - db) : (a.voucher - b.voucher);
+    });
+    out.push({
+      tabla: 'PAGOS', nombre: 'Pagos', anchos: [9, 12, 8, 18, 13, 14, 10, 13, 15, 16, 22, 14, 12, 21, 14, 9], fijar: true,
+      enc: ['Voucher', 'Fecha', 'Hora', 'Cliente', 'Cédula', 'Préstamo N.º', 'Cuota', 'Monto (USD)', 'Capital (USD)', 'Ganancia (USD)', 'Método', 'Referencia', 'Tasa usada', 'Tasa (Bs por dólar)', 'Monto (Bs)', 'Anulado'],
+      filas: pgFil.map(function (pg) {
+        var c = clPorId[pg.clienteId];
+        var p = buscarPrestamoDePagoW(pg);
+        var fh = pg.fechaHora instanceof Date ? pg.fechaHora : new Date(pg.fechaHora);
+        var enBs = infoMetodo(pg.metodo).bs;
+        var cap = capitalDePagoW(pg, p), gan = gananciaDePagoW(pg, p);
+        return [
+          { t: 'E', v: pg.voucher },
+          { t: 'F', v: fh },
+          { t: 'H', h: fh.getHours(), m: fh.getMinutes() },
+          { t: 'T', v: c.nombre + ' ' + c.apellido },
+          { t: 'T', v: fmtCedula(c.cedula) },
+          { t: 'E', v: p ? p.numero : 1 },
+          { t: 'T', v: textoCuotaCortoDePagoW(pg, p) },
+          { t: 'M', v: pg.montoCent },
+          { t: 'M', v: cap },
+          { t: 'M', v: gan },
+          { t: 'T', v: pg.metodo },
+          pg.referencia ? { t: 'REF', v: pg.referencia } : { t: 'V' },
+          (enBs && pg.tasaEtiqueta) ? { t: 'T', v: pg.tasaEtiqueta } : { t: 'V' },
+          (enBs && pg.tasaCent) ? { t: 'M', v: pg.tasaCent } : { t: 'V' },
+          (enBs && pg.montoBsCent != null) ? { t: 'M', v: pg.montoBsCent } : { t: 'V' },
+          { t: 'T', v: pg.anulado ? 'Sí' : 'No' }
+        ];
+      })
+    });
+  }
+
+  if (setT.CUOTAS) {
+    var filasQ = [];
+    clOrd.forEach(function (c) {
+      var nom = c.nombre + ' ' + c.apellido, ced = fmtCedula(c.cedula);
+      var ps = prestamosDeCliente(c).slice().sort(function (a, b) { return a.numero - b.numero; });
+      ps.forEach(function (p) {
+        p.cuotas.slice().sort(function (a, b) { return a.n - b.n; }).forEach(function (q) {
+          if (!enPeriodoW(q.fecha, periodo)) return;
+          var totQ = cuotaMonto(q, p), recQ = q.recargoCent || 0, baseQ = totQ - recQ, salQ = cuotaSaldo(q, p);
+          var d = diasEntre(q.fecha, HOY);
+          var estQ = salQ === 0 ? 'Pagada' : d > 0 ? 'Atrasada' : d === 0 ? 'Hoy' : 'Pendiente';
+          filasQ.push([
+            { t: 'T', v: nom },
+            { t: 'T', v: ced },
+            { t: 'E', v: p.numero },
+            { t: 'E', v: q.n },
+            { t: 'F', v: q.fecha instanceof Date ? q.fecha : new Date(q.fecha) },
+            { t: 'M', v: baseQ },
+            { t: 'M', v: recQ },
+            { t: 'M', v: totQ },
+            { t: 'M', v: q.pagadoCent },
+            { t: 'M', v: salQ },
+            { t: 'T', v: estQ },
+            q.pagadaEn ? { t: 'F', v: q.pagadaEn instanceof Date ? q.pagadaEn : new Date(q.pagadaEn) } : { t: 'V' }
+          ]);
+        });
+      });
+    });
+    out.push({
+      tabla: 'CUOTAS', nombre: 'Cuotas', anchos: [18, 13, 14, 7, 12, 13, 15, 13, 14, 13, 11, 12], fijar: true,
+      enc: ['Cliente', 'Cédula', 'Préstamo N.º', 'Cuota', 'Vence', 'Monto (USD)', 'Recargo (USD)', 'Total (USD)', 'Pagado (USD)', 'Saldo (USD)', 'Estado', 'Pagada el'],
+      filas: filasQ
+    });
+  }
+  return out;
+}
+function celdaACsvW(c) {
+  if (!c || c.t === 'V') return '';
+  if (c.t === 'T') return fmtTextoCsvW(c.v);
+  if (c.t === 'REF') return fmtRefCsvW(c.v);
+  if (c.t === 'TEL') return fmtTelCsvW(c.v);
+  if (c.t === 'E') return String(c.v);
+  if (c.t === 'M' || c.t === 'P') return centavosPunto2W(c.v).replace('.', ',');
+  if (c.t === 'F') {
+    var d = c.v instanceof Date ? c.v : new Date(c.v);
+    return pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1) + '/' + String(d.getFullYear()).padStart(4, '0');
+  }
+  if (c.t === 'H') return pad2(c.h) + ':' + pad2(c.m);
+  return '';
+}
+function generarCsvHojaW(hoja) {
+  var lineas = [hoja.enc.map(fmtTextoCsvW).join(';')];
+  hoja.filas.forEach(function (f) { lineas.push(f.map(celdaACsvW).join(';')); });
+  var cuerpo = new TextEncoder().encode(lineas.join('\r\n') + '\r\n');
+  var out = new Uint8Array(3 + cuerpo.length);
+  out[0] = 0xEF; out[1] = 0xBB; out[2] = 0xBF;
+  out.set(cuerpo, 3);
+  return out;
+}
+var CRC32_TAB = (function () {
+  var t = new Uint32Array(256);
+  for (var i = 0; i < 256; i++) {
+    var c = i;
+    for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[i] = c >>> 0;
+  }
+  return t;
+})();
+function crc32BytesW(u8) {
+  var c = 0xFFFFFFFF;
+  for (var i = 0; i < u8.length; i++) c = CRC32_TAB[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+async function comprimirDeflateRawW(u8) {
+  if (typeof CompressionStream !== 'undefined') {
+    try {
+      var cs = new CompressionStream('deflate-raw');
+      var w = cs.writable.getWriter(); w.write(u8); w.close();
+      var buf = await new Response(cs.readable).arrayBuffer();
+      return { metodo: 8, datos: new Uint8Array(buf) };
+    } catch (e) {}
+  }
+  return { metodo: 0, datos: u8 };
+}
+async function armarZipEntriesW(entradas) {
+  var enc = new TextEncoder();
+  var partes = [], central = [], offset = 0;
+  var dosFecha = ((Math.max(1980, HOY.getFullYear()) - 1980) << 9) | ((HOY.getMonth() + 1) << 5) | HOY.getDate();
+  for (var i = 0; i < entradas.length; i++) {
+    var nomBytes = enc.encode(entradas[i].nombre);
+    var raw = enc.encode(entradas[i].xml);
+    var crc = crc32BytesW(raw);
+    var comp = await comprimirDeflateRawW(raw);
+    var lh = new Uint8Array(30 + nomBytes.length);
+    var lv = new DataView(lh.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(6, 0x0800, true);
+    lv.setUint16(8, comp.metodo, true);
+    lv.setUint16(10, 0, true);
+    lv.setUint16(12, dosFecha, true);
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, comp.datos.length, true);
+    lv.setUint32(22, raw.length, true);
+    lv.setUint16(26, nomBytes.length, true);
+    lv.setUint16(28, 0, true);
+    lh.set(nomBytes, 30);
+    partes.push(lh, comp.datos);
+
+    var ch = new Uint8Array(46 + nomBytes.length);
+    var cv = new DataView(ch.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true);
+    cv.setUint16(10, comp.metodo, true);
+    cv.setUint16(12, 0, true);
+    cv.setUint16(14, dosFecha, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, comp.datos.length, true);
+    cv.setUint32(24, raw.length, true);
+    cv.setUint16(28, nomBytes.length, true);
+    cv.setUint16(30, 0, true);
+    cv.setUint16(32, 0, true);
+    cv.setUint16(34, 0, true);
+    cv.setUint16(36, 0, true);
+    cv.setUint32(38, 0, true);
+    cv.setUint32(42, offset, true);
+    ch.set(nomBytes, 46);
+    central.push(ch);
+    offset += lh.length + comp.datos.length;
+  }
+  var cdLen = central.reduce(function (s, b) { return s + b.length; }, 0);
+  var eocd = new Uint8Array(22);
+  var ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(8, entradas.length, true);
+  ev.setUint16(10, entradas.length, true);
+  ev.setUint32(12, cdLen, true);
+  ev.setUint32(16, offset, true);
+  var totalLen = offset + cdLen + 22;
+  var res = new Uint8Array(totalLen), pos = 0;
+  partes.concat(central, [eocd]).forEach(function (b) { res.set(b, pos); pos += b.length; });
+  return res;
+}
+function xmlHojaExcelW(hoja) {
+  var s = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">';
+  if (hoja.fijar) {
+    s += '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>';
+  }
+  s += '<cols>';
+  hoja.anchos.forEach(function (w, i) { s += '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>'; });
+  s += '</cols><sheetData><row r="1">';
+  hoja.enc.forEach(function (e, i) {
+    s += '<c r="' + colExcelW(i) + '1" t="inlineStr" s="4"><is><t>' + escaparXmlExpW(e) + '</t></is></c>';
+  });
+  s += '</row>';
+  hoja.filas.forEach(function (fila, rIdx) {
+    var nr = rIdx + 2;
+    s += '<row r="' + nr + '">';
+    fila.forEach(function (c, cIdx) {
+      if (!c || c.t === 'V') return;
+      var ref = colExcelW(cIdx) + nr;
+      if (c.t === 'T' || c.t === 'REF' || c.t === 'TEL') s += '<c r="' + ref + '" t="inlineStr"><is><t xml:space="preserve">' + escaparXmlExpW(c.v) + '</t></is></c>';
+      else if (c.t === 'E') s += '<c r="' + ref + '"><v>' + c.v + '</v></c>';
+      else if (c.t === 'M') s += '<c r="' + ref + '" s="1"><v>' + centavosPunto2W(c.v) + '</v></c>';
+      else if (c.t === 'P') s += '<c r="' + ref + '" s="5"><v>' + centavosPunto2W(c.v) + '</v></c>';
+      else if (c.t === 'F') s += '<c r="' + ref + '" s="2"><v>' + diasExcel1899W(c.v) + '</v></c>';
+      else if (c.t === 'H') s += '<c r="' + ref + '" s="3"><v>' + fraccionHora16W(c.h, c.m) + '</v></c>';
+    });
+    s += '</row>';
+  });
+  s += '</sheetData></worksheet>';
+  return s;
+}
+async function generarExcelXlsxW(hojas) {
+  var n = hojas.length;
+  var ct = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+    '<Default Extension="xml" ContentType="application/xml"/>' +
+    '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+    '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>';
+  for (var i = 1; i <= n; i++) ct += '<Override PartName="/xl/worksheets/sheet' + i + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>';
+  ct += '</Types>';
+  var rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+  var wb = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets>' +
+    hojas.map(function (h, idx) { var k = idx + 1; return '<sheet name="' + escaparXmlExpW(h.nombre) + '" sheetId="' + k + '" r:id="rId' + k + '"/>'; }).join('') +
+    '</sheets></workbook>';
+  var wbRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">';
+  for (var j = 1; j <= n; j++) wbRels += '<Relationship Id="rId' + j + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + j + '.xml"/>';
+  wbRels += '<Relationship Id="rId' + (n + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
+  var styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+    '<numFmts count="4"><numFmt numFmtId="164" formatCode="#,##0.00"/><numFmt numFmtId="165" formatCode="dd/mm/yyyy"/><numFmt numFmtId="166" formatCode="hh:mm"/><numFmt numFmtId="167" formatCode="0.00&quot; %&quot;"/></numFmts>' +
+    '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>' +
+    '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>' +
+    '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>' +
+    '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+    '<cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+    '<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>' +
+    '<xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>' +
+    '<xf numFmtId="166" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>' +
+    '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>' +
+    '<xf numFmtId="167" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>' +
+    '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+
+  var entradas = [
+    { nombre: '[Content_Types].xml', xml: ct },
+    { nombre: '_rels/.rels', xml: rels },
+    { nombre: 'xl/workbook.xml', xml: wb },
+    { nombre: 'xl/_rels/workbook.xml.rels', xml: wbRels },
+    { nombre: 'xl/styles.xml', xml: styles }
+  ];
+  hojas.forEach(function (h, idx) { entradas.push({ nombre: 'xl/worksheets/sheet' + (idx + 1) + '.xml', xml: xmlHojaExcelW(h) }); });
+  return armarZipEntriesW(entradas);
+}
+function construirPdfReporteNegocioBlobW(periodo) {
+  var ahora = calcularEstadoAhoraW(), res = calcularResumenPeriodoW(periodo);
+  var todosP = todosLosPrestamosW();
+  var presPer = todosP.filter(function (it) { return enPeriodoW(it.p.fecha, periodo); }).length;
+  var paganPct = calcularPaganATiempoAnioActualNumW();
+  var ctsCat = { BUENO: 0, REGULAR: 0, MALO: 0, NUEVO: 0 };
+  clientes.forEach(function (c) { ctsCat[calcularCategoriaCliente(c).tipo]++; });
+  var cv = crearHojaCanvas(function (ctx, S, W, H, M) {
+    var y = M, ancho = W - 2 * M;
+    ctx.fillStyle = '#0F5A3C';
+    ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(M, y, 36 * S, 36 * S, 9 * S); else ctx.rect(M, y, 36 * S, 36 * S); ctx.fill();
+    ctx.fillStyle = '#FFFFFF'; ctx.font = '800 ' + (20 * S) + 'px Inter, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('$', M + 18 * S, y + 7 * S);
+    ctx.textAlign = 'left'; ctx.fillStyle = '#17211C'; ctx.font = '800 ' + (20 * S) + 'px Inter, sans-serif';
+    ctx.fillText('Reporte del negocio', M + 48 * S, y - 1 * S);
+    ctx.fillStyle = '#5A655F'; ctx.font = '600 ' + (9.75 * S) + 'px Inter, sans-serif';
+    ctx.fillText(textoPeriodoPdfW(periodo), M + 48 * S, y + 23 * S);
+    ctx.textAlign = 'right'; ctx.font = '600 ' + (9 * S) + 'px Inter, sans-serif';
+    ctx.fillText('Emitido el ' + fechaConAnio(HOY), W - M, y + 2 * S);
+    ctx.fillText('1 página', W - M, y + 17 * S);
+    y += 48 * S;
+    ctx.strokeStyle = '#0F5A3C'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(M, y); ctx.lineTo(W - M, y); ctx.stroke();
+    y += 12 * S;
+
+    var gap = 8 * S, cw = (ancho - 3 * gap) / 4, ch = 64 * S;
+    var cajaRes = res.resultado > 0 ? ['Vas ganando', fmtM(res.resultado), 'Ganancia − pérdidas', '#E3F0E8', '#0F5A3C', '#BFD9C8', '#0F5A3C']
+      : res.resultado < 0 ? ['Vas perdiendo', fmtM(Math.abs(res.resultado)), 'Ganancia − pérdidas', '#FBE4E1', '#A12B1F', '#EBB3AB', '#A12B1F']
+      : ['Quedas en cero', fmtM(0), 'Ganancia − pérdidas', '#FFFFFF', '#17211C', '#B9B5A8', '#5A655F'];
+    var sup = [
+      ['Capital en la calle', fmtM(ahora.capCalle), 'Prestado y aún no vuelve', '#0F5A3C', '#FFFFFF', '#0F5A3C', '#E1ECE7'],
+      ['Te deben', fmtM(ahora.teDeben), ahora.teDebenBs != null ? fmtBs(ahora.teDebenBs) : ('Bs' + NB + '—'), '#FFFFFF', '#17211C', '#B9B5A8', '#5A655F'],
+      ['Cobrado', fmtM(res.totalCob), cantTxt(res.cantPagos, 'pago', 'pagos'), '#FFFFFF', '#17211C', '#B9B5A8', '#5A655F'],
+      cajaRes
+    ];
+    sup.forEach(function (cj, i) {
+      var x = M + i * (cw + gap);
+      ctx.fillStyle = cj[3]; ctx.strokeStyle = cj[5]; ctx.lineWidth = 2;
+      ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, cw, ch, 9 * S); else ctx.rect(x, y, cw, ch); ctx.fill(); ctx.stroke();
+      ctx.textAlign = 'left';
+      ctx.fillStyle = cj[3] === '#0F5A3C' ? '#FFFFFF' : cj[6];
+      ctx.font = '600 ' + (8.5 * S) + 'px Inter, sans-serif'; ctx.fillText(cj[0], x + 8 * S, y + 8 * S);
+      var tam = 16.5;
+      ctx.font = '800 ' + (tam * S) + 'px Inter, sans-serif';
+      while (ctx.measureText(cj[1]).width > cw - 16 * S && tam > 12) { tam -= 0.5; ctx.font = '800 ' + (tam * S) + 'px Inter, sans-serif'; }
+      ctx.fillStyle = cj[4]; ctx.fillText(cj[1], x + 8 * S, y + 22 * S);
+      ctx.fillStyle = cj[6]; ctx.font = '600 ' + (8 * S) + 'px Inter, sans-serif'; ctx.fillText(cj[2], x + 8 * S, y + 46 * S);
+    });
+    y += ch + 16 * S;
+
+    ctx.textAlign = 'left'; ctx.fillStyle = '#17211C'; ctx.font = '800 ' + (11.5 * S) + 'px Inter, sans-serif';
+    ctx.fillText('Rentabilidad', M, y); y += 18 * S;
+    var filasR = [
+      ['Capital prestado', cantTxt(presPer, 'préstamo', 'préstamos'), fmtM(res.capPrest), '#17211C', false],
+      ['Ganancia pactada', res.pctPact != null ? (res.pctPact + NB + '% sobre el capital') : 'Sin préstamos en este período', fmtM(res.ganPact), '#17211C', false],
+      ['Ganancia cobrada', 'Intereses ' + fmtM(res.intereses) + ' · recargos ' + fmtM(res.recargos), res.ganCob > 0 ? ('+' + NB + fmtM(res.ganCob)) : fmtM(0), res.ganCob > 0 ? '#0F5A3C' : '#17211C', false],
+      ['Pérdidas', res.cantPerdidos === 1 ? '1 préstamo dado por perdido' : (res.cantPerdidos + ' préstamos dados por perdidos'), res.perdidas > 0 ? ('−' + NB + fmtM(res.perdidas)) : fmtM(0), res.perdidas > 0 ? '#A12B1F' : '#17211C', false],
+      ['Resultado', res.resultado > 0 ? 'Vas ganando' : res.resultado < 0 ? 'Vas perdiendo' : 'Quedas en cero', fmtM(Math.abs(res.resultado)), res.resultado > 0 ? '#0F5A3C' : res.resultado < 0 ? '#A12B1F' : '#17211C', true],
+      ['Ganancia por cobrar', ahora.activos === 0 ? 'Sin préstamos activos' : ahora.activos === 1 ? 'Del único préstamo activo' : ('De los ' + ahora.activos + ' préstamos activos'), fmtM(ahora.ganCobrar), '#17211C', false]
+    ];
+    var rh = 24.5 * S, rTot = rh * filasR.length;
+    ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#B9B5A8'; ctx.lineWidth = 2;
+    ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(M, y, ancho, rTot, 9 * S); else ctx.rect(M, y, ancho, rTot); ctx.fill(); ctx.stroke();
+    filasR.forEach(function (fr, idx) {
+      var fy = y + idx * rh;
+      if (fr[4]) { ctx.fillStyle = '#F4F3EE'; ctx.fillRect(M + 1 * S, fy, ancho - 2 * S, rh); }
+      ctx.textAlign = 'left'; ctx.fillStyle = '#17211C'; ctx.font = (fr[4] ? '800 ' : '700 ') + (9 * S) + 'px Inter, sans-serif';
+      ctx.fillText(fr[0], M + 12 * S, fy + 7 * S);
+      var wTit = ctx.measureText(fr[0]).width;
+      ctx.fillStyle = '#5A655F'; ctx.font = '600 ' + (9 * S) + 'px Inter, sans-serif';
+      ctx.fillText(' · ' + fr[1], M + 12 * S + wTit, fy + 7 * S);
+      ctx.textAlign = 'right'; ctx.fillStyle = fr[3]; ctx.font = (fr[4] ? '800 ' : '700 ') + (9.5 * S) + 'px Inter, sans-serif';
+      ctx.fillText(fr[2], W - M - 12 * S, fy + 7 * S);
+      if (idx < filasR.length - 1) {
+        ctx.strokeStyle = '#D8D5CA'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(M, fy + rh); ctx.lineTo(W - M, fy + rh); ctx.stroke();
+      }
+    });
+    y += rTot + 16 * S;
+
+    var colGap = 16 * S, colW = (ancho - colGap) / 2, xDer = M + colW + colGap;
+    ctx.textAlign = 'left'; ctx.fillStyle = '#17211C'; ctx.font = '800 ' + (11.5 * S) + 'px Inter, sans-serif';
+    ctx.fillText('Cobrado por mes', M, y);
+    ctx.fillText('Clientes por categoría', xDer, y);
+    var yMid = y + 18 * S;
+    ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#B9B5A8'; ctx.lineWidth = 2;
+    ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(M, yMid, colW, 140 * S, 9 * S); else ctx.rect(M, yMid, colW, 140 * S); ctx.fill(); ctx.stroke();
+    var barras = [];
+    for (var k = 5; k >= 0; k--) {
+      var dm = new Date(HOY.getFullYear(), HOY.getMonth() - k, 1);
+      var sumB = pagos.filter(function (pg) {
+        if (pg.anulado) return false;
+        var f = pg.fechaHora instanceof Date ? pg.fechaHora : new Date(pg.fechaHora);
+        return f.getFullYear() === dm.getFullYear() && f.getMonth() === dm.getMonth();
+      }).reduce(function (s, pg) { return s + pg.montoCent; }, 0);
+      barras.push({ et: MESES_C[dm.getMonth()], cent: sumB, dol: Math.round(sumB / 100), act: k === 0 });
+    }
+    var maxB = barras.reduce(function (mx, b) { return Math.max(mx, b.cent); }, 0);
+    var slot = (colW - 24 * S) / 6, yBase = yMid + 98 * S;
+    barras.forEach(function (b, idx) {
+      var sx = M + 12 * S + idx * slot;
+      if (maxB > 0) {
+        var hb = b.cent > 0 ? Math.max(2 * S, (b.cent / maxB) * 75 * S) : 0;
+        if (hb > 0) {
+          ctx.fillStyle = b.act ? '#BFD9C8' : '#0F5A3C';
+          ctx.fillRect(sx + (slot - 22 * S) / 2, yBase - hb, 22 * S, hb);
+        }
+        ctx.textAlign = 'center'; ctx.fillStyle = '#17211C'; ctx.font = '700 ' + (8 * S) + 'px Inter, sans-serif';
+        ctx.fillText(miles(b.dol), sx + slot / 2, yBase - hb - 11 * S);
+      }
+      ctx.textAlign = 'center'; ctx.fillStyle = '#5A655F'; ctx.font = '600 ' + (8.25 * S) + 'px Inter, sans-serif';
+      ctx.fillText(b.et, sx + slot / 2, yBase + 5 * S);
+    });
+    ctx.textAlign = 'center'; ctx.fillStyle = '#5A655F'; ctx.font = '600 ' + (8 * S) + 'px Inter, sans-serif';
+    ctx.fillText(paganPct != null ? ('Dólares · pagan a tiempo el ' + paganPct + NB + '% de las cuotas') : 'Dólares · pagan a tiempo: —', M + colW / 2, yMid + 122 * S);
+
+    ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#B9B5A8'; ctx.lineWidth = 2;
+    ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(xDer, yMid, colW, 108 * S, 9 * S); else ctx.rect(xDer, yMid, colW, 108 * S); ctx.fill(); ctx.stroke();
+    var fCat = [['Buenos', ctsCat.BUENO, '#0F5A3C'], ['Regulares', ctsCat.REGULAR, '#E8A33D'], ['Malos', ctsCat.MALO, '#C4473A'], ['Nuevos', ctsCat.NUEVO, '#B9B5A8']];
+    var maxCat = Math.max(1, ctsCat.BUENO, ctsCat.REGULAR, ctsCat.MALO, ctsCat.NUEVO);
+    var hayCat = (ctsCat.BUENO + ctsCat.REGULAR + ctsCat.MALO + ctsCat.NUEVO) > 0;
+    fCat.forEach(function (fc, idx) {
+      var ry = yMid + (10 + idx * 20) * S, xB = xDer + 66 * S, wB = colW - 104 * S;
+      ctx.textAlign = 'left'; ctx.fillStyle = '#17211C'; ctx.font = '600 ' + (8.5 * S) + 'px Inter, sans-serif';
+      ctx.fillText(fc[0], xDer + 12 * S, ry);
+      ctx.fillStyle = '#EEEBE2'; ctx.fillRect(xB, ry + 2 * S, wB, 6.5 * S);
+      if (hayCat && fc[1] > 0) { ctx.fillStyle = fc[2]; ctx.fillRect(xB, ry + 2 * S, Math.max(6.5 * S, wB * fc[1] / maxCat), 6.5 * S); }
+      ctx.textAlign = 'right'; ctx.fillStyle = '#17211C'; ctx.font = '700 ' + (8.5 * S) + 'px Inter, sans-serif';
+      ctx.fillText(String(fc[1]), xDer + colW - 12 * S, ry);
+    });
+    ctx.textAlign = 'left'; ctx.fillStyle = '#5A655F'; ctx.font = '600 ' + (8 * S) + 'px Inter, sans-serif';
+    ctx.fillText(cantTxt(clientes.length, 'cliente', 'clientes'), xDer + 12 * S, yMid + 91 * S);
+
+    var yPr = yMid + 120 * S;
+    ctx.textAlign = 'left'; ctx.fillStyle = '#17211C'; ctx.font = '800 ' + (11 * S) + 'px Inter, sans-serif';
+    ctx.fillText('Préstamos', xDer, yPr); yPr += 16 * S;
+    var pActs = todosP.filter(function (it) { return esActivoEstado(estadoPrestamoW(it.p)); });
+    var pTerms = todosP.filter(function (it) { return estadoPrestamoW(it.p) === 'TERMINADO'; });
+    var pPerds = todosP.filter(function (it) { return estadoPrestamoW(it.p) === 'PERDIDO'; });
+    var perTot = pPerds.reduce(function (s, it) { return s + perdidaPrestamoW(it.c, it.p); }, 0);
+    ctx.fillStyle = '#0F5A3C'; ctx.font = '700 ' + (8 * S) + 'px Inter, sans-serif';
+    ctx.fillText('Estado', xDer, yPr); ctx.textAlign = 'right';
+    ctx.fillText('N.º', xDer + 84 * S, yPr); ctx.fillText('Capital', xDer + 160 * S, yPr); ctx.fillText('Te deben', xDer + colW, yPr);
+    yPr += 13 * S;
+    ctx.strokeStyle = '#0F5A3C'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(xDer, yPr); ctx.lineTo(xDer + colW, yPr); ctx.stroke();
+    [
+      ['Activos', String(pActs.length), fmtM(pActs.reduce(function (s, it) { return s + it.p.capitalCent; }, 0)), fmtM(ahora.teDeben)],
+      ['Terminados', String(pTerms.length), fmtM(pTerms.reduce(function (s, it) { return s + it.p.capitalCent; }, 0)), fmtM(0)],
+      ['Perdidos', String(pPerds.length), fmtM(pPerds.reduce(function (s, it) { return s + it.p.capitalCent; }, 0)), pPerds.length ? (fmtM(perTot) + NB + 'perdido') : fmtM(0)]
+    ].forEach(function (fp) {
+      yPr += 4 * S;
+      ctx.textAlign = 'left'; ctx.fillStyle = '#17211C'; ctx.font = '700 ' + (8.5 * S) + 'px Inter, sans-serif'; ctx.fillText(fp[0], xDer, yPr);
+      ctx.textAlign = 'right'; ctx.fillText(fp[1], xDer + 84 * S, yPr);
+      ctx.font = '600 ' + (8.5 * S) + 'px Inter, sans-serif'; ctx.fillText(fp[2], xDer + 160 * S, yPr); ctx.fillText(fp[3], xDer + colW, yPr);
+      yPr += 14 * S;
+      ctx.strokeStyle = '#D8D5CA'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(xDer, yPr); ctx.lineTo(xDer + colW, yPr); ctx.stroke();
+    });
+
+    y = Math.max(yMid + 140 * S, yPr) + 16 * S;
+    ctx.textAlign = 'left'; ctx.fillStyle = '#17211C'; ctx.font = '800 ' + (11.5 * S) + 'px Inter, sans-serif';
+    ctx.fillText('Lo que viene', M, y); y += 18 * S;
+    var desde7 = masDias(HOY, 1), hasta7 = masDias(HOY, 7), tot7 = 0, cant7 = 0;
+    var espMes = 0, cobMes = 0;
+    todosP.forEach(function (it) {
+      if (!it.p.perdidoEn) {
+        it.p.cuotas.forEach(function (q) {
+          if (q.fecha.getFullYear() === HOY.getFullYear() && q.fecha.getMonth() === HOY.getMonth()) espMes += cuotaMonto(q, it.p);
+        });
+      }
+      if (esActivoEstado(estadoPrestamoW(it.p))) {
+        it.p.cuotas.forEach(function (q) {
+          var sal = cuotaSaldo(q, it.p);
+          if (sal > 0 && diasEntre(desde7, q.fecha) >= 0 && diasEntre(q.fecha, hasta7) >= 0) { tot7 += sal; cant7++; }
+        });
+      }
+    });
+    pagos.forEach(function (pg) {
+      if (pg.anulado) return;
+      var f = pg.fechaHora instanceof Date ? pg.fechaHora : new Date(pg.fechaHora);
+      if (f.getFullYear() === HOY.getFullYear() && f.getMonth() === HOY.getMonth()) cobMes += pg.montoCent;
+    });
+    var faltMes = Math.max(0, espMes - cobMes);
+    var c2Val = espMes === 0 ? 'Sin cuotas este mes' : faltMes === 0 ? 'Completado' : fmtM(faltMes);
+    var c2Sub = espMes === 0 ? null : ('de ' + fmtM(espMes) + ' esperados');
+    var c3Sub = ahora.teDeben === 0 ? '0 deudores' : (cantTxt(ahora.deudoresAtr, 'deudor', 'deudores') + ' · ' + String((ahora.pctAtr || 0).toFixed(1)).replace('.', ',') + NB + '%');
+    var inf = [
+      ['Próximos 7 días', fmtM(tot7), cant7 === 0 ? 'Sin cuotas en los próximos 7 días' : (cantTxt(cant7, 'cuota', 'cuotas') + ' por cobrar'), false],
+      ['Falta cobrar en ' + MESES_L[HOY.getMonth()], c2Val, c2Sub, espMes === 0],
+      ['Atrasado ahora', fmtM(ahora.atrasado), c3Sub, false]
+    ];
+    var g3 = 10 * S, w3 = (ancho - 2 * g3) / 3, h3 = 62 * S;
+    inf.forEach(function (ci, i) {
+      var x = M + i * (w3 + g3);
+      ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#B9B5A8'; ctx.lineWidth = 2;
+      ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w3, h3, 9 * S); else ctx.rect(x, y, w3, h3); ctx.fill(); ctx.stroke();
+      ctx.textAlign = 'left'; ctx.fillStyle = '#5A655F'; ctx.font = '600 ' + (8.5 * S) + 'px Inter, sans-serif';
+      ctx.fillText(ci[0], x + 10 * S, y + 8 * S);
+      ctx.fillStyle = '#17211C';
+      ctx.font = '800 ' + ((ci[3] ? 13.5 : 16) * S) + 'px Inter, sans-serif';
+      ctx.fillText(ci[1], x + 10 * S, y + (ci[3] ? 26 : 22) * S);
+      if (ci[2]) {
+        ctx.fillStyle = '#5A655F'; ctx.font = '600 ' + (8 * S) + 'px Inter, sans-serif';
+        ctx.fillText(ci[2], x + 10 * S, y + 45 * S);
+      }
+    });
+  }, 1, 1, null);
+  return pdfDePaginas([cv]);
+}
+async function construirArchivosExportar28W() {
+  var tablas = tablasEfectivasExportarW();
+  var fmt = exportarCfg.formato;
+  var hoyIso = isoFecha(HOY);
+  if (fmt === 'PDF') {
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    var archs = [];
+    if (tablas.indexOf('RESUMEN') >= 0) {
+      var bRep = construirPdfReporteNegocioBlobW(periodoReportes);
+      archs.push(new File([bRep], 'Mi Cartera - Reporte del negocio ' + hoyIso + '.pdf', { type: 'application/pdf' }));
+    }
+    if (tablas.indexOf('CLIENTES') >= 0) {
+      var bDeu = construirPdfDeudoresBlob(pdfCfg);
+      archs.push(new File([bDeu], 'Mi Cartera - Deudores ' + hoyIso + '.pdf', { type: 'application/pdf' }));
+    }
+    return archs;
+  }
+  var hojas = construirHojasExportarW(tablas, periodoReportes);
+  if (fmt === 'EXCEL') {
+    var zipBytes = await generarExcelXlsxW(hojas);
+    return [new File([zipBytes], 'Mi Cartera - Reporte ' + hoyIso + '.xlsx', { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })];
+  }
+  var mapNom = { CLIENTES: 'Clientes', PRESTAMOS: 'Préstamos', PAGOS: 'Pagos', CUOTAS: 'Cuotas' };
+  return hojas.map(function (h) {
+    var csvBytes = generarCsvHojaW(h);
+    return new File([csvBytes], 'Mi Cartera - ' + mapNom[h.tabla] + ' ' + hoyIso + '.csv', { type: 'text/csv' });
+  });
+}
+async function accionExportar28(act) {
+  var tablas = tablasEfectivasExportarW();
+  if (!tablas.length || exportarOcupado) return;
+  exportarOcupado = true; render();
+  mostrarToast('Preparando archivo…');
+  try {
+    var archivos = await construirArchivosExportar28W();
+    if (act === 'exp-guardar') {
+      if (archivos.length > 1) mostrarToast('Elige o crea una carpeta, por ejemplo "Mi Cartera".');
+      archivos.forEach(descargarArchivo);
+      mostrarToast('Listo');
+    } else {
+      var asunto = 'Reporte de Mi Cartera · ' + fechaConAnio(HOY);
+      var r = await compartirArchivos(archivos, asunto);
+      if (r === 'descargado') mostrarToast('Listo');
+    }
+  } catch (e) {
+    mostrarToast('No se pudo crear el archivo. Inténtalo de nuevo.');
+  } finally {
+    exportarOcupado = false; render();
+  }
 }
 
 function renderTarjetaTasasHoy() {
@@ -3522,12 +4437,29 @@ document.getElementById('app').addEventListener('click', function (e) {
         '<button class="boton-texto" data-dlg="confirmar-reactivar" data-id="' + clRe.id + '" data-pid="' + clRe.prestamo.id + '">Reactivar</button></div>');
     }
   }
-  else if (a === 'rep-periodo') { periodoReportes = t.dataset.p; guardar(); render(); }
+  else if (a === 'rep-periodo') { periodoReportes = t.dataset.p; if (s.v === 'exportar') s.chipCentrado = false; guardar(); render(); }
   else if (a === 'ir-rentabilidad') irEn({ v: 'rentabilidad' });
   else if (a === 'ir-progreso') irEn({ v: 'progreso', ym: HOY.getFullYear() * 12 + HOY.getMonth() });
   else if (a === 'ir-categorias') irEn({ v: 'categorias', filtro: 'TODOS' });
   else if (a === 'ir-prestamos') irEn({ v: 'prestamos', filtro: 'TODOS' });
-  else if (a === 'ir-exportar') irEn({ v: 'interna', titulo: 'Exportar datos' });
+  else if (a === 'ir-exportar') irEn({ v: 'exportar', chipCentrado: false });
+  else if (a === 'exp-casilla' && s.v === 'exportar') {
+    var tbExp = t.dataset.tabla;
+    if (!exportarOcupado && formatoPermiteTablaW(exportarCfg.formato, tbExp)) {
+      var kExp = claveTablaExportarW(tbExp);
+      exportarCfg[kExp] = !exportarCfg[kExp];
+      guardar(); render();
+    }
+  }
+  else if (a === 'exp-formato' && s.v === 'exportar') {
+    if (!exportarOcupado && exportarCfg.formato !== t.dataset.fmt) {
+      exportarCfg.formato = t.dataset.fmt;
+      guardar(); render();
+    }
+  }
+  else if ((a === 'exp-compartir' || a === 'exp-guardar' || a === 'exp-correo') && s.v === 'exportar') {
+    if (!exportarOcupado && tablasEfectivasExportarW().length > 0 && toqueExterno()) accionExportar28(a);
+  }
   else if (a === 'prog-mes' && s.v === 'progreso') { s.ym = (s.ym || (HOY.getFullYear() * 12 + HOY.getMonth())) + (+t.dataset.d); render(); }
   else if (a === 'cat-filtro' && s.v === 'categorias') { s.filtro = t.dataset.f; render(); }
   else if (a === 'pres-filtro' && s.v === 'prestamos') { s.filtro = t.dataset.f; render(); }

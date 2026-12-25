@@ -1,6 +1,6 @@
 # Avance · Vitrina navegable
 
-Repo: `E:\APPS\Mi Cartera App\web` (rama `main`). Entrega: `docs/index.html` **v0.10.0** («vitrina real» sin rótulos de demo; CSS y JS inline + fuentes Inter locales, `manifest.webmanifest`, `sw.js` e íconos locales, sin CDN).
+Repo: `E:\APPS\Mi Cartera App\web` (rama `main`). Entrega: `docs/index.html` **v0.12.0** («vitrina real» sin rótulos de demo; CSS y JS inline + fuentes Inter locales, `manifest.webmanifest`, `sw.js` e íconos locales, sin CDN).
 
 ## Estado
 
@@ -47,6 +47,11 @@ Repo: `E:\APPS\Mi Cartera App\web` (rama `main`). Entrega: `docs/index.html` **v
   - **14 PDF de deudores:** tarjeta con miniatura de hoja y conteo real en singular/plural, opciones `Solo con deuda`/`Todos`, `Historial de pagos` y `Cuotas pendientes`, y botones fijos al pie (`Enviar por correo`, `Guardar en el teléfono` con descarga `"Mi Cartera - Deudores YYYY-MM-DD.pdf"` y `Compartir`).
   - **Integración 01, 07 y 12:** `01 Bienvenida` recupera respaldos reales y navega a `02` con correo cargado; `07 Ficha` muestra `ChipCategoria` (B6.10) y botón `Enviar estado de cuenta` con PDF individual `"Estado de cuenta - <Nombre> YYYY-MM-DD.pdf"` y plantilla B9; `12 Ajustes` muestra subtítulos vivos (`Aún no has hecho respaldo` / `Último respaldo hoy/ayer/hace N días`), chip `Te toca` sin borde y `Un estado de cuenta por deudor`.
   - Caché `sw.js` actualizada a `mi-cartera-v0.10.0`. Verificación: 66 checks Playwright en verde (`probar-real-v090.mjs` 38/38 + `regresion-v090.mjs` 11/11 + `probar-etapa8-v010.mjs` 17/17, 0 errores de consola).
+- [x] **v0.11.0 / v0.11.1 (Etapa 9 · Negocio y reportes + limpieza `03 Bloqueo`, 2026-12-22)**:
+  - Pantallas `23 Reportes`, `24 Rentabilidad`, `25 Progreso de cobros`, `26 Clientes por categoría`, `27 Préstamos realizados` y `29 Nuevo préstamo`, más multi-préstamo, `Dar por perdido` y `Reactivar préstamo` en `07 Ficha`, y limpieza de botones/mensajes genéricos en `03 Bloqueo` (`DECISIONES 36`).
+- [x] **v0.12.0 (Etapa 10 · Exportar datos, 2026-12-25)**:
+  - **28 Exportar datos:** casillas `Resumen del negocio`, `Clientes`, `Préstamos`, `Pagos` (encendidas por defecto) y `Cuotas` (apagada), conteos vivos por período (Pagos incluye anulados, Clientes cuenta todos, singular con 1), casillas no permitidas por formato en `#EEEBE2` con borde `2px #CFCBBF` y nota `Solo en Excel o CSV` / `Solo en PDF o Excel` sin opacidad `0.4` y memoria de marcas al volver, chips de período sincronizados con Reportes (con auto-scroll si el chip elegido queda cortado al abrir), tarjetas `PDF` / `Excel` / `CSV`, nota fija del CSV y botones fijos al pie (`Compartir`, `Guardar en el teléfono`, `Enviar por correo`).
+  - **Generación real de archivos en navegador (B13.2 y B13.3):** `.xlsx` válido comprimido con `ZipOutputStream`/PKZIP (`[Content_Types].xml`, `_rels/.rels`, `xl/workbook.xml`, `xl/_rels/workbook.xml.rels`, `xl/styles.xml`, `sheet1..N.xml`, `inlineStr`, base `1899-12-30`, horas a 16 decimales `HALF_UP`, estilos y anchos exactos), `.csv` con UTF-8 BOM (`EF BB BF`), `;`, `\r\n` y sanitización de fórmulas/referencias/teléfonos, y PDF tamaño carta de 1 hoja del `Reporte del negocio` (`Mi Cartera - Reporte del negocio YYYY-MM-DD.pdf`) más `PDF de deudores`. Caché `sw.js` actualizada a `mi-cartera-v0.12.0`. Verificación: **137/137 checks Playwright verdes** (`probar-etapa10-v012.mjs` 52/52, `probar-etapa9-v011.mjs` 19/19, `probar-etapa8-v010.mjs` 17/17, `probar-real-v090.mjs` 38/38 y `regresion-v090.mjs` 11/11, 0 errores de consola/página).
 
 ## Arranque de la versión v0.9.0
 
