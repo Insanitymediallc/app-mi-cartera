@@ -92,6 +92,58 @@
            padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); flex: none; }
   .barra .item { flex: 1; margin: 0 4px; height: 56px; border-radius: 16px; display: flex; flex-direction: column;
                  align-items: center; justify-content: center; gap: 2px; color: #5A655F; font-size: 12px; font-weight: 600; }
+  /* El micrófono, en el medio de las cuatro pestañas y asomado por encima de la barra (DECISIONES 46) */
+  .barra { position: relative; z-index: 2; }
+  .boton-mic { flex: none; width: 64px; height: 64px; border-radius: 999px; background: linear-gradient(150deg, var(--verde), var(--verde-oscuro)); color: #FFFFFF;
+               display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 18px rgba(15,90,60,0.35); }
+  .barra .boton-mic { margin: -30px 4px 0; }
+  .barra .item { min-width: 0; }
+  .hoja-voz { background: var(--fondo); }
+  .hoja-voz small { display: block; font-size: 13px; line-height: 1.4; color: #5A655F; font-weight: 500; }
+  .hoja-voz b { font-weight: 700; font-size: 15px; }
+  .voz-centro { text-align: center; }
+  .voz-oido { min-height: 28px; margin-top: 6px; font-size: 20px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+  .voz-ondas { height: 62px; margin: 10px 0 16px; display: flex; gap: 6px; align-items: center; justify-content: center; }
+  .voz-ondas i { width: 6px; border-radius: 999px; background: var(--verde-vivo); transform: scaleY(0.15); }
+  .voz-ondas.vivas i { animation: vozOnda 0.9s ease-in-out infinite alternate; }
+  @keyframes vozOnda { from { transform: scaleY(0.25); } to { transform: scaleY(1); } }
+  .voz-mic { margin-top: 18px; display: flex; flex-direction: column; align-items: center; gap: 10px; font-size: 14px; color: #5A655F; }
+  .voz-mic .boton-mic { width: 54px; height: 54px; }
+  .voz-mic .boton-mic.grande { width: 78px; height: 78px; margin: 8px; }
+  .voz-mic .boton-mic.oyendo { box-shadow: 0 0 0 10px var(--borde-verde-claro); }
+  .voz-aviso { margin-top: 12px; text-align: center; font-size: 15px; font-weight: 700; line-height: 1.4; color: #8A4B00; }
+  .voz-aviso:empty { display: none; }
+  .voz-aviso.izq { text-align: left; }
+  .voz-nota { margin-top: 12px; font-size: 14px; line-height: 1.45; color: #5A655F; }
+  .voz-frases { margin-top: 8px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+  .voz-frases button { min-height: 48px; padding: 8px 16px; border-radius: 999px; background: #FFFFFF; border: 1px solid #CFCBBF; font-size: 15px; font-weight: 600; }
+  .voz-dicho { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; color: #5A655F; font-size: 15px; font-weight: 600; }
+  .voz-dicho > svg { flex: none; width: 20px; height: 20px; }
+  .voz-dicho span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .voz-silencio { flex: none; width: 48px; height: 48px; border-radius: 999px; background: #E3F0E8; color: #0F5A3C; display: flex; align-items: center; justify-content: center; }
+  .voz-silencio.callada { background: #17211C; color: #FFFFFF; }
+  .voz-tit { font-size: 20px; font-weight: 800; line-height: 1.25; }
+  .voz-sub { margin-top: 2px; font-size: 14px; color: #5A655F; }
+  .voz-tarjeta { display: block; width: 100%; margin-top: 10px; background: #FFFFFF; border: 1px solid #E3E0D6; border-radius: 16px; padding: 14px; }
+  .voz-fila { display: flex; align-items: center; gap: 12px; }
+  .voz-fila .chip-estado { flex: none; }
+  .voz-datos { flex: 1; min-width: 0; }
+  .voz-monto { font-size: 34px; font-weight: 800; color: #0F5A3C; line-height: 1.2; margin-top: 8px; }
+  .voz-detalle { margin-top: 6px; font-size: 14px; font-weight: 700; color: #5A655F; }
+  .voz-detalle.atrasado { color: #8A4B00; }
+  .voz-habla { margin-top: 12px; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: #0F5A3C; }
+  .voz-habla.no { color: #5A655F; }
+  .voz-habla svg { flex: none; width: 18px; height: 18px; }
+  .voz-dos { display: flex; gap: 10px; }
+  .voz-dos button { flex: 1; min-width: 0; }
+  .boton-blanco { display: block; width: 100%; min-height: 52px; margin-top: 12px; border-radius: 14px; background: #FFFFFF; border: 1.5px solid #CFCBBF; font-size: 17px; font-weight: 700; text-align: center; }
+  .voz-lista { padding: 4px 14px; }
+  .voz-dato { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--sep-suave); font-size: 15px; color: #5A655F; }
+  .voz-dato:first-child { border-top: 0; }
+  .voz-dato b { color: #17211C; text-align: right; }
+  .voz-preg { margin-top: 14px; font-size: 15px; font-weight: 700; }
+  .voz-metodos { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .voz-globo { margin-top: 12px; background: #DCF3E1; border-radius: 16px 16px 4px 16px; padding: 14px; font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
   .barra .item.activo { background: #E3F0E8; color: #0F5A3C; font-weight: 700; }
   svg { display: block; }
   .subtitulo { margin-top: 4px; font-size: 15px; font-weight: 600; color: #5A655F; }
@@ -1805,8 +1857,8 @@ function irEn(p) { pila.push(p); history.pushState({ d: pila.length }, ''); rend
 function reemplazarEn(p) { pila[pila.length - 1] = p; render(); }
 function atras() { if (pila.length > 1) history.back(); }
 window.addEventListener('popstate', function () {
-  if (hojaActiva) { cerrarHoja(true); return; }
-  if (dialogoActivo) { cerrarDialogo(true); return; }
+  if (hojaActiva) { cerrarHoja(true); overlayDepth = 0; return; }
+  if (dialogoActivo) { cerrarDialogo(true); overlayDepth = 0; return; }
   if (saltarPop) { saltarPop = false; return; }
   if (overlayDepth) { overlayDepth = 0; return; }
   if (pila.length > 1) { pila.pop(); render(); }
@@ -1906,9 +1958,9 @@ function render() {
   elBarra.style.display = esPestana ? 'flex' : 'none';
   if (esPestana) {
     elBarra.innerHTML = [['hoy', 'Hoy', ICON.home], ['deudores', 'Deudores', ICON.users], ['reportes', 'Reportes', ICON.chart], ['ajustes', 'Ajustes', ICON.sliders]]
-      .map(function (it) {
+      .map(function (it, i) {
         var a = s.tab === it[0];
-        return '<button class="item' + (a ? ' activo' : '') + '" data-act="pestana" data-tab="' + it[0] + '"' + (a ? ' aria-current="page"' : '') + '>' + it[2] + it[1] + '</button>';
+        return (i === 2 ? '<button class="boton-mic" data-act="voz" aria-label="Hablarle a la app">' + ICON.mic + '</button>' : '') + '<button class="item' + (a ? ' activo' : '') + '" data-act="pestana" data-tab="' + it[0] + '"' + (a ? ' aria-current="page"' : '') + '>' + it[2] + it[1] + '</button>';
       }).join('');
   }
   elPieAccion.hidden = !(s.v === 'pago' || s.v === 'form' || s.v === 'pdf' || s.v === 'nuevo-prestamo' || s.v === 'exportar');
@@ -4775,6 +4827,7 @@ document.getElementById('app').addEventListener('click', function (e) {
   var t = e.target.closest('[data-act]'); if (!t) return;
   var a = t.dataset.act, s = pantallaActual();
   if (a === 'reintentar-datos') { location.reload(); return; }
+  if (a === 'voz') { abrirVoz(); return; }
   if (a === 'pestana') {
     if (s.v === 'pestana') { s.tab = t.dataset.tab; textoBusqueda = ''; render(); }
     else irEn({ v: 'pestana', tab: t.dataset.tab });
@@ -5150,8 +5203,8 @@ document.getElementById('app').addEventListener('click', function (e) {
     guardar();
     pila = [{ v: 'pestana', tab: 'deudores' }]; render();
   } else if (d === 'ver-voucher') {
-    var pid = +t.dataset.pid; cerrarDialogo(true);
-    irEn({ v: 'voucher', pagoId: pid, recienCreado: false });
+    var pid = +t.dataset.pid; cerrarDialogo(true); overlayDepth = 0;
+    pila.push({ v: 'voucher', pagoId: pid, recienCreado: false }); history.replaceState({ d: pila.length }, ''); render();
   } else if (d === 'pedir-anular') {
     var pg = pagos.find(function (p) { return p.id === +t.dataset.pid; });
     if (!pg) { cerrarDialogo(); return; }
@@ -7145,11 +7198,558 @@ async function compartirVoucher(pagoId, modo) {
   }
 }
 
+/* ========================= Órdenes por voz (DECISIONES 46) =========================
+   Las mismas reglas de la app de Android (domain/OrdenesVoz.kt y RespuestasVoz.kt), comprobadas con la misma tabla de
+   frases. Ante la duda no se hace nada; lo que mueve dinero o abre WhatsApp espera el toque del dueño. */
+function vozPalabras(t) { return new Set(t.split(' ')); }
+var VOZ_PARTICULAS = vozPalabras('de del la las los el y e a al');
+var VOZ_SOBRAN = vozPalabras('me mi mis te se le les lo ella un una unos unas con en por para que o es fue esta este estan estoy ese esa eso hay ha han he hoy ahora ya hasta aqui senor senora sr sra don dona favor porfavor gracias oye hola mira ver app cartera dime digame dame diga di quiero quisiera necesito puedes puede podrias saber cual cuales quien quienes cuanto cuanta cuantos cuantas cuando como va van anda tiene tienen tengo total todo toda todos todas deuda deudas deudor deudores debe deben deber debiendo saldo falta faltan resta queda quedan pendiente pendientes ficha abre abrir muestra muestrame mostrar busca buscar buscame consulta pago pagos paga pagan pagar pagado pagaron pagada pagadas abono abona abonar abonado abonaron cancelo cancelaron dio transfirio deposito entrego agrega anota anotame anotar registra registrar registrame apunta apuntame apuntar guarda cuota cuotas prestamo prestamos cobrar cobro cobros cobrado cobre cobramos cobranza cobra cobrale cobrarle escribe escribele escribirle manda mandale mandarle envia enviale enviarle recuerda recuerdale recordarle recordatorio avisa avisale avisarle whatsapp wasap mensaje aviso atraso atrasos atrasado atrasada atrasados atrasadas retrasado retrasada retrasados moroso morosa morosos vencido vencida vencidos vencidas mes toca tocan vence vencen proxima proximo cliente clientes persona personas gente dinero plata centavos numero nos su sus recibi recibido hablame no estado cuenta');
+var VOZ_NO_SE_HACE = vozPalabras('anula anular borra borrar elimina eliminar quita quitar cancela cancelar presta preste prestar nuevo nueva crea crear cambia cambiar corrige corregir mueve mover ayer anteayer antier manana semana semanas quincena pasado pasada lunes martes miercoles jueves viernes sabado domingo enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre ano anos antes perdido perdida devolver devolvi');
+var VOZ_COBRARLE = vozPalabras('cobrale cobrarle escribele escribirle mandale mandarle enviale enviarle recuerdale recordarle avisale avisarle recordatorio whatsapp wasap mensaje cobra cobrar escribe manda envia avisa recuerda');
+var VOZ_YA_PAGO = vozPalabras('pago abono cancelo dio transfirio deposito entrego pagado abonado');
+var VOZ_COBRADO = vozPalabras('cobre cobrado cobramos pagaron pagado abono abonaron cancelo cancelaron recibi recibido pago');
+var VOZ_POR_COBRAR = vozPalabras('cobro cobros cobrar cobranza toca tocan paga pagan pagar vence vencen debe deben');
+var VOZ_DE_ALGUIEN = vozPalabras('debe deben deuda deudas saldo ficha muestra muestrame busca buscar buscame abre abrir ver paga pagan cuota cuotas consulta falta dime dame tiene hablame');
+var VOZ_ATRASO = vozPalabras('atraso atrasos atrasado atrasada atrasados atrasadas retrasado retrasada retrasados moroso morosa morosos vencido vencida vencidos vencidas');
+var VOZ_DOLARES = vozPalabras('dolar dolares usd usdt $ us$');
+var VOZ_BOLIVARES = vozPalabras('bolivar bolivares bs');
+var VOZ_ZELLE = vozPalabras('zelle zele selle sele zel');
+var VOZ_BINANCE = vozPalabras('binance binans bainans baynans vainans');
+var VOZ_NUMEROS = {};
+'uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciseis diecisiete dieciocho diecinueve veinte veintiuno veintidos veintitres veinticuatro veinticinco veintiseis veintisiete veintiocho veintinueve'
+  .split(' ').forEach(function (p, i) { VOZ_NUMEROS[p] = i + 1; });
+'treinta cuarenta cincuenta sesenta setenta ochenta noventa'.split(' ').forEach(function (p, i) { VOZ_NUMEROS[p] = (i + 3) * 10; });
+'cien doscientos trescientos cuatrocientos quinientos seiscientos setecientos ochocientos novecientos'
+  .split(' ').forEach(function (p, i) { VOZ_NUMEROS[p] = (i + 1) * 100; });
+VOZ_NUMEROS.ciento = 100; VOZ_NUMEROS.veintiun = 21; VOZ_NUMEROS.un = 1;
+
+function vozPalabrasConocidas(nombres) {
+  var s = new Set();
+  nombres.forEach(function (n) { normalizar(n).split(' ').forEach(function (p) { if (p && !VOZ_PARTICULAS.has(p)) s.add(p); }); });
+  return s;
+}
+/* Lee un número en cifras o en palabras desde i; null si ahí no hay un número. */
+function vozLeerNumero(t, i, conocidas) {
+  function nor(j) { return t[j] ? t[j].n : null; }
+  var cruda = nor(i);
+  if (/\d/.test(cruda)) {
+    var limpia = cruda.replace(/^us/, '').replace(/^\$/, '').replace(/^bs/, '').replace(/usd$/, '').replace(/\$$/, '');
+    var cent = /^[\d.,]*$/.test(limpia) ? leerNumero(limpia) : null;
+    return { cent: cent, sig: i + 1, entero: cent != null && cent % 100 === 0 ? cent / 100 : null };
+  }
+  function esNumero(j) {
+    var n = nor(j);
+    if (n == null || !(VOZ_NUMEROS.hasOwnProperty(n) || n === 'mil')) return false;
+    // «un» y los apellidos que son números («Dos Santos») solo cuentan con su unidad detrás
+    if (n !== 'un' && !conocidas.has(n)) return true;
+    var d = nor(j + 1);
+    return d != null && (VOZ_DOLARES.has(d) || VOZ_BOLIVARES.has(d) || d.indexOf('cuota') === 0 || d === 'mil');
+  }
+  if (!esNumero(i)) return null;
+  var total = 0, grupo = 0, j = i;
+  while (true) {
+    if (esNumero(j)) {
+      if (nor(j) === 'mil') { total += Math.max(grupo, 1) * 1000; grupo = 0; } else grupo += VOZ_NUMEROS[nor(j)];
+      j++;
+    } else if (nor(j) === 'y' && esNumero(j + 1) && grupo % 100 >= 30 && grupo % 100 <= 90 && grupo % 10 === 0) j++;
+    else break;
+  }
+  total += grupo;
+  return { cent: total * 100, sig: j, entero: total };
+}
+function interpretarVoz(texto, conocidas) {
+  var t = String(texto || '').split(/\s+/)
+    .map(function (p) { return p.replace(/^[¿?¡!.,;:«»"()]+|[¿?¡!.,;:«»"()]+$/g, ''); })
+    .filter(Boolean).map(function (p) { return { oida: p, n: normalizar(p) }; });
+  function orden(tipo, extra) {
+    return Object.assign({ tipo: tipo, nombre: [], montoCent: null, cuotas: null, metodo: null, referencia: null, motivo: null }, extra);
+  }
+  function no(motivo) { return orden('NO', { motivo: motivo || null }); }
+  if (!t.length) return no();
+  var resto = [], monto = null, dudoso = false, enBs = false, cuotas = null, referencia = null, metodo = null;
+  var efectivo = false, dolaresDichos = false, bolivaresDichos = false, i = 0;
+  function nor(j) { return t[j] ? t[j].n : null; }
+  while (i < t.length) {
+    var n = nor(i);
+    if (n === 'referencia' || n === 'ref') {
+      i++;
+      while (['numero', 'es', 'la', 'el'].indexOf(nor(i)) >= 0) i++;
+      var cifras = '';
+      while (i < t.length && /^\d+$/.test(nor(i))) cifras += t[i++].n;
+      if (cifras) referencia = cifras;
+      continue;
+    }
+    if (n === 'pago' && nor(i + 1) === 'movil') { metodo = 'PAGO_MOVIL'; i += 2; continue; }
+    // «cuota 3» es cuál cuota, no cuánto dinero
+    if (n === 'cuota' && /^\d+$/.test(nor(i + 1) || '')) { resto.push(t[i]); i += 2; continue; }
+    var num = vozLeerNumero(t, i, conocidas);
+    if (num) {
+      var antes = nor(i - 1), j = num.sig, despues = nor(j);
+      if (despues === 'cuota' || despues === 'cuotas') {
+        if (num.entero == null || cuotas != null) dudoso = true;
+        cuotas = num.entero; resto.push(t[j]); i = j + 1; continue;
+      }
+      var cent = num.cent;
+      if (VOZ_DOLARES.has(despues)) { dolaresDichos = true; j++; }
+      else if (VOZ_BOLIVARES.has(despues) || VOZ_BOLIVARES.has(antes) || n.indexOf('bs') === 0) {
+        enBs = true; if (VOZ_BOLIVARES.has(despues)) j++;
+      }
+      if (n.indexOf('$') >= 0) dolaresDichos = true;
+      if (nor(j) === 'con' && j + 1 < t.length) {
+        var dec = vozLeerNumero(t, j + 1, conocidas);
+        if (dec) {
+          cent = cent != null && cent % 100 === 0 && dec.entero >= 1 && dec.entero <= 99 ? cent + dec.entero : null;
+          j = dec.sig;
+        }
+      } else if (nor(j) === 'y' && (nor(j + 1) === 'medio' || nor(j + 1) === 'media')) {
+        cent = cent == null ? null : cent + 50; j += 2;
+      }
+      if (cent == null || cent <= 0 || monto != null) dudoso = true;
+      monto = cent; i = j; continue;
+    }
+    if (VOZ_DOLARES.has(n) || n === 'divisas') dolaresDichos = true;
+    else if (VOZ_BOLIVARES.has(n)) bolivaresDichos = true;
+    else if (VOZ_ZELLE.has(n)) metodo = 'ZELLE';
+    else if (VOZ_BINANCE.has(n)) metodo = 'BINANCE';
+    else if (n === 'pagomovil') metodo = 'PAGO_MOVIL';
+    else if (n === 'transferencia') metodo = 'TRANSFERENCIA_BS';
+    else if (n === 'efectivo') efectivo = true;
+    else resto.push(t[i]);
+    i++;
+  }
+  if (!metodo && efectivo) metodo = bolivaresDichos ? 'EFECTIVO_BS' : dolaresDichos ? 'EFECTIVO_USD' : null;
+
+  var dichas = resto.map(function (p) { return p.n; });
+  function hay(p) { return dichas.indexOf(p) >= 0; }
+  function dijo(lista) { return dichas.some(function (p) { return lista.has(p); }); }
+  function empieza(p) { return dichas.some(function (d) { return d.indexOf(p) === 0; }); }
+  var nombre = resto.filter(function (p) { return !VOZ_SOBRAN.has(p.n) && !VOZ_PARTICULAS.has(p.n); }).map(function (p) { return p.oida; });
+  var hoy = hay('hoy'), quien = hay('quien') || hay('quienes'), cuanto = empieza('cuant');
+  var pregunta = quien || cuanto || hay('cuando') || hay('cual') || hay('como') || t[0].n === 'que';
+  var hayMonto = monto != null || dudoso || enBs;
+
+  if (dichas.some(function (p) { return VOZ_NO_SE_HACE.has(p) && !conocidas.has(p); })) return no();
+  if (hay('no')) return quien && !nombre.length && empieza('pag') ? orden('ATRASADOS') : no();
+  if (!pregunta && dijo(VOZ_COBRARLE) && !dijo(VOZ_YA_PAGO)) {
+    if (hayMonto || hay('estado')) return no();
+    if (nombre.length) return orden('COBRAR', { nombre: nombre });
+    if (!hoy) return no('No oí de quién hablas');
+  }
+  if (!pregunta && (dijo(VOZ_YA_PAGO) || (hay('pagaron') && hayMonto))) {
+    if (enBs) return no('Dime el monto en dólares');
+    if (dudoso) return no('No entendí bien el monto');
+    if (!nombre.length) return no('No oí de quién hablas');
+    var cuantas = monto != null ? null : hay('todo') || hay('toda') ? 0 : cuotas != null ? cuotas : hay('cuota') ? 1 : null;
+    return orden('PAGO', { nombre: nombre, montoCent: monto, cuotas: cuantas, metodo: metodo, referencia: referencia });
+  }
+  if (hayMonto) return no();
+  if (quien) {
+    if (nombre.length) return no();
+    if (dijo(VOZ_ATRASO)) return orden('ATRASADOS');
+    if (hoy) return orden(dijo(VOZ_COBRADO) ? 'COBRADO_HOY' : 'HOY');
+    return hay('debe') || hay('deben') ? orden('TOTAL') : no();
+  }
+  if (nombre.length) return orden(pregunta || dijo(VOZ_DE_ALGUIEN) || dijo(VOZ_ATRASO) ? 'DEBE' : 'NOMBRE', { nombre: nombre });
+  if (dijo(VOZ_ATRASO)) return orden('ATRASADOS');
+  if (dijo(VOZ_COBRADO)) return orden(hoy ? 'COBRADO_HOY' : 'COBRADO_MES');
+  if (hay('mes') && cuanto && dijo(VOZ_POR_COBRAR)) return orden('COBRADO_MES');
+  if (hoy && dijo(VOZ_POR_COBRAR)) return orden('HOY');
+  if ((cuanto || hay('total') || hay('todos')) && (empieza('deb') || empieza('deud'))) return orden('TOTAL');
+  return no();
+}
+/* Cómo suena una palabra en español: «Gómez» y «Gomes», «Vázquez» y «Basques» suenan igual. */
+function vozSonido(p) {
+  return normalizar(p).replace(/ch/g, '0').replace(/qu/g, 'k').replace(/ll/g, 'y')
+    .replace(/gu(?=[ei])/g, '9').replace(/g(?=[ei])/g, 'j').replace(/9/g, 'g')
+    .replace(/c(?=[ei])/g, 's').replace(/[zx]/g, 's').replace(/c/g, 'k')
+    .replace(/v/g, 'b').replace(/w/g, 'u').replace(/h/g, '').replace(/y/g, 'i')
+    .replace(/m(?=[bp])/g, 'n').replace(/(.)\1+/g, '$1');
+}
+function vozSeParecen(a, b) {
+  if (a === b) return true;
+  var corto = Math.min(a.length, b.length), i = 0;
+  if (corto < 3) return false;
+  if (a.indexOf(b) === 0 || b.indexOf(a) === 0) return true;
+  if (Math.abs(a.length - b.length) > 1 || corto < 4) return false;
+  while (i < corto && a[i] === b[i]) i++;
+  return a.slice(i + 1) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i) || a.slice(i) === b.slice(i + 1);
+}
+/* Solo es «exacto» si TODAS las palabras dichas son del deudor; si no, van como parecidos y el dueño elige. */
+function vozBuscar(nombre, lista) {
+  var dichas = nombre.map(vozSonido);
+  var con = lista.slice().sort(function (a, b) { return ORDEN_ES.compare(vozNombre(a), vozNombre(b)) || a.id - b.id; }).map(function (c) {
+    return { c: c, p: vozNombre(c).split(/\s+/).filter(function (x) { return x && !VOZ_PARTICULAS.has(normalizar(x)); }).map(vozSonido) };
+  });
+  var exactos = con.filter(function (x) { return dichas.every(function (d) { return x.p.indexOf(d) >= 0; }); }).map(function (x) { return x.c; });
+  if (exactos.length) return { exactos: exactos, parecidos: [] };
+  return { exactos: [], parecidos: con.map(function (x) {
+    return { c: x.c, k: dichas.filter(function (d) { return x.p.some(function (s) { return vozSeParecen(d, s); }); }).length };
+  }).filter(function (x) { return x.k > 0; }).sort(function (a, b) { return b.k - a.k; }).slice(0, 5).map(function (x) { return x.c; }) };
+}
+
+function vozNombre(c) { return (c.nombre + ' ' + c.apellido).trim(); }
+function vozPrimer(c) { return c.nombre.trim().split(/\s+/)[0] || c.nombre; }
+function vozCuantos(n, uno, varios) { return n + ' ' + (n === 1 ? uno : varios); }
+function vozDinero(cent) {
+  var e = Math.floor(cent / 100), r = cent % 100;
+  return (e === 1 ? '1 dólar' : e + ' dólares') + (r ? ' con ' + r : '');
+}
+function vozCuando(f, hablado) {
+  var d = diasEntre(f, HOY);
+  return d === 1 ? 'venció ayer' : d > 1 ? 'venció hace ' + d + ' días' : d === 0 ? 'vence hoy' : d === -1 ? 'vence mañana' :
+    'vence el ' + (hablado ? fechaLarga(f).toLowerCase() : fechaCorta(f));
+}
+function vozCobrables(c) {
+  var ps = prestamosDeCliente(c).slice().sort(function (a, b) { return a.numero - b.numero; });
+  var act = ps.filter(function (p) { return esActivoEstado(estadoPrestamoW(p)); });
+  return act.length ? act : ps.filter(function (p) { return debePrestamoW(p) > 0; });
+}
+function vozEjemplos() {
+  var c = clientes.filter(function (x) { return prestamosDeCliente(x).some(function (p) { return esActivoEstado(estadoPrestamoW(p)); }); })
+    .sort(function (a, b) { return a.id - b.id; })[0];
+  return c ? ['¿Cuánto me debe ' + vozPrimer(c) + '?', '¿Quién me paga hoy?', vozPrimer(c) + ' me pagó 20 dólares']
+    : ['¿Quién me paga hoy?', '¿Quiénes están atrasados?', '¿Cuánto cobré este mes?'];
+}
+function vozNoEntendi(titulo) {
+  titulo = titulo || 'Eso no lo entendí';
+  return { que: 'NO', titulo: titulo, sub: 'No cambié nada. Prueba con algo así:', ejemplos: vozEjemplos(), decir: titulo + '. No cambié nada.' };
+}
+/* anterior: si acaba de preguntar «¿Cuál?», un apellido suelto escoge entre las opciones. */
+function responderVoz(texto, anterior) {
+  var o = interpretarVoz(texto, vozPalabrasConocidas(clientes.map(vozNombre)));
+  if (o.tipo === 'NOMBRE' && anterior && anterior.que === 'ELEGIR') {
+    var unicos = anterior.opciones.map(function (x) { return x.c; }).filter(function (c, i, l) { return l.indexOf(c) === i; });
+    var el = vozBuscar(o.nombre, unicos).exactos;
+    if (el.length === 1) return responderOrdenVoz(anterior.orden, el[0].id);
+  }
+  return responderOrdenVoz(o);
+}
+function responderOrdenVoz(o, clienteId, prestamoId) {
+  if (o.tipo === 'NO') return vozNoEntendi(o.motivo);
+  if (o.tipo === 'TOTAL') return vozTotal();
+  if (o.tipo === 'HOY' || o.tipo === 'ATRASADOS') return vozLista(o.tipo === 'ATRASADOS');
+  if (o.tipo === 'COBRADO_MES' || o.tipo === 'COBRADO_HOY') return vozCobrado(o.tipo === 'COBRADO_HOY');
+  return vozDeAlguien(o, clienteId, prestamoId);
+}
+function vozTotal() {
+  var act = todosLosPrestamosW().filter(function (x) { return esActivoEstado(estadoPrestamoW(x.p)); });
+  var debeT = act.reduce(function (s, x) { return s + debePrestamoW(x.p); }, 0);
+  var bs = act.reduce(function (s, x) { var b = bolivaresDe(debePrestamoW(x.p), valorTasaPrestamo(x.p)); return s == null || b == null ? null : s + b; }, 0);
+  var gente = vozCuantos(new Set(act.map(function (x) { return x.c.id; })).size, 'deudor', 'deudores');
+  return { que: 'NUMERO', titulo: 'Te deben en total', montoCent: debeT, sub: (bs != null ? fmtBs(bs) : 'Bs —') + ' · ' + gente,
+    decir: 'Te deben ' + vozDinero(debeT) + ' entre ' + gente + '.' };
+}
+function vozCobrado(soloHoy) {
+  var ps = pagos.filter(function (p) {
+    return !p.anulado && p.fechaHora.getFullYear() === HOY.getFullYear() && p.fechaHora.getMonth() === HOY.getMonth() &&
+      (!soloHoy || p.fechaHora.getDate() === HOY.getDate());
+  });
+  var m = ps.reduce(function (s, p) { return s + p.montoCent; }, 0), cuando = soloHoy ? 'hoy' : 'en ' + MESES_L[HOY.getMonth()];
+  var cant = vozCuantos(ps.length, 'pago', 'pagos');
+  return { que: 'NUMERO', titulo: 'Cobrado ' + cuando, montoCent: m, sub: cant,
+    decir: ps.length ? 'Has cobrado ' + vozDinero(m) + ' ' + cuando + ', en ' + cant + '.' : 'No has cobrado nada ' + cuando + '.' };
+}
+/* Las mismas filas, montos y orden de la pantalla Hoy (B6.7). */
+function vozLista(atrasados) {
+  var filas = listasDeHoyW()[atrasados ? 'atrasados' : 'hoy'].map(function (it) {
+    var o = objetivoPrestamoW(it.p), d = atrasoPrestamoW(it.p);
+    return { c: it.c, p: it.p, seg: (atrasados ? 'Atrasado ' + vozCuantos(d, 'día', 'días') + ' · cuota ' : 'Cuota ') + o.n + ' de ' + it.p.cuotas.length,
+      montoCent: atrasados ? it.p.cuotas.reduce(function (s, q) { return s + (diasEntre(q.fecha, HOY) > 0 ? cuotaSaldo(q, it.p) : 0); }, 0) : cuotaSaldo(o, it.p) };
+  });
+  var gente = filas.map(function (x) { return x.c; }).filter(function (c, i, l) { return l.indexOf(c) === i; });
+  var m = filas.reduce(function (s, x) { return s + x.montoCent; }, 0), k = gente.length;
+  var tit = atrasados ? (k ? 'Tienes ' + vozCuantos(k, 'persona atrasada', 'personas atrasadas') : 'No tienes a nadie atrasado')
+    : (k ? 'Hoy te ' + (k === 1 ? 'paga' : 'pagan') + ' ' + vozCuantos(k, 'persona', 'personas') : 'Hoy no le toca pagar a nadie');
+  var nom = gente.slice(0, 3).map(vozNombre);
+  var lista = k > 3 ? nom.join(', ') + ' y ' + (k - 3) + ' más' : nom.length > 1 ? nom.slice(0, -1).join(', ') + ' y ' + nom[nom.length - 1] : nom[0] || '';
+  return { que: 'LISTA', titulo: tit, sub: filas.length ? fmtM(m) + ' en total' : '', filas: filas, atrasados: atrasados,
+    decir: filas.length ? tit + ', ' + vozDinero(m) + ' en total: ' + lista + '.' : tit + '.' };
+}
+function vozElegirCliente(titulo, lista, o) {
+  return { que: 'ELEGIR', titulo: titulo, sub: 'Tócalo o di su apellido', orden: o, decir: titulo.replace(/[«»]/g, ''),
+    opciones: lista.map(function (c) { return { c: c, p: null, seg: fmtCedula(c.cedula), estado: estadoDe(c) }; }) };
+}
+function vozDeAlguien(o, clienteId, prestamoId) {
+  var mueve = o.tipo === 'PAGO' || o.tipo === 'COBRAR', c;
+  if (clienteId != null) {
+    c = clientes.find(function (x) { return x.id === clienteId; });
+    if (!c) return vozNoEntendi();
+  } else {
+    var dicho = o.nombre.map(function (p) { return p.charAt(0).toUpperCase() + p.slice(1); }).join(' ');
+    var b = vozBuscar(o.nombre, clientes);
+    var conDeuda = mueve ? b.exactos.filter(function (x) { return vozCobrables(x).length; }) : b.exactos;
+    if (conDeuda.length === 1) c = conDeuda[0];
+    else if (b.exactos.length === 1) c = b.exactos[0];
+    else if (b.exactos.length) return vozElegirCliente('Tienes ' + b.exactos.length + ' «' + dicho + '». ¿Cuál?', conDeuda.length ? conDeuda : b.exactos, o);
+    else if (o.tipo === 'NOMBRE') return vozNoEntendi();
+    else if (b.parecidos.length) return vozElegirCliente('No encontré a «' + dicho + '». ¿Es uno de estos?', b.parecidos, o);
+    else return vozNoEntendi('No encontré a «' + dicho + '»');
+  }
+  if (!mueve) return vozFicha(c);
+  var cob = vozCobrables(c);
+  if (!cob.length) return vozFicha(c);
+  var p = cob.find(function (x) { return x.id === prestamoId; }) || (cob.length === 1 ? cob[0] : null);
+  if (!p) {
+    var tit = vozPrimer(c) + ' tiene ' + cob.length + ' préstamos. ¿Cuál?';
+    return { que: 'ELEGIR', titulo: tit, sub: 'Toca el préstamo', orden: o, decir: tit, opciones: cob.map(function (x) {
+      return { c: c, p: x, seg: 'Préstamo N.º ' + x.numero + ' · debe ' + fmtM(debePrestamoW(x)), estado: estadoPrestamoW(x) };
+    }) };
+  }
+  return o.tipo === 'PAGO' ? vozPorAnotar(o, c, p) : vozPorCobrar(c, p);
+}
+function vozFicha(c) {
+  var cob = vozCobrables(c), r = { que: 'FICHA', c: c, p: null, estado: estadoDe(c), resumen: '', debeCent: 0, bs: fmtBs(0), detalle: 'No te debe nada', decir: vozNombre(c) + ' no te debe nada.' };
+  if (!cob.length) return r;
+  var p = cob.reduce(function (m, x) { return diasEntre(objetivoPrestamoW(x).fecha, objetivoPrestamoW(m).fecha) > 0 ? x : m; });
+  var q = objetivoPrestamoW(p), unico = cob.length === 1, sal = cuotaSaldo(q, p);
+  var bs = cob.reduce(function (s, x) { var b = bolivaresDe(debePrestamoW(x), valorTasaPrestamo(x)); return s == null || b == null ? null : s + b; }, 0);
+  r.p = p;
+  r.debeCent = cob.reduce(function (s, x) { return s + debePrestamoW(x); }, 0);
+  r.resumen = unico ? p.plan + ' · ' + p.cuotas.filter(function (x) { return cuotaPagada(x, p); }).length + ' de ' + p.cuotas.length + ' cuotas pagadas' : cob.length + ' préstamos por cobrar';
+  r.bs = (bs != null ? fmtBs(bs) : 'Bs —') + (unico ? ' a ' + (p.tasaTipo === 'MANUAL' ? 'tasa manual' : 'tasa ' + nombreTasa(p.tasaTipo)) : '');
+  r.detalle = 'La cuota ' + q.n + (unico ? '' : ' del préstamo N.º ' + p.numero) + ', de ' + fmtM(sal) + ', ' + vozCuando(q.fecha, false);
+  r.decir = vozNombre(c) + ' te debe ' + vozDinero(r.debeCent) + '. La cuota ' + q.n + (unico ? '' : ' del préstamo ' + p.numero) + ', de ' + vozDinero(sal) + ', ' + vozCuando(q.fecha, true) + '.';
+  return r;
+}
+function vozPorAnotar(o, c, p) {
+  var pend = p.cuotas.filter(function (q) { return cuotaSaldo(q, p) > 0; }), debeP = debePrestamoW(p);
+  var monto = o.montoCent != null ? o.montoCent
+    : (o.cuotas === 0 ? pend : pend.slice(0, o.cuotas || 1)).reduce(function (s, q) { return s + cuotaSaldo(q, p); }, 0);
+  var err = monto <= 0 ? 'Escribe un monto mayor que 0.' : monto > debeP ? 'No puede ser mayor que lo que debe (' + fmtM(debeP) + ').'
+    : o.cuotas != null && o.cuotas > pend.length ? 'Solo le ' + (pend.length === 1 ? 'queda' : 'quedan') + ' ' + vozCuantos(pend.length, 'cuota', 'cuotas') + '.' : null;
+  var queda = Math.min(monto, debeP), tocadas = [];
+  pend.forEach(function (q) {
+    if (queda <= 0) return;
+    var a = Math.min(queda, cuotaSaldo(q, p)); queda -= a; tocadas.push({ n: q.n, completa: a === cuotaSaldo(q, p) });
+  });
+  var abona = construirTextoCuota(tocadas, p.cuotas.length).replace(/^Abono a /, '');
+  return { que: 'PAGO', c: c, p: p, montoCent: monto, metodo: o.metodo, ref: o.referencia || '', abona: abona.charAt(0).toUpperCase() + abona.slice(1),
+    quedaCent: Math.max(0, debeP - monto), tasaCent: valorTasaPrestamo(p),
+    nota: o.montoCent == null && o.cuotas == null ? 'No dijiste el monto: puse lo de su cuota.' : null, error: err,
+    decir: err ? vozNombre(c) + ' debe ' + vozDinero(debeP) + '. Revisa el monto.' : '¿Anoto ' + vozDinero(monto) + ' de ' + vozNombre(c) + '? Revisa y toca confirmar.' };
+}
+function vozMetodo(r) { return METODOS.find(function (m) { return m.id === r.metodo; }) || null; }
+function vozFaltaTasa(r) { var m = vozMetodo(r); return !!m && m.bs && !(r.tasaCent > 0); }
+function vozPagoListo(r) { var m = vozMetodo(r); return !r.error && !!m && !vozFaltaTasa(r) && (!m.ref || refValida(r.ref)); }
+function vozPorCobrar(c, p) {
+  var q = objetivoPrestamoW(p), tpl = estadoPrestamoW(p) === 'ATRASADO' ? plantillasWa.atraso : plantillasWa.recordatorio;
+  return { que: 'COBRAR', c: c, p: p, mensaje: construirMensajeWa(tpl, c.nombre, q.n, p.cuotas.length, cuotaSaldo(q, p), valorTasaPrestamo(p), q.fecha, q.fecha),
+    decir: 'El mensaje para ' + vozNombre(c) + ' está listo. Tú lo envías.' };
+}
+
+/* --- hoja, micrófono y altavoz --- */
+ICON.mic = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>';
+ICON.mudo = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M16 9l6 6M22 9l-6 6"/></svg>';
+var VOZ_FALLOS = {
+  NO_OI: 'No te oí. Toca el micrófono y prueba otra vez.',
+  SIN_INTERNET: 'Sin internet no puedo oírte. Puedes tocar una pregunta.',
+  SIN_PERMISO: 'Para oírte necesito permiso para usar el micrófono. Actívalo en el candado, junto a la dirección de la página.',
+  NO_HAY: 'Este navegador no puede oírte: abre la página en Chrome. Aquí puedes tocar una pregunta.',
+  OCUPADO: 'El micrófono está ocupado. Prueba otra vez en un momento.'
+};
+var voz = null; // la hoja abierta; null = cerrada
+function vozEncendida() { try { return localStorage.getItem('mc_voz') !== '0'; } catch (e) { return true; } }
+function vocesEs() {
+  var v = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+  return v.filter(function (x) { return /^es\b/i.test(x.lang); });
+}
+/* Los navegadores tardan en decir qué voces tienen: con la lista vacía se intenta igual. */
+function hayVozEs() { return !!window.speechSynthesis && (!speechSynthesis.getVoices().length || vocesEs().length > 0); }
+if (window.speechSynthesis) speechSynthesis.getVoices();
+function callarVoz() { if (window.speechSynthesis) speechSynthesis.cancel(); }
+function decirVoz(texto) {
+  callarVoz();
+  if (!vozEncendida() || !hayVozEs()) return;
+  var u = new SpeechSynthesisUtterance(texto), v = vocesEs();
+  ['es-VE', 'es-US', 'es-419', 'es-MX', 'es-ES'].some(function (l) {
+    var x = v.find(function (y) { return y.lang.replace('_', '-') === l; }); if (x) u.voice = x; return !!x;
+  });
+  u.lang = u.voice ? u.voice.lang : 'es-US';
+  speechSynthesis.speak(u);
+}
+function cortarMicrofono() {
+  if (!voz || !voz.mic) return;
+  var m = voz.mic; voz.mic = null; voz.escuchando = false;
+  try { m.abort(); } catch (e) {}
+}
+/* Al salir de la app o bloquearse: ni oye ni habla. */
+function pausarVoz() {
+  callarVoz();
+  if (!voz || !voz.escuchando) return;
+  cortarMicrofono(); voz.r = voz.anterior; voz.hoja.pintar();
+}
+function abrirVoz() {
+  if (voz) return;
+  var v = { escuchando: false, mic: null, oido: '', dicho: '', r: null, anterior: null, aviso: null, guardando: false };
+  voz = v;
+  v.hoja = abrirHoja(pintarVoz, function () { cortarMicrofono(); callarVoz(); voz = null; });
+  v.hoja.panel.classList.add('hoja-voz');
+  v.hoja.capa.addEventListener('click', tocarVoz);
+  v.hoja.capa.addEventListener('input', function (ev) {
+    if (ev.target.id !== 'vozRef' || !v.r) return;
+    v.r.ref = ev.target.value;
+    v.hoja.capa.querySelector('[data-voz="confirmar"]').disabled = !vozPagoListo(v.r);
+    document.getElementById('ep-vozRef').hidden = !v.r.ref || refValida(v.r.ref);
+  });
+  escucharVoz();
+}
+function escucharVoz() {
+  var v = voz; if (!v || v.guardando) return;
+  cortarMicrofono(); callarVoz();
+  v.anterior = v.r || v.anterior; v.r = null; v.oido = ''; v.aviso = null;
+  function fallo(que) { v.escuchando = false; v.mic = null; v.r = v.anterior; v.aviso = VOZ_FALLOS[que]; v.hoja.pintar(); }
+  var Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Rec) { fallo('NO_HAY'); return; }
+  var m = new Rec(); v.mic = m; v.escuchando = true;
+  m.lang = 'es-VE'; m.interimResults = true; m.maxAlternatives = 1;
+  m.onresult = function (ev) {
+    if (v.mic !== m) return;
+    v.oido = Array.prototype.map.call(ev.results, function (x) { return x[0].transcript; }).join(' ').replace(/\s+/g, ' ').trim();
+    var el = document.getElementById('vozOido'); if (el) el.textContent = v.oido ? '«' + v.oido + '»' : '';
+  };
+  m.onerror = function (ev) {
+    if (v.mic !== m) return;
+    if (ev.error === 'no-speech' && v.oido) return;
+    fallo({ 'no-speech': 'NO_OI', aborted: 'NO_OI', network: 'SIN_INTERNET', 'not-allowed': 'SIN_PERMISO', 'service-not-allowed': 'NO_HAY', 'language-not-supported': 'NO_HAY' }[ev.error] || 'OCUPADO');
+  };
+  m.onend = function () {
+    if (v.mic !== m) return;
+    v.mic = null;
+    if (v.oido) decirOrden(v.oido); else fallo('NO_OI');
+  };
+  try { m.start(); } catch (e) { fallo('OCUPADO'); return; }
+  v.hoja.pintar();
+}
+function decirOrden(texto) {
+  if (!voz || voz.guardando) return;
+  voz.dicho = texto;
+  mostrarRespuestaVoz(responderVoz(texto, voz.r || voz.anterior));
+}
+function mostrarRespuestaVoz(r) {
+  cortarMicrofono();
+  voz.escuchando = false; voz.oido = ''; voz.anterior = null; voz.aviso = null; voz.r = r;
+  voz.hoja.pintar(); voz.hoja.cuerpo.scrollTop = 0;
+  decirVoz(r.decir);
+}
+/* Pasa de una hoja a una pantalla: la pantalla ocupa el lugar de la hoja y «atrás» funciona al primer toque. */
+function irDesdeHoja(p) {
+  cerrarHoja(true); overlayDepth = 0;
+  pila.push(p); history.replaceState({ d: pila.length }, ''); render();
+}
+function confirmarPagoVoz() {
+  var v = voz, r = v.r;
+  if (v.guardando || r.que !== 'PAGO' || !vozPagoListo(r)) return;
+  callarVoz();
+  // Se vuelve a calcular con lo que hay ahora: solo se guarda lo mismo que se está viendo
+  var ya = responderOrdenVoz({ tipo: 'PAGO', nombre: [], montoCent: r.montoCent, cuotas: null, metodo: r.metodo, referencia: r.ref }, r.c.id, r.p.id);
+  var m = vozMetodo(r);
+  if (ya.que !== 'PAGO' || !vozPagoListo(ya) || ya.p.id !== r.p.id || ya.abona !== r.abona || ya.quedaCent !== r.quedaCent || (m.bs && ya.tasaCent !== r.tasaCent)) {
+    v.r = ya; v.aviso = 'Tus datos cambiaron. Revisa otra vez.'; v.hoja.pintar(); return;
+  }
+  v.guardando = true; v.aviso = null; v.hoja.pintar();
+  ya.c.prestamo = ya.p;
+  var etiqueta = { DOLAR_BCV: 'Dólar BCV', EURO_BCV: 'Euro BCV', USDT: 'USDT' }[ya.p.tasaTipo || 'DOLAR_BCV'] || 'Otra tasa';
+  var pago = ejecutarRegistroPago(ya.c, ya.montoCent, m.nombre, m.ref ? ya.ref.trim() : null, m.bs ? ya.tasaCent : null, m.bs ? etiqueta : null, new Date(HOY));
+  // El comprobante solo sale cuando el pago ya quedó escrito en disco.
+  ultimaEscritura.then(function (ok) {
+    v.guardando = false;
+    if (ok && voz === v && !bloqueado) irDesdeHoja({ v: 'voucher', pagoId: pago.id, recienCreado: true });
+    else if (voz === v) cerrarHoja();
+    if (ok && voz !== v && pantallaActual().v === 'pestana') render();
+  });
+}
+function tocarVoz(ev) {
+  var b = ev.target.closest('[data-voz]'); if (!b || !voz) return;
+  var a = b.dataset.voz, r = voz.r;
+  if (a === 'silencio') {
+    var enc = !vozEncendida();
+    try { localStorage.setItem('mc_voz', enc ? '1' : '0'); } catch (e) {}
+    voz.hoja.pintar();
+    if (enc) decirVoz(r.decir); else callarVoz();
+    return;
+  }
+  if (voz.guardando) return;
+  if (a === 'hablar') { escucharVoz(); return; }
+  if (a === 'terminar') { if (voz.mic) voz.mic.stop(); return; }
+  if (a === 'frase') { decirOrden(b.textContent); return; }
+  if (a === 'cancelar') { cerrarHoja(); return; }
+  if (a === 'elegir') { var op = r.opciones[+b.dataset.i]; mostrarRespuestaVoz(responderOrdenVoz(r.orden, op.c.id, op.p ? op.p.id : null)); return; }
+  if (a === 'cobrarle') { mostrarRespuestaVoz(responderOrdenVoz({ tipo: 'COBRAR', nombre: [] }, r.c.id)); return; }
+  if (a === 'metodo') { r.metodo = b.dataset.m; voz.hoja.pintar(); return; }
+  if (a === 'confirmar') { confirmarPagoVoz(); return; }
+  if (a === 'ficha' || a === 'fila') {
+    var it = a === 'fila' ? r.filas[+b.dataset.i] : r;
+    if (it.p) it.c.prestamo = it.p;
+    irDesdeHoja({ v: 'ficha', id: it.c.id, prestamoId: it.p ? it.p.id : null });
+  } else if (a === 'corregir') {
+    r.c.prestamo = r.p;
+    var s = pagoNuevo(r.c.id), m = vozMetodo(r);
+    s.monto = fmtNum(r.montoCent); s.referencia = r.ref; if (m) s.metodo = m.nombre;
+    irDesdeHoja(s);
+  } else if (a === 'whatsapp') {
+    if (!toqueExterno()) return;
+    var tel = normalizarTelWa(r.c.telefono);
+    if (!tel) { voz.aviso = 'Revisa el teléfono de este deudor'; voz.hoja.pintar(); return; }
+    cerrarHoja(); abrirWhatsApp(tel, r.mensaje);
+  }
+}
+function pintarVoz() {
+  var v = voz, r = v.r;
+  function mic(grande, act, txt) {
+    return '<div class="voz-mic"><button type="button" class="boton-mic' + (grande ? ' grande' : '') + (act === 'terminar' ? ' oyendo' : '') + '" data-voz="' + act + '" aria-label="' + txt + '">' + ICON.mic + '</button><span>' + txt + '</span></div>';
+  }
+  function aviso() { return '<div class="voz-aviso" role="status">' + (v.aviso ? esc(v.aviso) : '') + '</div>'; }
+  function persona(c, seg, atr, fin) {
+    return '<span class="iniciales' + (atr ? ' atrasado' : '') + '" aria-hidden="true">' + esc(inicialesDe(c)) + '</span><span class="voz-datos"><b>' + esc(vozNombre(c)) + '</b>' +
+      (seg ? '<small>' + esc(sinCortes(seg)) + '</small>' : '') + '</span>' + fin;
+  }
+  function chip(e) { return '<span class="chip-estado ' + CLASE_CHIP[e] + '" style="margin-top:0;">' + NOMBRE_CHIP[e] + '</span>'; }
+  if (v.escuchando || !r) {
+    return '<div class="voz-centro"><small>' + (v.escuchando ? 'Te escucho…' : 'Toca el micrófono y habla') + '</small><div class="voz-oido" id="vozOido" aria-live="polite">' + (v.oido ? '«' + esc(v.oido) + '»' : '') + '</div></div>' +
+      '<div class="voz-ondas' + (v.escuchando ? ' vivas' : '') + '" aria-hidden="true">' + [14, 26, 40, 22, 48, 60, 34, 54, 28, 44, 18, 30, 12].map(function (h, i) { return '<i style="height:' + h + 'px;animation-delay:-' + (i * 137 % 900) + 'ms"></i>'; }).join('') + '</div>' +
+      mic(true, v.escuchando ? 'terminar' : 'hablar', v.escuchando ? 'Toca para terminar' : 'Toca para hablar') + aviso() +
+      '<div class="voz-nota">También puedes decir</div><div class="voz-frases">' + vozEjemplos().map(function (f) { return '<button type="button" data-voz="frase">' + esc(f) + '</button>'; }).join('') + '</div>';
+  }
+  var enc = vozEncendida(), suena = enc && hayVozEs();
+  var h = '<div class="voz-dicho">' + ICON.mic + '<span>«' + esc(v.dicho) + '»</span><button type="button" class="voz-silencio' + (enc ? '' : ' callada') + '" data-voz="silencio" aria-label="' + (enc ? 'Apagar la voz' : 'Encender la voz') + '">' + (enc ? ICON.sound : ICON.mudo) + '</button></div>';
+  var tit = r.titulo && r.que !== 'NUMERO' ? '<div class="voz-tit">' + esc(sinCortes(r.titulo)) + '</div>' + (r.sub ? '<div class="voz-sub">' + esc(sinCortes(r.sub)) + '</div>' : '') : '';
+  var nota = '<div class="voz-habla' + (suena ? '' : ' no') + '">' + (suena ? ICON.sound : ICON.mudo) + '<span>' + (suena ? 'Te lo dice en voz alta' : enc ? 'Este aparato no tiene voz en español: solo lo ves aquí' : 'Voz apagada: solo lo ves aquí') + '</span></div>';
+  var otra = mic(false, 'hablar', 'Toca para decir otra cosa');
+  if (r.que === 'FICHA') {
+    h += '<div class="voz-tarjeta"><div class="voz-fila">' + persona(r.c, r.resumen, r.estado === 'ATRASADO', chip(r.estado)) + '</div><div class="voz-monto">' + fmtM(r.debeCent) + '</div><small>' + esc(sinCortes(r.bs)) + '</small>' +
+      '<div class="voz-detalle' + (r.estado === 'ATRASADO' ? ' atrasado' : '') + '">' + esc(sinCortes(r.detalle)) + '</div></div>' + nota +
+      '<div class="voz-dos"><button type="button" class="boton-blanco" data-voz="ficha">Ver ficha</button>' + (r.p ? '<button type="button" class="boton-principal con-ico" data-voz="cobrarle">' + ICON.chat + 'Cobrarle</button>' : '') + '</div>' + aviso() + otra;
+  } else if (r.que === 'NUMERO') {
+    h += '<div class="voz-tarjeta"><small>' + esc(r.titulo) + '</small><div class="voz-monto">' + fmtM(r.montoCent) + '</div><small>' + esc(sinCortes(r.sub)) + '</small></div>' + nota + aviso() + otra;
+  } else if (r.que === 'LISTA') {
+    h += tit + r.filas.map(function (x, i) { return '<button type="button" class="voz-tarjeta voz-fila" data-voz="fila" data-i="' + i + '">' + persona(x.c, x.seg, r.atrasados, '<b>' + fmtM(x.montoCent) + '</b>') + '</button>'; }).join('') + nota + aviso() + otra;
+  } else if (r.que === 'ELEGIR') {
+    h += tit + r.opciones.map(function (x, i) { return '<button type="button" class="voz-tarjeta voz-fila" data-voz="elegir" data-i="' + i + '">' + persona(x.c, x.seg, x.estado === 'ATRASADO', chip(x.estado)) + '</button>'; }).join('') + aviso() + otra;
+  } else if (r.que === 'NO') {
+    h += tit + r.ejemplos.map(function (f) { return '<button type="button" class="voz-tarjeta" data-voz="frase"><b>' + esc(f) + '</b></button>'; }).join('') + aviso() + otra;
+  } else if (r.que === 'COBRAR') {
+    h += '<div class="voz-fila" style="padding:0;">' + persona(r.c, fmtTelefono(r.c.telefono), false, '') + '</div><div class="voz-globo">' + esc(sinCortes(r.mensaje)) + '</div><div class="voz-nota">Es tu mensaje de siempre, el de Ajustes.</div>' + aviso() +
+      '<button type="button" class="boton-principal con-ico" data-voz="whatsapp">' + ICON.chat + 'Abrir en WhatsApp</button><button type="button" class="boton-blanco" data-voz="cancelar">Cancelar</button>';
+  } else {
+    var m = vozMetodo(r), dato = function (a, b) { return '<div class="voz-dato"><span>' + a + '</span><b>' + esc(sinCortes(b)) + '</b></div>'; };
+    var bsP = m && m.bs ? bolivaresDe(r.montoCent, r.tasaCent) : null;
+    var falla = r.error || (vozFaltaTasa(r) ? 'Falta la tasa para pasarlo a bolívares. Toca «Corregir» y escríbela.' : '');
+    h += '<div class="voz-tit">¿Anoto este pago?</div><div class="voz-tarjeta voz-lista">' + dato('Deudor', vozNombre(r.c)) + dato('Monto', fmtM(r.montoCent)) + (m ? dato('Cómo pagó', m.nombre) : '') +
+      (m && m.bs ? dato('Paga en bolívares', bsP != null ? fmtBs(bsP) : 'Bs —') : '') + dato('Se abona a', r.abona) + dato('Le queda debiendo', fmtM(r.quedaCent)) + '</div>' +
+      (r.nota ? '<div class="voz-nota">' + esc(r.nota) + '</div>' : '') + (falla ? '<div class="voz-aviso izq">' + esc(sinCortes(falla)) + '</div>' : '');
+    if (!m) h += '<div class="voz-preg">¿Cómo pagó?</div><div class="voz-metodos">' + METODOS.map(function (x) { return '<button type="button" class="chip-filtro" data-voz="metodo" data-m="' + x.id + '">' + x.nombre + '</button>'; }).join('') + '</div>';
+    else if (m.ref) h += '<div class="campo" style="margin-top:12px;"><label class="etiqueta" for="vozRef">Referencia</label><input class="caja" id="vozRef" autocomplete="off" value="' + esc(r.ref) + '"' + (m.bs ? ' inputmode="numeric"' : '') + '><div class="error-campo" id="ep-vozRef"' + (!r.ref || refValida(r.ref) ? ' hidden' : '') + '>Escribe al menos 4 letras o números.</div></div>';
+    h += '<div class="voz-nota">Nada se guarda hasta que toques el botón.</div>' + aviso() +
+      '<button type="button" class="boton-principal con-ico" data-voz="confirmar"' + (vozPagoListo(r) && !v.guardando ? '' : ' disabled') + '>' + ICON.check + 'Confirmar pago</button><button type="button" class="boton-blanco" data-voz="corregir">Corregir</button>';
+  }
+  return h;
+}
+
 /* ========================= temporizadores de bloqueo y ciclo de vida ========================= */
 function registrarOculto() { if (!ocultoEn) ocultoEn = Date.now(); }
-window.addEventListener('pagehide', registrarOculto);
+window.addEventListener('pagehide', function () { registrarOculto(); pausarVoz(); });
 document.addEventListener('visibilitychange', function () {
-  if (document.visibilityState === 'hidden') { registrarOculto(); return; }
+  if (document.visibilityState === 'hidden') { registrarOculto(); pausarVoz(); return; }
   actualizarHoy(); ponerseAlDia(); revisarHoraDeAviso(); registrarAvisosDeFondo();
   if (listo && !bloqueado && pantallaActual().v === 'alertas') render();
   var salio = ocultoEn; ocultoEn = 0;
