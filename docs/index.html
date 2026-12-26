@@ -5371,7 +5371,7 @@ function clientesParaPdf(soloConDeuda) {
 }
 function conteoPdfActual() {
   var ls = clientesParaPdf(pdfCfg.soloConDeuda);
-  return { paginas: ls.length === 0 ? 0 : (1 + ls.length), deudores: ls.length };
+  return { paginas: ls.length === 0 ? 0 : planPdfDeudores(pdfCfg).hojas.length, deudores: ls.length };
 }
 function renderPdf14() {
   var cnt = conteoPdfActual();
@@ -5426,13 +5426,16 @@ function pdfDePaginas(canvases) {
   objs[2] = '';
   var nextId = 3;
   canvases.forEach(function (cv) {
+    if (typeof cv === 'function') cv = cv(); // cada hoja se dibuja cuando le toca y se suelta: muchas a la vez no caben en memoria
+    var ancho = cv.width, alto = cv.height;
     var dataUrl = cv.toDataURL('image/jpeg', 0.92);
+    cv.width = cv.height = 0;
     var bin = atob(dataUrl.split(',')[1]);
     var pageId = nextId++, imgId = nextId++, contId = nextId++;
     kids.push(pageId + ' 0 R');
     var content = 'q ' + wPt + ' 0 0 ' + hPt + ' 0 0 cm /Im1 Do Q';
     objs[pageId] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + wPt + ' ' + hPt + '] /Resources << /XObject << /Im1 ' + imgId + ' 0 R >> >> /Contents ' + contId + ' 0 R >>';
-    objs[imgId] = '<< /Type /XObject /Subtype /Image /Width ' + cv.width + ' /Height ' + cv.height + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + bin.length + ' >>\nstream\n' + bin + '\nendstream';
+    objs[imgId] = '<< /Type /XObject /Subtype /Image /Width ' + ancho + ' /Height ' + alto + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + bin.length + ' >>\nstream\n' + bin + '\nendstream';
     objs[contId] = '<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream';
   });
   objs[2] = '<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + kids.length + ' >>';
@@ -5457,172 +5460,388 @@ function crearHojaCanvas(dibujarFn, numPag, totalPag, nombrePie) {
   ctx.beginPath(); ctx.moveTo(M, 744 * S); ctx.lineTo(W - M, 744 * S); ctx.stroke();
   ctx.font = '600 ' + (9 * S) + 'px Inter, sans-serif'; ctx.fillStyle = '#5A655F';
   ctx.textAlign = 'left';
-  ctx.fillText('Emitido el ' + fechaConAnio(HOY) + (nombrePie ? (' · ' + nombrePie) : ''), M, 752 * S);
+  var pieIzq = 'Emitido el ' + fechaConAnio(HOY);
+  if (nombrePie) pieIzq = recortarPdf(pieIzq + ' · ', nombrePie, '', 600, 9, 440);
+  ctx.fillText(pieIzq, M, 752 * S);
   ctx.textAlign = 'right';
   ctx.fillText('Página ' + numPag + ' de ' + totalPag, W - M, 752 * S);
   return cv;
 }
-function dibujarHojaResumen(lista, totalHojas) {
-  var activos = lista.filter(function (c) { var e = estadoDe(c); return e !== 'TERMINADO' && e !== 'PERDIDO'; });
-  var teDeben = activos.reduce(function (s, c) { return s + debe(c); }, 0);
-  var cobrado = activos.reduce(function (s, c) { return s + pagado(c); }, 0);
-  var atr = lista.filter(function (c) { return estadoDe(c) === 'ATRASADO'; });
-  var bsTot = bolivaresTotales(activos, debe);
-  return crearHojaCanvas(function (ctx, S, W, H, M) {
-    var y = M;
-    ctx.fillStyle = '#0F5A3C';
-    ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(M, y, 36 * S, 36 * S, 9 * S); else ctx.rect(M, y, 36 * S, 36 * S); ctx.fill();
-    ctx.fillStyle = '#FFFFFF'; ctx.font = '800 ' + (20 * S) + 'px Inter, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('$', M + 18 * S, y + 7 * S);
-    ctx.textAlign = 'left'; ctx.fillStyle = '#17211C'; ctx.font = '800 ' + (19 * S) + 'px Inter, sans-serif';
-    ctx.fillText('Respaldo de deudores', M + 48 * S, y);
-    ctx.fillStyle = '#5A655F'; ctx.font = '600 ' + (10 * S) + 'px Inter, sans-serif';
-    ctx.fillText('Resumen general', M + 48 * S, y + 23 * S);
-    ctx.textAlign = 'right';
-    ctx.fillText('Emitido el ' + fechaConAnio(HOY), W - M, y + 2 * S);
-    ctx.fillText(cantTxt(totalHojas, 'página', 'páginas'), W - M, y + 17 * S);
-    y += 48 * S;
-    ctx.strokeStyle = '#0F5A3C'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(M, y); ctx.lineTo(W - M, y); ctx.stroke();
-    y += 14 * S;
-    var cw = (W - 2 * M - 24 * S) / 4, ch = 60 * S;
-    var cajas = [
-      ['Te deben', fmtM(teDeben), bsTot != null ? fmtBs(bsTot) : 'Bs —', '#0F5A3C', '#FFFFFF', '#0F5A3C'],
-      ['Cobrado', fmtM(cobrado), 'Pagos recibidos', '#FFFFFF', '#17211C', '#E3E0D6'],
-      ['Deudores activos', String(activos.length), 'Con deuda abierta', '#FFFFFF', '#17211C', '#E3E0D6'],
-      ['Atrasados', String(atr.length), 'Con cuota vencida', '#FFF0D9', '#8A4B00', '#E8C58F']
-    ];
-    cajas.forEach(function (cj, i) {
-      var x = M + i * (cw + 8 * S);
-      ctx.fillStyle = cj[3]; ctx.strokeStyle = cj[5]; ctx.lineWidth = 2;
-      ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, cw, ch, 8 * S); else ctx.rect(x, y, cw, ch); ctx.fill(); ctx.stroke();
-      ctx.textAlign = 'left'; ctx.fillStyle = cj[3] === '#0F5A3C' ? '#E3F0E8' : (cj[3] === '#FFF0D9' ? '#8A4B00' : '#5A655F');
-      ctx.font = '600 ' + (8.5 * S) + 'px Inter, sans-serif'; ctx.fillText(cj[0], x + 8 * S, y + 8 * S);
-      ctx.fillStyle = cj[4]; ctx.font = '800 ' + (14 * S) + 'px Inter, sans-serif'; ctx.fillText(cj[1], x + 8 * S, y + 22 * S);
-      ctx.fillStyle = cj[3] === '#0F5A3C' ? '#E3F0E8' : (cj[3] === '#FFF0D9' ? '#8A4B00' : '#5A655F');
-      ctx.font = '600 ' + (8 * S) + 'px Inter, sans-serif'; ctx.fillText(cj[2], x + 8 * S, y + 43 * S);
-    });
-    y += ch + 18 * S;
-    ctx.textAlign = 'left'; ctx.fillStyle = '#17211C'; ctx.font = '800 ' + (12 * S) + 'px Inter, sans-serif';
-    ctx.fillText('Todos los deudores', M, y); y += 20 * S;
-    ctx.fillStyle = '#E3F0E8'; ctx.fillRect(M, y, W - 2 * M, 22 * S);
-    ctx.fillStyle = '#17211C'; ctx.font = '700 ' + (8.5 * S) + 'px Inter, sans-serif';
-    ctx.fillText('Pág.', M + 6 * S, y + 6 * S); ctx.fillText('Deudor', M + 38 * S, y + 6 * S);
-    ctx.fillText('Plan', M + 210 * S, y + 6 * S); ctx.fillText('Cuotas', M + 276 * S, y + 6 * S);
-    ctx.textAlign = 'right'; ctx.fillText('Debe', M + 410 * S, y + 6 * S); ctx.fillText('Estado', W - M - 6 * S, y + 6 * S);
-    y += 22 * S;
-    lista.slice(0, 22).forEach(function (c, idx) {
-      var p = c.prestamo, e = estadoDe(c), pagQ = p.cuotas.filter(function (q) { return cuotaPagada(q, p); }).length;
-      ctx.textAlign = 'left'; ctx.fillStyle = '#17211C'; ctx.font = '600 ' + (8.5 * S) + 'px Inter, sans-serif';
-      ctx.fillText(String(idx + 2), M + 6 * S, y + 5 * S);
-      ctx.fillText((c.nombre + ' ' + c.apellido).slice(0, 26), M + 38 * S, y + 5 * S);
-      ctx.fillText(p.plan, M + 210 * S, y + 5 * S);
-      ctx.fillText(pagQ + ' de ' + p.cuotas.length, M + 276 * S, y + 5 * S);
-      ctx.textAlign = 'right'; ctx.font = '700 ' + (8.5 * S) + 'px Inter, sans-serif';
-      ctx.fillText(fmtM(debe(c)), M + 410 * S, y + 5 * S);
-      ctx.fillStyle = e === 'ATRASADO' ? '#8A4B00' : (e === 'HOY' ? '#0F5A3C' : '#5A655F');
-      ctx.fillText(NOMBRE_CHIP[e], W - M - 6 * S, y + 5 * S);
-      y += 20 * S;
-      ctx.strokeStyle = '#EEEBE2'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(M, y); ctx.lineTo(W - M, y); ctx.stroke();
-    });
-    ctx.fillStyle = '#F0EEE6'; ctx.fillRect(M, y, W - 2 * M, 22 * S);
-    ctx.textAlign = 'left'; ctx.fillStyle = '#17211C'; ctx.font = '800 ' + (9 * S) + 'px Inter, sans-serif';
-    ctx.fillText('Total · ' + cantTxt(lista.length, 'deudor', 'deudores'), M + 38 * S, y + 6 * S);
-    ctx.textAlign = 'right'; ctx.fillStyle = '#0F5A3C';
-    ctx.fillText(fmtM(lista.reduce(function (s, c) { return s + debe(c); }, 0)), M + 410 * S, y + 6 * S);
-  }, 1, totalHojas, null);
+/* ---------- PDF de deudores y estado de cuenta (B13) ----------
+   Medidas en puntos (612 × 792), sacadas de las imágenes de ejemplo. Dos pasadas: se reparten los bloques en hojas
+   y después se dibujan. Un bloque es { alto, cola, dibujar } o { tabla }; `cola` es el aire de abajo, que puede sobrar. */
+var PDF_M = 42, PDF_W = 528, PDF_FIN = 736, PDF_CONT = 19.5;
+var CHIPS_PDF = {
+  verde: ['#0F5A3C', '#FFFFFF', '#0F5A3C'], claro: ['#E3F0E8', '#0F5A3C', '#BFD9C8'], gris: ['#F0EEE6', '#17211C', '#CFCBBF'],
+  ambar: ['#FFF0D9', '#8A4B00', '#E8C58F'], rojo: ['#FBE4E1', '#A12B1F', '#EBB3AB']
+};
+var CHIP_ESTADO_PDF = { HOY: 'verde', AL_DIA: 'gris', TERMINADO: 'gris', ATRASADO: 'ambar', PERDIDO: 'rojo' };
+var CHIP_CAT_PDF = { BUENO: 'claro', REGULAR: 'ambar', MALO: 'rojo', NUEVO: 'gris' };
+var METODO_CORTO_PDF = { EFECTIVO_BS: 'Efectivo Bs', EFECTIVO_USD: 'Efectivo USD', BINANCE: 'Binance', ZELLE: 'Zelle', PAGO_MOVIL: 'Pago móvil', TRANSFERENCIA_BS: 'Transf. Bs' };
+var TASA_CORTA_PDF = { DOLAR_BCV: 'BCV', EURO_BCV: 'Euro', USDT: 'USDT', MANUAL: 'Manual' };
+var ctxMedir = null;
+function fuentePdf(peso, tam) { return peso + ' ' + tam + 'px Inter, sans-serif'; }
+function anchoPdf(t, peso, tam) {
+  if (!ctxMedir) ctxMedir = document.createElement('canvas').getContext('2d');
+  ctxMedir.font = fuentePdf(peso, tam);
+  return ctxMedir.measureText(t).width;
 }
-function dibujarHojaDeudor(c, numPag, totalPag, opts, esEstadoCuenta) {
-  var p = c.prestamo, e = estadoDe(c), tv = valorTasaPrestamo(p), debC = debe(c), pagC = pagado(c);
-  var bsDeb = bolivaresDe(debC, tv), cat = calcularCategoriaCliente(c);
-  return crearHojaCanvas(function (ctx, S, W, H, M) {
-    var y = M;
-    ctx.textAlign = 'left'; ctx.fillStyle = '#0F5A3C'; ctx.font = '700 ' + (9.5 * S) + 'px Inter, sans-serif';
-    ctx.fillText('Estado de cuenta · Préstamo N.º ' + p.numero + ' del ' + fechaConAnio(p.fecha), M, y);
-    y += 16 * S;
-    ctx.fillStyle = '#17211C'; ctx.font = '800 ' + (18 * S) + 'px Inter, sans-serif';
-    ctx.fillText(c.nombre + ' ' + c.apellido, M, y);
-    ctx.textAlign = 'right'; ctx.font = '700 ' + (9 * S) + 'px Inter, sans-serif';
-    ctx.fillStyle = '#0F5A3C';
-    ctx.fillText((esEstadoCuenta ? '' : (cat.etiqueta + ' · ')) + NOMBRE_CHIP[e], W - M, y + 6 * S);
-    y += 28 * S;
-    ctx.strokeStyle = '#0F5A3C'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(M, y); ctx.lineTo(W - M, y); ctx.stroke();
-    y += 12 * S;
-    ctx.textAlign = 'left'; ctx.fillStyle = '#5A655F'; ctx.font = '600 ' + (9 * S) + 'px Inter, sans-serif';
-    var tasaLbl = nombreTasa(p.tasaTipo || 'DOLAR_BCV') + (tv != null ? (' · ' + fmtBs(tv)) : ' · Sin tasa');
-    ctx.fillText('Cédula: ' + fmtCedula(c.cedula) + '   ·   Teléfono: ' + fmtTelefono(c.telefono) + '   ·   ' + tasaLbl, M, y);
-    y += 15 * S;
-    ctx.fillText('Dirección: ' + (c.direccion.trim() || '—') + '   ·   Plan: ' + p.plan + ' · ' + cantTxt(p.cuotas.length, 'cuota', 'cuotas'), M, y);
-    y += 20 * S;
-    var cw = (W - 2 * M - 24 * S) / 4, ch = 54 * S;
-    var cajas = [
-      ['Deuda total', fmtM(p.montoCent), 'Capital ' + fmtM(p.capitalCent), '#FFFFFF', '#17211C', '#E3E0D6'],
-      ['Pagado', fmtM(pagC), p.cuotas.filter(function (q) { return cuotaPagada(q, p); }).length + ' de ' + cantTxt(p.cuotas.length, 'cuota', 'cuotas'), '#FFFFFF', '#17211C', '#E3E0D6'],
-      ['Debe', fmtM(debC), bsDeb != null ? fmtBs(bsDeb) : 'Bs —', '#0F5A3C', '#FFFFFF', '#0F5A3C'],
-      ['Vencido', fmtM(p.cuotas.filter(function (q) { return !cuotaPagada(q, p) && diasEntre(q.fecha, HOY) > 0; }).reduce(function (s, q) { return s + cuotaSaldo(q, p); }, 0)), 'Cuotas atrasadas', '#FFF0D9', '#8A4B00', '#E8C58F']
-    ];
-    cajas.forEach(function (cj, i) {
-      var x = M + i * (cw + 8 * S);
-      ctx.fillStyle = cj[3]; ctx.strokeStyle = cj[5]; ctx.lineWidth = 2;
-      ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, cw, ch, 8 * S); else ctx.rect(x, y, cw, ch); ctx.fill(); ctx.stroke();
-      ctx.textAlign = 'left'; ctx.fillStyle = cj[3] === '#0F5A3C' ? '#E3F0E8' : (cj[3] === '#FFF0D9' ? '#8A4B00' : '#5A655F');
-      ctx.font = '600 ' + (8 * S) + 'px Inter, sans-serif'; ctx.fillText(cj[0], x + 8 * S, y + 6 * S);
-      ctx.fillStyle = cj[4]; ctx.font = '800 ' + (13.5 * S) + 'px Inter, sans-serif'; ctx.fillText(cj[1], x + 8 * S, y + 20 * S);
-      ctx.fillStyle = cj[3] === '#0F5A3C' ? '#E3F0E8' : (cj[3] === '#FFF0D9' ? '#8A4B00' : '#5A655F');
-      ctx.font = '600 ' + (7.5 * S) + 'px Inter, sans-serif'; ctx.fillText(cj[2], x + 8 * S, y + 39 * S);
-    });
-    y += ch + 16 * S;
-    if (esEstadoCuenta || opts.cuotas) {
-      ctx.textAlign = 'left'; ctx.fillStyle = '#17211C'; ctx.font = '800 ' + (11 * S) + 'px Inter, sans-serif';
-      ctx.fillText('Cuotas del plan', M, y); y += 17 * S;
-      ctx.fillStyle = '#E3F0E8'; ctx.fillRect(M, y, W - 2 * M, 18 * S);
-      ctx.fillStyle = '#17211C'; ctx.font = '700 ' + (8 * S) + 'px Inter, sans-serif';
-      ctx.fillText('N.º', M + 6 * S, y + 4 * S); ctx.fillText('Vence', M + 40 * S, y + 4 * S);
-      ctx.fillText('Monto', M + 140 * S, y + 4 * S); ctx.fillText('Estado', M + 230 * S, y + 4 * S);
-      ctx.fillText('Pagada el', M + 320 * S, y + 4 * S);
-      y += 18 * S;
-      p.cuotas.slice(0, 14).forEach(function (q) {
-        var pag = cuotaPagada(q, p), atrQ = !pag && diasEntre(q.fecha, HOY) > 0;
-        if (atrQ) { ctx.fillStyle = '#FFF8EC'; ctx.fillRect(M, y, W - 2 * M, 17 * S); }
-        ctx.fillStyle = '#17211C'; ctx.font = '600 ' + (8 * S) + 'px Inter, sans-serif';
-        ctx.fillText(String(q.n), M + 6 * S, y + 4 * S);
-        ctx.fillText(fechaConAnio(q.fecha), M + 40 * S, y + 4 * S);
-        ctx.fillText(fmtM(cuotaMonto(q, p)), M + 140 * S, y + 4 * S);
-        ctx.fillStyle = pag ? '#0F5A3C' : (atrQ ? '#8A4B00' : '#5A655F');
-        ctx.fillText(pag ? 'Pagada' : (atrQ ? 'Atrasada' : (diasEntre(q.fecha, HOY) === 0 ? 'Hoy' : 'Pendiente')), M + 230 * S, y + 4 * S);
-        ctx.fillStyle = '#5A655F';
-        ctx.fillText(q.pagadaEn ? fechaSinDia(q.pagadaEn) : '—', M + 320 * S, y + 4 * S);
-        y += 17 * S;
+/* Corta solo `t` con «…»; `antes` y `despues` van enteros. */
+function recortarPdf(antes, t, despues, peso, tam, ancho) {
+  if (anchoPdf(antes + t + despues, peso, tam) <= ancho) return antes + t + despues;
+  var letras = Array.from(t);
+  while (letras.length && anchoPdf(antes + letras.join('').trimEnd() + '…' + despues, peso, tam) > ancho) letras.pop();
+  return antes + letras.join('').trimEnd() + '…' + despues;
+}
+function lineasPdf(t, peso, tam, ancho, max) {
+  var out = [];
+  t.split('\n').forEach(function (parrafo) {
+    var linea = '';
+    parrafo.split(' ').forEach(function (pal) {
+      var con = linea ? linea + ' ' + pal : pal;
+      if (anchoPdf(con, peso, tam) <= ancho) { linea = con; return; }
+      if (linea) out.push(linea);
+      linea = '';
+      Array.from(pal).forEach(function (l) { // palabra más ancha que la caja
+        if (linea && anchoPdf(linea + l, peso, tam) > ancho) { out.push(linea); linea = ''; }
+        linea += l;
       });
-      y += 12 * S;
-    }
-    if (esEstadoCuenta || opts.historial) {
-      var pgs = pagos.filter(function (pg) { return pg.clienteId === c.id; });
-      ctx.textAlign = 'left'; ctx.fillStyle = '#17211C'; ctx.font = '800 ' + (11 * S) + 'px Inter, sans-serif';
-      ctx.fillText('Historial de pagos recibidos', M, y); y += 17 * S;
-      if (!pgs.length) {
-        ctx.fillStyle = '#5A655F'; ctx.font = '600 ' + (9 * S) + 'px Inter, sans-serif';
-        ctx.fillText('Aún no hay pagos en este préstamo.', M, y);
-      } else {
-        pgs.slice(0, 8).forEach(function (pg) {
-          ctx.fillStyle = pg.anulado ? '#8A4B00' : '#17211C'; ctx.font = '600 ' + (8 * S) + 'px Inter, sans-serif';
-          ctx.fillText(fechaConAnio(pg.fechaHora) + ' · ' + pg.textoCuota + ' · ' + fmtM(pg.montoCent) + ' · ' + (pg.anulado ? 'Anulado' : pg.metodo) + ' · ' + fmtVoucher(pg.voucher), M, y);
-          y += 15 * S;
-        });
+    });
+    out.push(linea);
+  });
+  if (max && out.length > max) {
+    out[max - 1] = recortarPdf('', out.slice(max - 1).join(' '), '', peso, tam, ancho);
+    out.length = max;
+  }
+  return out;
+}
+function textoPdf(ctx, t, x, y, peso, tam, color, lado) {
+  ctx.font = fuentePdf(peso, tam); ctx.fillStyle = color; ctx.textAlign = lado || 'left';
+  ctx.fillText(t, x, y);
+}
+function cuadroPdf(ctx, x, y, w, h, r, fondo, borde) {
+  ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
+  if (fondo) { ctx.fillStyle = fondo; ctx.fill(); }
+  if (borde) { ctx.strokeStyle = borde; ctx.lineWidth = 0.75; ctx.stroke(); }
+}
+function rayaPdf(ctx, y, color, grosor) {
+  ctx.strokeStyle = color; ctx.lineWidth = grosor;
+  ctx.beginPath(); ctx.moveTo(PDF_M, y); ctx.lineTo(PDF_M + PDF_W, y); ctx.stroke();
+}
+function chipPdf(ctx, chip, x, y) {
+  var c = CHIPS_PDF[chip[1]], w = anchoPdf(chip[0], 700, 9) + 15;
+  cuadroPdf(ctx, x, y, w, 14.25, 7.1, c[0], c[2]);
+  textoPdf(ctx, chip[0], x + 7.5, y + 10.5, 700, 9, c[1]);
+}
+/* cajas: [etiqueta, monto, abajo, 'verde' | 'ambar' | '', ¿abajo en negrita?]; bases: alturas de los tres textos */
+function cajasPdf(ctx, y, alto, cajas, bases) {
+  cajas.forEach(function (cj, i) {
+    var x = PDF_M + i * 134.25, v = cj[3] === 'verde', a = cj[3] === 'ambar', gris = v ? '#FFFFFF' : a ? '#8A4B00' : '#5A655F', tam = 18;
+    cuadroPdf(ctx, x, y, 125.25, alto, 9, v ? '#0F5A3C' : a ? '#FFF0D9' : '#FFFFFF', v ? '#0F5A3C' : a ? '#E8C58F' : '#B9B5A8');
+    while (tam > 12 && anchoPdf(cj[1], 800, tam) > 103) tam -= 0.5;
+    textoPdf(ctx, cj[0], x + 11.25, y + bases[0], 500, 9, gris);
+    textoPdf(ctx, cj[1], x + 11.25, y + bases[1], 800, tam, v ? '#FFFFFF' : '#17211C');
+    textoPdf(ctx, cj[2], x + 11.25, y + bases[2], cj[4] ? 700 : 400, 9, gris);
+  });
+}
+/* columnas: [título, ancho, lado, ¿texto que se puede cortar?]
+   celda: texto, o { t, neg, color, chip, bajo (segunda línea), fin (lo que va detrás del nombre y no se corta) } */
+function tablaPdf(titulo, tituloCont, columnas, filas, total, altoFila) {
+  function celda(c) { return c != null && typeof c === 'object' ? c : { t: c || '' }; }
+  function anchoCelda(c) {
+    c = celda(c);
+    if (c.chip) return anchoPdf(c.chip[0], 700, 9) + 15;
+    return Math.max(anchoPdf(c.t + (c.fin || ''), c.neg ? 700 : 400, 9.75), c.bajo ? anchoPdf(c.bajo, 400, 9) : 0);
+  }
+  var pide = columnas.map(function (col, i) {
+    return 10.5 + filas.concat(total ? [total] : []).reduce(function (m, f) {
+      return celda(f[i]).suelta ? m : Math.max(m, anchoCelda(f[i]));
+    }, anchoPdf(col[0], 700, 9));
+  });
+  var anchos = columnas.map(function (col) { return col[1]; });
+  columnas.forEach(function (col, i) {
+    var falta = pide[i] - anchos[i];
+    if (falta <= 0) return;
+    function tomar(j, hay) { var x = Math.max(0, Math.min(hay, falta)); anchos[j] -= x; anchos[i] += x; falta -= x; }
+    columnas.forEach(function (c2, j) { if (j !== i) tomar(j, anchos[j] - pide[j]); });
+    if (!col[3]) columnas.forEach(function (c2, j) { if (c2[3]) tomar(j, anchos[j] - 30); }); // un dato nunca se corta; el texto, sí
+  });
+  function fila(ctx, y, alto, base, f, esTotal) {
+    var x = PDF_M;
+    f.forEach(function (c, i) {
+      c = celda(c);
+      var lado = columnas[i][2], xt = lado === 'right' ? x + anchos[i] - 5.25 : lado === 'center' ? x + anchos[i] / 2 : x + 5.25;
+      var peso = esTotal ? 800 : c.neg ? 700 : 400, color = c.color || '#17211C';
+      var t = columnas[i][3] ? recortarPdf('', c.t || '', c.fin || '', peso, 9.75, anchos[i] - 10.5) : c.t;
+      if (c.chip) chipPdf(ctx, c.chip, xt, y + (alto - 14.25) / 2);
+      else if (c.bajo) { textoPdf(ctx, t, xt, y + 12.75, peso, 9.75, color, lado); textoPdf(ctx, c.bajo, xt, y + 24.75, 400, 9, '#5A655F', lado); }
+      else if (t) textoPdf(ctx, t, xt, y + base, peso, 9.75, color, lado);
+      x += anchos[i];
+    });
+  }
+  return {
+    cabeza: 47.5, altoFila: altoFila, filas: filas, altoTotal: total ? 28.5 : 0, cola: 9.75,
+    dibujar: function (ctx, y, desde, hasta, conTotal, sigue) {
+      textoPdf(ctx, sigue ? tituloCont : titulo, PDF_M, y + 13.25, 800, 12, '#17211C');
+      y += 21.25;
+      var alto = 26.25 + (hasta - desde) * altoFila + (conTotal && total ? 28.5 : 0), y0 = y, x = PDF_M;
+      ctx.save();
+      cuadroPdf(ctx, PDF_M, y, PDF_W, alto, 7.5, '#FFFFFF'); ctx.clip();
+      ctx.fillStyle = '#E3F0E8'; ctx.fillRect(PDF_M, y, PDF_W, 26.25);
+      columnas.forEach(function (col, i) {
+        textoPdf(ctx, col[0], col[2] === 'right' ? x + anchos[i] - 5.25 : col[2] === 'center' ? x + anchos[i] / 2 : x + 5.25, y + 16.5, 700, 9, '#0F5A3C', col[2]);
+        x += anchos[i];
+      });
+      y += 26.25;
+      for (var i = desde; i < hasta; i++) {
+        if (filas[i].fondo) { ctx.fillStyle = filas[i].fondo; ctx.fillRect(PDF_M, y, PDF_W, altoFila); }
+        fila(ctx, y, altoFila, altoFila / 2 + 3.4, filas[i]);
+        y += altoFila;
+        rayaPdf(ctx, y, '#D8D5CA', 0.75);
       }
+      rayaPdf(ctx, y0 + 26.25, '#0F5A3C', 0.75);
+      if (conTotal && total) {
+        ctx.fillStyle = '#F4F3EE'; ctx.fillRect(PDF_M, y, PDF_W, 28.5);
+        rayaPdf(ctx, y, '#0F5A3C', 0.75);
+        fila(ctx, y, 28.5, 17.5, total, true);
+      }
+      ctx.restore();
+      cuadroPdf(ctx, PDF_M, y0, PDF_W, alto, 7.5, null, '#B9B5A8');
     }
-  }, numPag, totalPag, c.nombre + ' ' + c.apellido);
+  };
+}
+/* Reparte los bloques: las tablas se cortan solo entre filas y el total nunca queda solo; lo demás no se parte. */
+function paginarPdf(secciones) {
+  var hojas = [], y, hoja;
+  function nueva(sec, sigue) { hoja = { sec: sec, sigue: sigue, trozos: [] }; hojas.push(hoja); y = PDF_M + (sigue ? PDF_CONT : 0); }
+  secciones.forEach(function (sec) {
+    nueva(sec, false);
+    sec.hoja = hojas.length;
+    sec.bloques.forEach(function (b) {
+      var t = b.tabla;
+      if (!t) {
+        if (y + b.alto > PDF_FIN && hoja.trozos.length) nueva(sec, true);
+        hoja.trozos.push({ b: b, y: y });
+        y += b.alto + b.cola;
+        return;
+      }
+      var n = t.filas.length;
+      if (y + t.cabeza + Math.min(2, n) * t.altoFila + (n <= 2 ? t.altoTotal : 0) > PDF_FIN && hoja.trozos.length) nueva(sec, true);
+      var desde = 0;
+      do {
+        var caben = Math.floor((PDF_FIN - y - t.cabeza) / t.altoFila), hasta = n;
+        if (t.cabeza + (n - desde) * t.altoFila + t.altoTotal > PDF_FIN - y) hasta = Math.min(n - 1, desde + caben);
+        hoja.trozos.push({ b: b, y: y, desde: desde, hasta: hasta, total: hasta === n });
+        y += t.cabeza + (hasta - desde) * t.altoFila + (hasta === n ? t.altoTotal : 0) + t.cola;
+        desde = hasta;
+        if (desde < n) nueva(sec, true);
+      } while (desde < n);
+    });
+  });
+  return hojas;
+}
+function pdfDeSecciones(secciones, hojas) {
+  return pdfDePaginas(hojas.map(function (h, i) {
+    return function () {
+      return crearHojaCanvas(function (ctx, S) {
+        ctx.save(); ctx.scale(S, S); ctx.textBaseline = 'alphabetic';
+        if (h.sigue) textoPdf(ctx, h.sec.nombre ? recortarPdf('Estado de cuenta · ', h.sec.nombre, ' (continuación)', 700, 9.75, PDF_W) : 'Resumen general (continuación)', PDF_M, PDF_M + 9.4, 700, 9.75, '#0F5A3C');
+        h.trozos.forEach(function (z) {
+          if (z.b.tabla) z.b.tabla.dibujar(ctx, z.y, z.desde, z.hasta, z.total, z.desde > 0); else z.b.dibujar(ctx, z.y, hojas.length);
+        });
+        ctx.restore();
+      }, i + 1, hojas.length, h.sec.nombre);
+    };
+  }));
+}
+function listaConYPdf(ts) { return ts.length < 2 ? ts.join('') : ts.slice(0, -1).join(', ') + ' y ' + ts[ts.length - 1]; }
+function atrasadaPdf(q, p) { return !cuotaPagada(q, p) && diasEntre(q.fecha, HOY) > 0; }
+function vencidoPdf(p) { return p.cuotas.reduce(function (s, q) { return s + (atrasadaPdf(q, p) ? cuotaSaldo(q, p) : 0); }, 0); }
+function bsPdf(cent, p) { var bs = bolivaresDe(cent, valorTasaPrestamo(p)); return bs != null ? fmtBs(bs) : 'Bs' + NB + '—'; }
+function notaCuotaPdf(q, p) {
+  var partes = [], atraso = diasEntre(q.fecha, HOY), k = q.desp || 0;
+  if (cuotaPagada(q, p)) {
+    var tarde = q.pagadaEn ? diasEntre(q.fecha, q.pagadaEn) : 0;
+    if (q.pagadaEn) partes.push(tarde > 0 ? 'Pagó ' + cantTxt(tarde, 'día', 'días') + ' tarde' : 'Pagó a tiempo');
+  } else {
+    if (atraso > 0) partes.push((q.pagadoCent > 0 ? '' : 'Sin pagar · ') + cantTxt(atraso, 'día', 'días') + ' de atraso');
+    if (q.pagadoCent > 0) partes.push('Abonado ' + fmtM(q.pagadoCent));
+  }
+  if (k > 0) partes.push('Corrida ' + (p.plan === 'Semanal' ? cantTxt(k, 'semana', 'semanas') : p.plan === 'Mensual' ? cantTxt(k, 'mes', 'meses') : cantTxt(k, 'quincena', 'quincenas')));
+  if (q.recargoCent > 0) partes.push('Recargo ' + fmtM(q.recargoCent));
+  return partes.join(' · ') || '—';
+}
+function loQueFaltaPdf(p) {
+  var deb = debePrestamoW(p);
+  if (deb === 0) {
+    var ult = p.cuotas.reduce(function (m, q) { return q.pagadaEn && (!m || q.pagadaEn > m) ? q.pagadaEn : m; }, null);
+    return 'Pagó todo. Última cuota pagada el ' + fechaConAnio(ult || p.terminadoEn || HOY) + '.';
+  }
+  var tipo = p.tasaTipo || 'DOLAR_BCV', tv = valorTasaPrestamo(p), bs = bolivaresDe(deb, tv);
+  var hora = { DOLAR_BCV: tasas.horas.dolarBcv, EURO_BCV: tasas.horas.euroBcv, USDT: tasas.horas.usdt }[tipo];
+  var par = bs == null ? '' : tipo === 'MANUAL' ? ' (' + fmtBs(bs) + ' con tu tasa manual de ' + fmtTasa(tv) + ')'
+    : ' (' + fmtBs(bs) + ' con la tasa ' + nombreTasa(tipo) + ' de ' + fmtTasa(tv) + (hora != null ? ' del ' + fechaConAnio(new Date(hora)) : '') + ')';
+  var faltan = p.cuotas.filter(function (q) { return !cuotaPagada(q, p); }).length;
+  var t = (faltan === 1 ? 'Falta 1 cuota' : 'Faltan ' + faltan + ' cuotas') + ', por ' + fmtM(deb) + ' en total' + par + '.';
+  var atr = p.cuotas.filter(function (q) { return atrasadaPdf(q, p); });
+  if (atr.length) {
+    var vieja = atr.reduce(function (m, q) { return q.fecha < m ? q.fecha : m; }, atr[0].fecha);
+    t += (atr.length === 1 ? ' La cuota ' + atr[0].n + ' está atrasada' : ' Las cuotas ' + listaConYPdf(atr.map(function (q) { return q.n; })) + ' están atrasadas') +
+      ' desde el ' + fechaSinDia(vieja) + ' (' + cantTxt(diasEntre(vieja, HOY), 'día', 'días') + ').';
+  }
+  var fin = p.cuotas[p.cuotas.length - 1].fecha, rec = p.cuotas.reduce(function (s, q) { return s + (q.recargoCent || 0); }, 0);
+  return t + ' La última cuota ' + (diasEntre(fin, HOY) > 0 ? 'venció' : 'vence') + ' el ' + fechaConAnio(fin) + '.' +
+    (rec ? ' Recargos aplicados: ' + fmtM(rec) + '.' : ' Sin recargos aplicados.');
+}
+/* «Cuotas 2 y 3 de 8 · incluye abono» → «2–3 de 8» y «abono» debajo */
+function cuotaCortaPdf(pg) {
+  var t = String(pg.textoCuota || '—'), abono = /abono/i.test(t);
+  t = t.replace(/^(Abono a cuota|Cuotas?) /, '').replace(' · incluye abono', '').replace(/^(\d+) a (\d+)/, '$1–$2')
+    .replace(/^(\d+) y (\d+)/, function (m, a, b) { return +b === +a + 1 ? a + '–' + b : m; });
+  return { t: t, bajo: abono ? 'abono' : '' };
+}
+function tasaPagoPdf(pg) {
+  if (pg.tasaCent == null) return '—';
+  return ({ 'Dólar BCV': 'BCV', 'Euro BCV': 'Euro', 'USDT': 'USDT' }[pg.tasaEtiqueta] || 'Otra') + ' ' + fmtTasa(pg.tasaCent);
+}
+function seccionDeudorPdf(c, prestamos, opts, esEstadoCuenta) {
+  var nombre = (c.nombre + ' ' + c.apellido).trim(), bloques = [];
+  var activos = prestamos.filter(function (p) { return esActivoEstado(estadoPrestamoW(p)); }).sort(function (a, b) { return a.numero - b.numero; });
+  var primero = activos[0] || prestamos.reduce(function (m, p) { return p.numero > m.numero ? p : m; });
+  var varios = activos.length > 1, tasaTxt = function (p) { var tv = valorTasaPrestamo(p); return nombreTasa(p.tasaTipo) + ' · ' + (tv != null ? fmtBs(tv) : 'Sin tasa'); };
+  var planTxt = function (p) { return p.plan + ' · ' + cantTxt(p.cuotas.length, 'cuota', 'cuotas'); };
+  var lineaP = function (p) { return 'Préstamo N.º ' + p.numero + ' del ' + fechaConAnio(p.fecha); };
+  bloques.push({ alto: 51.75, cola: 9.4, dibujar: function (ctx, y) {
+    textoPdf(ctx, 'Estado de cuenta' + (varios ? '' : ' · ' + lineaP(primero)), PDF_M, y + 9, 700, 9.75, '#0F5A3C');
+    var e = esEstadoCuenta ? estadoPrestamoW(primero) : estadoDe(c), chips = [[NOMBRE_CHIP[e], CHIP_ESTADO_PDF[e]]], x = PDF_M + PDF_W;
+    if (!esEstadoCuenta) { var cat = calcularCategoriaCliente(c); chips.push([cat.etiqueta, CHIP_CAT_PDF[cat.tipo]]); }
+    chips.forEach(function (ch) {
+      var w = anchoPdf(ch[0], 700, 10.5) + 22.5, col = CHIPS_PDF[ch[1]];
+      x -= w; cuadroPdf(ctx, x, y + 16.5, w, 20.25, 10.1, col[0], col[2]); textoPdf(ctx, ch[0], x + 11.25, y + 30.2, 700, 10.5, col[1]); x -= 12;
+    });
+    textoPdf(ctx, recortarPdf('', nombre, '', 800, 22.5, x - PDF_M), PDF_M, y + 33.75, 800, 22.5, '#17211C');
+    rayaPdf(ctx, y + 51, '#0F5A3C', 1.5);
+  } });
+  var dir = lineasPdf((c.direccion || '').trim() || '—', 600, 10.5, varios ? 145 : 325, 2);
+  bloques.push({ alto: (varios ? 41.25 : 72) + (dir.length - 1) * 13.5, cola: 8.25, dibujar: function (ctx, y) {
+    cuadroPdf(ctx, PDF_M, y, PDF_W, this.alto, 9, '#FFFFFF', '#B9B5A8');
+    function dato(x, yy, et, val, color) {
+      textoPdf(ctx, et, PDF_M + x, y + yy, 500, 9, '#5A655F');
+      [].concat(val).forEach(function (l, i) { textoPdf(ctx, l, PDF_M + x, y + yy + 12.6 + i * 13.5, 600, 10.5, color || '#17211C'); });
+    }
+    dato(14.25, 16.9, 'Cédula', fmtCedula(c.cedula)); dato(185.6, 16.9, 'Teléfono', fmtTelefono(c.telefono));
+    if (varios) { dato(357.4, 16.9, 'Dirección', dir); return; }
+    dato(357.4, 16.9, 'Tasa de la deuda', recortarPdf('', tasaTxt(primero), '', 600, 10.5, 160), '#0F5A3C');
+    dato(14.25, 47.6, 'Dirección', dir); dato(357.4, 47.6, 'Plan', planTxt(primero));
+  } });
+  (activos.length ? activos : [primero]).forEach(function (p) {
+    var deb = debePrestamoW(p), ven = vencidoPdf(p), extra = varios ? 45 : 0, sigue = (varios ? ' · Préstamo N.º ' + p.numero : '') + ' (continuación)';
+    var pagadas = p.cuotas.filter(function (q) { return cuotaPagada(q, p); }).length;
+    bloques.push({ alto: 57.75 + extra, cola: 9.75, dibujar: function (ctx, y) {
+      if (varios) { textoPdf(ctx, lineaP(p), PDF_M, y + 20, 800, 12, '#17211C'); textoPdf(ctx, planTxt(p) + ' · ' + tasaTxt(p), PDF_M, y + 34, 400, 9, '#5A655F'); }
+      cajasPdf(ctx, y + extra, 57.75, [
+        ['Deuda total', fmtM(totalConRecargosW(p)), 'Capital ' + fmtM(p.capitalCent), ''],
+        ['Pagado', fmtM(pagadoPrestamoW(p)), pagadas + ' de ' + cantTxt(p.cuotas.length, 'cuota', 'cuotas') + ' · ' + porcentajePagadoW(p) + ' %', ''],
+        ['Debe', fmtM(deb), bsPdf(deb, p), 'verde', true], ['Vencido', fmtM(ven), bsPdf(ven, p), 'ambar', true]], [16.1, 37, 51.4]);
+    } });
+    if (opts.cuotas) bloques.push({ tabla: tablaPdf('Cuotas del plan', 'Cuotas del plan' + sigue,
+      [['N.º', 31.5, 'center'], ['Vence', 74], ['Monto', 67, 'right'], ['En Bs', 81, 'right'], ['Estado', 70.5], ['Pagada el', 57], ['Nota', 147, 'left', true]],
+      p.cuotas.map(function (q) {
+        var pag = cuotaPagada(q, p), d = diasEntre(q.fecha, HOY);
+        var f = [{ t: String(q.n), neg: true }, fechaConAnio(q.fecha), { t: fmtM(cuotaMonto(q, p)), neg: true }, pag ? '—' : bsPdf(cuotaSaldo(q, p), p),
+          { chip: pag ? ['Pagada', 'claro'] : d > 0 ? ['Atrasada', 'ambar'] : d === 0 ? ['Hoy', 'verde'] : ['Pendiente', 'gris'] },
+          pag && q.pagadaEn ? fechaSinDia(q.pagadaEn) : '—', notaCuotaPdf(q, p)];
+        if (!pag && d > 0) f.fondo = '#FFF8EC';
+        return f;
+      }), ['', 'Total', fmtM(totalConRecargosW(p)), '', '', '', { t: 'Debe ' + fmtM(deb), color: '#0F5A3C' }], 23.25) });
+    if (opts.historial) {
+      var pgs = pagosDePrestamoW(c, p).sort(function (a, b) { return (a.fechaHora - b.fechaHora) || (a.voucher - b.voucher); });
+      var vivos = pgs.filter(function (pg) { return !pg.anulado; });
+      if (!pgs.length) bloques.push({ alto: 32, cola: 9.75, dibujar: function (ctx, y) {
+        textoPdf(ctx, 'Historial de pagos recibidos', PDF_M, y + 13.25, 800, 12, '#17211C');
+        textoPdf(ctx, 'Aún no hay pagos en este préstamo.', PDF_M, y + 29, 400, 9.75, '#5A655F');
+      } });
+      else bloques.push({ tabla: tablaPdf('Historial de pagos recibidos', 'Historial de pagos recibidos' + sigue,
+        [['Fecha y hora', 70.5], ['Cuota', 45], ['Monto', 61, 'right'], ['Método', 75, 'left', true], ['Referencia', 62], ['Tasa', 66], ['En bolívares', 103, 'right'], ['Voucher', 45.5, 'right']],
+        pgs.map(function (pg) {
+          return [{ t: fechaConAnio(pg.fechaHora), neg: true, bajo: hora12(pg.fechaHora.getHours(), pg.fechaHora.getMinutes()) }, cuotaCortaPdf(pg), { t: fmtM(pg.montoCent), neg: true },
+            pg.anulado ? { t: 'Anulado', color: '#8A4B00', neg: true } : METODO_CORTO_PDF[infoMetodo(pg.metodo).id], pg.referencia ? refMostrar(pg.referencia) : '—', tasaPagoPdf(pg),
+            pg.montoBsCent != null ? fmtBs(pg.montoBsCent) : '—', fmtVoucher(pg.voucher).slice(4)];
+        }), [{ t: 'Total · ' + cantTxt(vivos.length, 'pago', 'pagos'), suelta: true }, '', { t: fmtM(vivos.reduce(function (s, pg) { return s + pg.montoCent; }, 0)), color: '#0F5A3C' }, '', '', '', '', ''], 30.75) });
+    }
+    if (opts.cuotas) {
+      var ls = lineasPdf((!esEstadoCuenta && p.perdidoEn ? 'Dado por perdido el ' + fechaConAnio(p.perdidoEn) + '.\n' : '') + loQueFaltaPdf(p), 400, 10.5, PDF_W - 28.5);
+      bloques.push({ alto: 47.3 + (ls.length - 1) * 15.75, cola: 9.75, dibujar: function (ctx, y) {
+        cuadroPdf(ctx, PDF_M, y, PDF_W, this.alto, 9, '#E3F0E8', '#0F5A3C');
+        textoPdf(ctx, 'Lo que falta por pagar', PDF_M + 14.25, y + 17.6, 700, 10.5, '#0F5A3C');
+        ls.forEach(function (l, i) { textoPdf(ctx, l, PDF_M + 14.25, y + 34.9 + i * 15.75, 400, 10.5, '#17211C'); });
+      } });
+    }
+  });
+  var antes = esEstadoCuenta ? [] : prestamos.filter(function (p) { return p !== primero && !esActivoEstado(estadoPrestamoW(p)); }).sort(function (a, b) { return b.numero - a.numero; });
+  if (antes.length) bloques.push({ tabla: tablaPdf('Préstamos anteriores', 'Préstamos anteriores (continuación)',
+    [['N.º', 30, 'center'], ['Fecha', 82.5], ['Capital', 75, 'right'], ['Total', 75, 'right'], ['Estado', 72], ['Terminó o se perdió el', 193.5, 'left', true]],
+    antes.map(function (p) {
+      var e = estadoPrestamoW(p), f = p.perdidoEn || p.terminadoEn;
+      return [{ t: String(p.numero), neg: true }, fechaConAnio(p.fecha), fmtM(p.capitalCent), fmtM(totalConRecargosW(p)), { chip: [NOMBRE_CHIP[e], CHIP_ESTADO_PDF[e]] }, f ? fechaConAnio(f) : '—'];
+    }), null, 22.5) });
+  return { nombre: nombre, bloques: bloques };
+}
+function seccionResumenPdf(lista, seccionDe, soloActivos) {
+  var activos = [], filas = [], sumaDebe = 0, sumaBs = 0;
+  lista.forEach(function (c) { prestamosDeCliente(c).forEach(function (p) { if (esActivoEstado(estadoPrestamoW(p))) activos.push({ c: c, p: p }); }); });
+  function sumar(fn) { return activos.reduce(function (s, it) { return s + fn(it.p, it.c); }, 0); }
+  function sumarBs(ps) { return ps.reduce(function (s, p) { var bs = bolivaresDe(debePrestamoW(p), valorTasaPrestamo(p)); return s == null || bs == null ? null : s + bs; }, 0); }
+  function bsTxt(n) { return n == null ? 'Bs' + NB + '—' : fmtBs(n); }
+  var deben = sumar(debePrestamoW), bsActivos = sumarBs(activos.map(function (it) { return it.p; }));
+  var cobrado = sumar(function (p, c) { return pagosDePrestamoW(c, p).reduce(function (s, pg) { return s + (pg.anulado ? 0 : pg.montoCent); }, 0); });
+  var conDeuda = lista.filter(function (c) { return esActivoEstado(estadoDe(c)); }).length, atrs = lista.filter(function (c) { return estadoDe(c) === 'ATRASADO'; });
+  var todos = [];
+  lista.forEach(function (c, i) {
+    var ps = prestamosDeCliente(c).filter(function (p) { return !soloActivos || esActivoEstado(estadoPrestamoW(p)); }).sort(function (a, b) { return a.numero - b.numero; });
+    ps.forEach(function (p) {
+      var e = estadoPrestamoW(p), deb = debePrestamoW(p);
+      todos.push(p); sumaDebe += deb;
+      filas.push([{ get t() { return String(seccionDe[i].hoja || 1); }, color: '#5A655F' }, { t: (c.nombre + ' ' + c.apellido).trim(), fin: ps.length > 1 ? ' · N.º ' + p.numero : '', neg: true }, p.plan,
+        p.cuotas.filter(function (q) { return cuotaPagada(q, p); }).length + ' de ' + p.cuotas.length, TASA_CORTA_PDF[p.tasaTipo || 'DOLAR_BCV'], { t: fmtM(deb), neg: true }, bsPdf(deb, p), { chip: [NOMBRE_CHIP[e], CHIP_ESTADO_PDF[e]] }]);
+    });
+  });
+  sumaBs = sumarBs(todos);
+  var v = function (t) { return t != null ? fmtTasa(t) : '—'; };
+  var parrafo = lineasPdf('Bolívares calculados el ' + fechaConAnio(HOY) + ' con la tasa de cada deuda: Dólar BCV ' + v(tasas.dolarBcv) + ' · Euro BCV ' + v(tasas.euroBcv) + ' · USDT ' + v(tasas.usdt) +
+    ' · Manual: la que tiene cada deudor.' + (atrs.length ? ' Atrasados: ' + listaConYPdf(atrs.map(function (c) { return (c.nombre + ' ' + c.apellido).trim(); })) + '.' : ''), 400, 9, PDF_W);
+  var bloques = [{ alto: 139.25, cola: 9.75, dibujar: function (ctx, y, total) {
+    cuadroPdf(ctx, PDF_M, y + 3, 36, 36, 9, '#0F5A3C');
+    textoPdf(ctx, '$', PDF_M + 18, y + 28.2, 700, 20, '#FFFFFF', 'center');
+    textoPdf(ctx, 'Respaldo de deudores', PDF_M + 48, y + 20.25, 800, 22.5, '#17211C');
+    textoPdf(ctx, 'Resumen general', PDF_M + 48, y + 39, 400, 11.25, '#5A655F');
+    textoPdf(ctx, 'Emitido el ' + fechaConAnio(HOY), PDF_M + PDF_W, y + 15.75, 400, 10, '#5A655F', 'right');
+    textoPdf(ctx, cantTxt(total, 'página', 'páginas'), PDF_M + PDF_W, y + 30.75, 400, 10, '#5A655F', 'right');
+    rayaPdf(ctx, y + 54.75, '#0F5A3C', 1.5);
+    cajasPdf(ctx, y + 71, 68.25, [['Te deben', fmtM(deben), bsTxt(bsActivos), 'verde', true], ['Cobrado', fmtM(cobrado), 'Pagos recibidos', ''],
+      ['Deudores activos', String(conDeuda), 'Con deuda abierta', ''], ['Atrasados', String(atrs.length), 'Suman ' + fmtM(sumar(vencidoPdf)), 'ambar']], [19.1, 39.4, 54]);
+  } }, { tabla: tablaPdf('Todos los deudores', 'Todos los deudores (continuación)',
+    [['Pág.', 27, 'center'], ['Deudor', 112.5, 'left', true], ['Plan', 61.5], ['Cuotas', 49.5], ['Tasa', 50], ['Debe', 68.5, 'right'], ['Debe en Bs', 96, 'right'], ['Estado', 63]],
+    filas, ['', 'Total · ' + cantTxt(lista.length, 'deudor', 'deudores'), '', '', '', { t: fmtM(sumaDebe), color: '#0F5A3C' }, { t: bsTxt(sumaBs), color: '#0F5A3C' }, ''], 23.25) }];
+  var porHoja = Math.floor((PDF_FIN - PDF_M - PDF_CONT) / 13.5);
+  for (var i = 0; i < parrafo.length; i += porHoja) (function (ls) {
+    bloques.push({ alto: ls.length * 13.5, cola: 0, dibujar: function (ctx, y) { ls.forEach(function (l, k) { textoPdf(ctx, l, PDF_M, y + 7.7 + k * 13.5, 400, 9, '#5A655F'); }); } });
+  })(parrafo.slice(i, i + porHoja));
+  return { nombre: null, bloques: bloques };
+}
+function planPdfDeudores(opts) {
+  var lista = clientesParaPdf(opts.soloConDeuda);
+  var secs = lista.map(function (c) { return seccionDeudorPdf(c, prestamosDeCliente(c).slice(), opts, false); });
+  secs.unshift(seccionResumenPdf(lista, secs.slice(), opts.soloConDeuda));
+  return { secs: secs, hojas: paginarPdf(secs) };
 }
 function construirPdfDeudoresBlob(opts) {
-  var ls = clientesParaPdf(opts.soloConDeuda);
-  var total = 1 + ls.length;
-  var hojas = [dibujarHojaResumen(ls, total)];
-  ls.forEach(function (c, idx) { hojas.push(dibujarHojaDeudor(c, idx + 2, total, opts, false)); });
-  return pdfDePaginas(hojas);
+  var plan = planPdfDeudores(opts);
+  return pdfDeSecciones(plan.secs, plan.hojas);
 }
 function construirPdfEstadoCuentaBlob(c) {
-  return pdfDePaginas([dibujarHojaDeudor(c, 1, 1, { historial: true, cuotas: true }, true)]);
+  var secs = [seccionDeudorPdf(c, [c.prestamo], { historial: true, cuotas: true }, true)];
+  return pdfDeSecciones(secs, paginarPdf(secs));
 }
 
 async function comprimirGzipBytes(texto) {
