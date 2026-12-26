@@ -1,11 +1,13 @@
-/* Service Worker de Mi Cartera (vitrina v0.12.1): offline real del shell y assets. */
-var CACHE = 'mi-cartera-v0.12.1';
+/* Service Worker de Mi Cartera (vitrina v0.12.2): offline real del shell y assets. */
+var CACHE = 'mi-cartera-v0.12.2';
 var SHELL = ['./', './index.html', './manifest.webmanifest',
   './assets/inter_regular.otf', './assets/inter_medium.otf', './assets/inter_semibold.otf',
   './assets/inter_bold.otf', './assets/inter_extrabold.otf', './assets/icono-a.svg'];
 
+/* 'reload': se baja de la red y no de la copia que el navegador guarda 10 minutos; si no, la app
+   instalada podía quedarse con la página vieja. */
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));
+  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL.map(function (u) { return new Request(u, { cache: 'reload' }); })); }).then(function () { return self.skipWaiting(); }));
 });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (ks) {
