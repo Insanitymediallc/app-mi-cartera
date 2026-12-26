@@ -7260,25 +7260,119 @@ async function compartirVoucher(pagoId, modo) {
    frases. Ante la duda no se hace nada; lo que mueve dinero o abre WhatsApp espera el toque del dueño. */
 function vozPalabras(t) { return new Set(t.split(' ')); }
 var VOZ_PARTICULAS = vozPalabras('de del la las los el y e a al');
-var VOZ_SOBRAN = vozPalabras('me mi mis te se le les lo ella un una unos unas con en por para que o es fue esta este estan estoy ese esa eso hay ha han he hoy ahora ya hasta aqui senor senora sr sra don dona favor porfavor gracias oye hola mira ver app cartera dime digame dame diga di quiero quisiera necesito puedes puede podrias saber cual cuales quien quienes cuanto cuanta cuantos cuantas cuando como va van anda tiene tienen tengo total todo toda todos todas deuda deudas deudor deudores debe deben deber debiendo saldo falta faltan resta queda quedan pendiente pendientes ficha abre abrir muestra muestrame mostrar busca buscar buscame consulta pago pagos paga pagan pagar pagado pagaron pagada pagadas abono abona abonar abonado abonaron cancelo cancelaron dio transfirio deposito entrego agrega anota anotame anotar registra registrar registrame apunta apuntame apuntar guarda cuota cuotas prestamo prestamos cobrar cobro cobros cobrado cobre cobramos cobranza cobra cobrale cobrarle escribe escribele escribirle manda mandale mandarle envia enviale enviarle recuerda recuerdale recordarle recordatorio avisa avisale avisarle whatsapp wasap mensaje aviso atraso atrasos atrasado atrasada atrasados atrasadas retrasado retrasada retrasados moroso morosa morosos vencido vencida vencidos vencidas mes toca tocan vence vencen proxima proximo cliente clientes persona personas gente dinero plata centavos numero nos su sus recibi recibido hablame no estado cuenta');
-var VOZ_NO_SE_HACE = vozPalabras('anula anular borra borrar elimina eliminar quita quitar cancela cancelar presta preste prestar nuevo nueva crea crear cambia cambiar corrige corregir mueve mover ayer anteayer antier manana semana semanas quincena pasado pasada lunes martes miercoles jueves viernes sabado domingo enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre ano anos antes perdido perdida devolver devolvi');
-var VOZ_COBRARLE = vozPalabras('cobrale cobrarle escribele escribirle mandale mandarle enviale enviarle recuerdale recordarle avisale avisarle recordatorio whatsapp wasap mensaje cobra cobrar escribe manda envia avisa recuerda');
-var VOZ_YA_PAGO = vozPalabras('pago abono cancelo dio transfirio deposito entrego pagado abonado');
-var VOZ_COBRADO = vozPalabras('cobre cobrado cobramos pagaron pagado abono abonaron cancelo cancelaron recibi recibido pago');
-var VOZ_POR_COBRAR = vozPalabras('cobro cobros cobrar cobranza toca tocan paga pagan pagar vence vencen debe deben');
-var VOZ_DE_ALGUIEN = vozPalabras('debe deben deuda deudas saldo ficha muestra muestrame busca buscar buscame abre abrir ver paga pagan cuota cuotas consulta falta dime dame tiene hablame');
-var VOZ_ATRASO = vozPalabras('atraso atrasos atrasado atrasada atrasados atrasadas retrasado retrasada retrasados moroso morosa morosos vencido vencida vencidos vencidas');
-var VOZ_DOLARES = vozPalabras('dolar dolares usd usdt $ us$');
-var VOZ_BOLIVARES = vozPalabras('bolivar bolivares bs');
-var VOZ_ZELLE = vozPalabras('zelle zele selle sele zel');
-var VOZ_BINANCE = vozPalabras('binance binans bainans baynans vainans');
+var VOZ_DOLARES = vozPalabras('dolar dolares usd usdt $ us$ dolarito dolaritos verdes');
+var VOZ_BOLIVARES = vozPalabras('bolivar bolivares bs bolos bolo bolivitas bolivaritos');
+var VOZ_ZELLE = vozPalabras('zelle zele selle sele zel cele celle');
+var VOZ_BINANCE = vozPalabras('binance binans bainans baynans vainans binanse');
 var VOZ_NUMEROS = {};
 'uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciseis diecisiete dieciocho diecinueve veinte veintiuno veintidos veintitres veinticuatro veinticinco veintiseis veintisiete veintiocho veintinueve'
   .split(' ').forEach(function (p, i) { VOZ_NUMEROS[p] = i + 1; });
 'treinta cuarenta cincuenta sesenta setenta ochenta noventa'.split(' ').forEach(function (p, i) { VOZ_NUMEROS[p] = (i + 3) * 10; });
 'cien doscientos trescientos cuatrocientos quinientos seiscientos setecientos ochocientos novecientos'
   .split(' ').forEach(function (p, i) { VOZ_NUMEROS[p] = (i + 1) * 100; });
-VOZ_NUMEROS.ciento = 100; VOZ_NUMEROS.veintiun = 21; VOZ_NUMEROS.un = 1;
+VOZ_NUMEROS.ciento = 100; VOZ_NUMEROS.veintiun = 21; VOZ_NUMEROS.un = 1; VOZ_NUMEROS.una = 1;
+
+/* Las palabras que la app conoce: ninguna de estas es el nombre de alguien (salvo que haya un deudor que se llame así). */
+var VOZ_VOCABULARIO = vozPalabras([
+  'a al ante bajo con contra de del desde durante e el ella ellas ellos en entre es ese esa eso esos esas esta este esto estos estas la las le les lo los me mi mis mio mia mios nos nosotros o para pero por porque pues que quien quienes se si sin sobre su sus suyo suya te ti tu tus u un una unas uno unos usted y ya yo',
+  'cual cuales como cuando cuanto cuanta cuantos cuantas donde adonde quienquiera aquel aquella aquellos aquellas alguien alguno alguna algunos algun nadie ninguno ninguna ningun nada algo cada cualquier cualquiera mismo misma mismos otro otra otros otras tal tan tanto tanta tantos demas ambos',
+  'hola epa epale oye mira ver vea ve veme vamos bueno buenas buenos buen dias dia tardes tarde noches noche manana temprano porfa porfavor favor gracias amigo amiga pana chamo chama mano hermano hermana jefe jefa compa compadre vale okey ok listo asistente app aplicacion telefono cartera bien mal mejor peor',
+  'dime digame diga dame deme di decir decirme dilo diganme muestra muestrame mostrar mostrarme ensena ensename ensenar busca buscar buscame consulta consultar revisa revisar revisame chequea chequear chequeame checa averigua averiguame verifica verificar confirma confirmame confirmar explica explicame cuenta cuentame habla hablame hablar informa informame informacion info informe reporte reportame saca sacame sacar calcula calculame suma sumame lista listame listado listados enumera nombra nombrame nombre nombres apellido apellidos recuerdame acuerda acuerdo acuerdate recuerdo',
+  'quiero quisiera queria quieres querer necesito necesitaria necesitas puedo puedes puede podrias podria pueden poder saber sabes sabe se sepa conocer entender gustaria interesa interesaria urge deseo ayuda ayudame',
+  'ha han he hemos has haya hayan habia habian hay habra hubo soy eres somos son era eran fue fueron sido ser sea sean seria serian estoy estas estamos estan estaba estaban estuvo estado estar esten tengo tienes tiene tenemos tienen tenia tenian tener tenga tengan tendra tendran tendria tuvo tuve tuvieron va van voy vas ir iba iban vaya vayan ido anda andan ando andaba lleva llevan llevo llevar llevaba llevado viene vienen vino vienen venir vendra vendran venga queda quedan quedo quedaron quedado quedar quedaba quedara quedaran falta faltan faltaba falto faltado faltar faltara sigue siguen seguir pasa pasan pasar paso pasaron pasado pasada sale salen salir salio saldra saldria',
+  'debe deben debo debes deber debera deberan deberia debia debian debieron debio debido debiendo adeuda adeudan adeudado deuda deudas deudor deudora deudores deudoras saldo saldos saldar salda saldan saldo saldado saldada saldaron pendiente pendientes credito creditos fiado fiados fio fie fiar culebra culebras',
+  'paga pagan pagas pagar pagara pagaran pagaria pagarian pagarme pagarle pagando pago pagoo pagos pague paguen pagaron pagado pagada pagados pagadas pagaba pagaban pagador pagadora pagadores abona abonan abonar abono abonos abonoo abonaron abonado abonada abonar abonarme abonando abone cancela cancelan cancelar cancelarme cancelo cancelaron cancelado cancelada canceladas cancelados cancelando cancele cancelen cancelara cancelaran deposita depositan depositar deposito depositos depositaron depositado depositarme transfiere transfieren transferir transfirio transfirieron transferido transferirme da dan dar darme dara daran dio dieron dado entrega entregan entregar entrego entregaron entregado entregarme trae traen traer trajo trajeron trajo mando mandaron solto soltaron',
+  'cobra cobrar cobro cobros cobran cobramos cobre cobrado cobrada cobrados cobradas cobranza cobranzas cobraria cobrarle cobrarles cobrale cobrales cobrando cobraba cobrarme cobrare recibi recibo recibir recibido recibimos recibire recaudado recaude recaudar recoger recogi recogido recojo entra entran entrar entro entraron entrado entrara entraran ingresa ingresan ingreso ingresos ingresaron ingresado ingresar cae caen caer cayo cayeron caido caera caeran llega llegan llegar llego llegaron llegado llegara hice hizo hacer hecho hago hace hacen haciendo hicimos junte reuni reunido',
+  'toca tocan tocar tocaba tocaban tocara tocaran toque corresponde corresponden vence vencen vencer vencera venceran vencio vencieron vencia vencian vencido vencida vencidos vencidas vencimiento vencimientos venza agenda agendado calendario',
+  'atraso atrasos atrasa atrasan atrasado atrasada atrasados atrasadas atrasaron retraso retrasos retrasado retrasada retrasados retrasadas mora moroso morosa morosos morosas morosidad pegado pegada pegados pegadas colgado colgada colgados colgadas guindado guindados guindando incumplido incumplidos incumple incumplio malapaga malapagas tardio tarde impuntual impuntuales impago impagos fallo fallado fallaron',
+  'puntual puntuales cumplido cumplida cumplidos cumple cumplen cumplidor cumplio cumplidores confiable confiar responsable porta portan portado comporta comportamiento serio seria calificacion categoria clase tipo corriente orden regular',
+  'gano gana ganan ganar gane ganado ganancia ganancias ganando ganamos ganaria interes intereses beneficio beneficios utilidad utilidades rentabilidad provecho sacando sacado saque saco margen lucro neto neta rendimiento rinde perdida perdidas perder perdi perdio perdidos perdido incobrable incobrables',
+  'presta prestan prestar preste presto prestado prestada prestados prestadas prestamo prestamos prestamos prestarle prestale prestandole capital invertido invertida inversion invertir inverti',
+  'cuota cuotas giro giros letra letras plan modalidad frecuencia semanal quincenal mensual diario semanalmente quincenalmente mensualmente monto montos cantidad cantidades numero numeros valor precio',
+  'termina terminan terminar termino terminaron terminado terminada terminados terminadas terminara terminaria acaba acaban acabar acabo acabaron acabado acabara liquida liquidar liquido liquidaron liquidado liquidados finaliza finalizar finalizo finalizaron finalizado completo completa completar completaron completado completos solvente solventes libre libres limpio limpios fin final finales ultima ultimo ultimos ultimas primera primero primeros proximo proxima proximos proximas siguiente siguientes entrante anterior anteriores',
+  'dinero plata real reales billete billetes cobres platica efectivo dolar dolares bolivares bolivar centavos usd usdt bs euro euros bcv banco central paralelo oficial tasa tasas cambio cambiar cotiza cotizacion convertir convierte convierteme conversion pasar pasalo equivale equivalen binance zelle',
+  'cliente clientes clienta clientas persona personas gente gentes deudor senor senora senores senorita sr sra don dona tipo mujer hombre muchacho muchacha chamos vecino vecina doctor doctora licenciado licenciada ingeniero ingeniera maestro maestra profesor profesora primo prima tio tia compadre comadre negocio negocios calle lado ruta',
+  'dato datos ficha fichas expediente perfil detalle detalles historial historia direccion direcciones vive viven casa domicilio ubicacion ubicado queda cedula identidad documento celular movil contacto contactos whatsapp wasap guasap whats correo registrado registrada registrados guardado guardada guardados guardadas anotado anotada anotados inscritos',
+  'total totales totalidad todo toda todos todas completo suma sumado general generales resumen balance situacion panorama movimiento movimientos activo activos activa activas vigente vigentes abierto abiertos nuevo nueva nuevos actual actuales realmente exactamente actualmente ahora ahorita ahorita hoy ayer momento fecha fechas dia semana semanas mes meses ano anos quincena quincenas hasta aqui alla ahi entonces despues antes luego pronto todavia aun siempre nunca jamas tambien tampoco solo solamente nomas mas menos mucho mucha muchos muchas muy poco poca pocos bastante casi aproximadamente alrededor maximo minimo mayor menor grande grandes alto alta bajo baja',
+  'cobrale cobrarle escribe escribele escribirle escribeles escribir manda mandale mandarle mandales mandar mandame envia enviale enviarle enviales enviar enviame recuerda recuerdale recordarle recordatorio recordatorios recuerdales recordar avisa avisale avisarle avisales avisar aviso avisos notifica notificale notificacion notificaciones mensaje mensajes mensajito texto contacta contactar apura aprieta reclama reclamale hablale pidele exige exigele',
+  'anota anotame anotar anotale anotalo registra registrar registrame registrale registralo apunta apuntame apuntar apuntale agrega agregame agregar agregale agregalo anade anadir anadele mete metele meter pon ponle poner ponme ponlo coloca colocale carga cargale cargar guarda guardar guardame marca marcar marcale marcalo descuenta descuentale rebaja rebajale resta restale asienta asentar acaba acabo referencia transferencia transferencias pagomovil',
+  'anula anular anulame borra borrar borrame elimina eliminar eliminame quita quitar quitale corrige corregir corrigele edita editar editale modifica modificar modificale cambia cambiale actualiza actualizar actualizame mueve mover muevele corre correr correle reprograma reprogramar pospon posponer aplaza aplazar devuelve devolver deshaz deshacer revierte reactiva equivoque error',
+  'crea crear creame abre abrir abreme abreme ingresa ingresar inicia iniciar inscribe entra entrar llevame lleva vete anda regresa vuelve volver pantalla seccion pestana parte menu pagina inicio principal reportes estadisticas estadistica grafico graficos grafica ajustes ajuste configuracion configurar opciones respaldo respaldar respalda copia seguridad recuperar restaurar alerta alertas campana plantilla plantillas exporta exportar exportame excel pdf archivo descarga descargar clave contrasena pin huella patron bloqueo bloquear',
+  'callate calla callar silencio silencia apaga apagar enciende encender voz volumen ruido hables hablando sonido',
+  'informes rodar pestana quiere quieren quisiera reciba reciban pide piden pidio necesita necesitan suene sabra parece creo pienso mensualidad semanalidad razon quedado quedada demora demorando demorado tardando tarda tardado paz salvo devolver devuelva devolvera totalidad acorde acordamos acordado semanales quincenales mensuales diarios suele suelen record atrasa endeudado endeudada endeudados endeudadas moneda nacional carga cargan produjo puros puro puritos leer leas lee marca suprime suprimir arregla arreglar arreglame saca remite remitele remitir mandaselo mandasela metete farmacia fiarle fiar sin uso usar usa usas usarte utilizar realizados realizado cumplir relacion respecto acerca parte vez veces cosa cosas caso manera forma medio mitad resto restante cuestion tema esperar espera esperan esperando esperado calculas supuestamente supone falte faltando ademas aparte incluyendo juntos juntas llevamos vamos pudo quiso promedio diferencia'
+].join(' '));
+
+var VOZ_N = '(\\d+|un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|doce|quince|veinte|treinta|noventa)';
+var VOZ_MESES = 'enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split(' ');
+var VOZ_DIAS = 'lunes martes miercoles jueves viernes sabado domingo'.split(' ');
+var VOZ_UNIDAD = { semana: 'SEMANA', quincena: 'QUINCENA', mes: 'MES', ano: 'ANO' };
+var VOZ_SIG = '(proxim[oa]|siguiente|entrante|que viene|que entra|que sigue|que llega)', VOZ_ANT = '(pasad[oa]|anterior|que paso|que termino|que acaba de pasar|antepasad[oa])';
+/* Lee un período desde la palabra i. Da { p: código, sig: dónde sigue } o null. p '' = se dijo «hasta hoy» y no cambia nada. */
+function vozLeerPeriodo(t, i, conocidas) {
+  var cola = t.slice(i, i + 12).map(function (p) { return p.n; }).join(' ') + ' ', m;
+  var antes = i ? t[i - 1].n : '', antes2 = i > 1 ? t[i - 2].n : '';
+  function r(re) { m = new RegExp('^' + re + ' ').exec(cola); return m; }
+  function da(p) { return { p: p, sig: i + m[0].trim().split(' ').length }; }
+  function uni() { return VOZ_UNIDAD[(m[0].match(/semana|quincena|mes|ano/g) || ['mes']).pop()]; }
+  function cant(x) { return /^\d+$/.test(x) ? +x : VOZ_NUMEROS[x] || (x === 'noventa' ? 90 : 0); }
+  if (/^(cada|por|todos|todas)$/.test(antes) && !/^(por)$/.test(antes)) return null;
+  if (r('hasta (hoy|ahora|ahorita|la fecha|el momento|este momento|el dia de hoy)') || r('al (dia de hoy|momento)') || r('a la fecha')) return da('');
+  if (r('((el|lo) )?(que )?(resto|restante) (de|del) ((el|la|este|esta) )?(semana|mes|ano)( en curso| actual)?')) return da('RESTO_' + uni());
+  if (r('((en|de|para) )?lo que (le )?(queda|falta|resta) (a |de |del |al |por )?(terminar )?((el|la|este|esta) )?(semana|mes|ano)')) return da('RESTO_' + uni());
+  if (r('(en |durante )?lo que (va|llevamos|ha pasado|ha corrido|llevo) (de|del) ((el|la|este|esta) )?(semana|mes|ano|quincena)')) return da(uni());
+  if (r('(en |de |para )?los dias que (le |nos )?(quedan|faltan|restan) (a |al |de |del )?((la|el|este|esta) )?(semana|mes|ano)')) return da('RESTO_' + uni());
+  if (r('(antes que|antes de que|hasta que) (se )?(acabe|termine|cierre|finalice) ((el|la|este|esta) )?(semana|mes|ano)')) return da('RESTO_' + uni());
+  if (/^(aqui|hoy|ahora|ahorita)$/.test(antes) ? r('(a|al|hasta el|hasta)') : r('(hasta el|hasta|antes de|antes del|de aqui a|de aqui al)')) {
+    var tras = i + m[0].trim().split(' ').length, dias = /^(\S+) dias? /.exec(t.slice(tras, tras + 3).map(function (p) { return p.n; }).join(' ') + ' ');
+    if (dias && cant(dias[1])) return { p: '+' + cant(dias[1]), sig: tras + 2 };
+    var fijo = vozLeerPeriodo([{ n: 'el' }].concat(t.slice(tras)), 1, conocidas);
+    if (fijo && /^[DF]\d/.test(fijo.p)) return { p: fijo.p === 'D7' ? 'RESTO_SEMANA' : 'H' + fijo.p.replace(/[+]$/, ''), sig: tras + fijo.sig - 1 };
+  }
+  if (/^(aqui|hoy|ahora|ahorita)$/.test(antes) && r('(a |al |hasta el |hasta )(ultimo|ultimo dia|final|fin|cierre) (de|del) ((el|la|este|esta) )?(mes|ano|semana)') || r('(hasta |para )?(el |al )(ultimo dia) (de|del) ((este|el) )?(mes|ano)')) return da('RESTO_' + uni());
+  if (r('(todavia|aun|ya) (este|esta) (mes|semana|ano|quincena)')) return da((/^ya/.test(m[0]) ? '' : 'RESTO_') + uni());
+  if (r('esta (manana|tarde|noche|madrugada)')) return da('HOY');
+  if (/^(tasa|precio|cambio|dolar)$/.test(antes) && r('(de hoy|del dia|del dia de hoy|de hoy dia|de ahora|actual)')) return da('');
+  if (r('(' + VOZ_MESES.join('|') + ') (\\d{1,2}|treinta y uno|treinta|veinte|quince|primero)')) return da('F' + (m[2] === 'treinta y uno' ? 31 : m[2] === 'primero' ? 1 : cant(m[2])) + '-' + (VOZ_MESES.indexOf(m[1]) + 1));
+  if (r('(hasta|de aqui a|de aqui al|antes de|antes del|antes de que|para|a) ((que )?(se )?(acabe|termine|cierre) )?((el|la) )?((fin|final|finales|cierre) de(l)? )?((el|la|este|esta) )?(semana|mes|ano)') &&
+      (m[3] || m[5] || m[8] || /^(hasta|de aqui|antes)/.test(m[1])) && !(m[8] && m[13] === 'semana')) return da('RESTO_' + uni());
+  if (r('(fin|final|finales|cierre) de(l)? (mes|ano)')) return da('RESTO_' + uni());
+  if (r('((este|proximo|el proximo) )?fin(es)? de semana( ' + VOZ_ANT + ')')) return da('FINDE-');
+  if (r('((este|proximo|el proximo) )?fin(es)? de semana( ' + VOZ_SIG + ')?')) return da('FINDE');
+  if (r('((los|las) )?(proxim[oa]s|siguientes) (' + VOZ_N + ' )?(dias|semanas|meses)')) return da('+' + (m[5] ? cant(m[5]) : m[6] === 'dias' ? 7 : 2) * (m[6] === 'dias' ? 1 : m[6] === 'semanas' ? 7 : 30));
+  if (r('((los|las) )?' + VOZ_N + ' (proxim[oa]s|siguientes) (dias|semanas|meses)')) return da('+' + cant(m[3]) * (m[5] === 'dias' ? 1 : m[5] === 'semanas' ? 7 : 30));
+  if (r('((los|las) )?ultim[oa]s (' + VOZ_N + ' )?(dias|semanas|meses)')) return da('-' + (m[4] ? cant(m[4]) : m[5] === 'dias' ? 7 : 2) * (m[5] === 'dias' ? 1 : m[5] === 'semanas' ? 7 : 30));
+  if (r('hace ' + VOZ_N + ' (dias?|semanas?)')) return da('=-' + cant(m[1]) * (m[2].indexOf('dia') === 0 ? 1 : 7));
+  if (r('(en|dentro de) ' + VOZ_N + ' (dias?|semanas?)')) return da('=+' + cant(m[2]) * (m[3].indexOf('dia') === 0 ? 1 : 7));
+  if (r('(anteayer|antier|antes de ayer|antes ayer|antiayer)')) return da('ANTEAYER');
+  if (r('pasado manana')) return da('PASADO_MANANA');
+  if (r('((el )?dia de )?(hoy|ayer|manana)( mismo| dia| temprano)?') && !(m[3] === 'manana' && /^(la|las|buena|en|esta)$/.test(antes))) return da({ hoy: 'HOY', ayer: 'AYER', manana: 'MANANA' }[m[3]]);
+  if (r('(desde )?siempre') || r('historic[oa]') || r('(en )?toda (la|mi) vida') || r('desde (que (empece|comence|arranque|inicie|abri)|(el|un) (principio|inicio|comienzo|primer dia))( (el|este|con el) negocio| a prestar)?') || r('en todo (este|el) tiempo')) return da('TODO');
+  if (!/^(al|por|cada)$/.test(antes)) {
+    if (r('(la |el )?(proxim[oa]|siguiente|otr[oa]) (semana|quincena|mes|ano)')) return da(VOZ_UNIDAD[m[3]] + '_PROXIM' + (/s|semana|quincena/.test(m[3]) && m[3] !== 'mes' ? 'A' : 'O'));
+    if (r('(pasad[oa]|anterior|ultim[oa]|antepasad[oa]) (semana|quincena|mes|ano)')) return da(VOZ_UNIDAD[m[2]] + '_PASAD' + (/semana|quincena/.test(m[2]) ? 'A' : 'O'));
+    if (r('(semana|quincena|mes|ano) ' + VOZ_SIG)) return da(VOZ_UNIDAD[m[1]] + '_PROXIM' + (/semana|quincena/.test(m[1]) ? 'A' : 'O'));
+    if (r('(semana|quincena|mes|ano) (de )?' + VOZ_ANT)) return da(VOZ_UNIDAD[m[1]] + '_PASAD' + (/semana|quincena/.test(m[1]) ? 'A' : 'O'));
+  }
+  if (r('((el|del|al) )?(mes de |mes )?(' + VOZ_MESES.join('|') + ')( (de|del) ((el )?ano )?(\\d{4}|pasado|anterior|que paso|proximo|que viene|que entra))?')) {
+    var nomMes = m[4], conMes = m[3] || m[6] || /^(en|para|durante|desde|hasta|entre)$/.test(antes);
+    if (!conocidas.has(nomMes) || conMes) {
+      var a = m[9], kM = VOZ_MESES.indexOf(nomMes) + 1;
+      return da('M' + kM + (!a ? '' : /^\d/.test(a) ? '-' + a : /^(pasado|anterior|que paso)$/.test(a) ? '-A' : '-P'));
+    }
+  }
+  if (r('(el |este |del |al |para el )?(' + VOZ_DIAS.join('|') + ')( ' + VOZ_ANT + '| ' + VOZ_SIG + ')?') && antes !== 'los' && (!conocidas.has(m[2]) || m[1])) {
+    var marca = m[4] || antes === 'pasado' ? '-' : m[5] || antes === 'proximo' ? '+' : '';
+    return da('D' + (VOZ_DIAS.indexOf(m[2]) + 1) + marca);
+  }
+  if (r('((el dia|el|dia|al|del|para el) )?(\\d{1,2}|primero|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|dieciseis|diecisiete|dieciocho|diecinueve|veinte|veintiuno|veintidos|veintitres|veinticuatro|veinticinco|veintiseis|veintisiete|veintiocho|veintinueve|treinta)( (de|del) ((mes de|mes) )?(' + VOZ_MESES.join('|') + '))?( (de|del) (\\d{4}))?')) {
+    var dia = m[3] === 'primero' ? 1 : cant(m[3]) || +m[3], sig = i + m[0].trim().split(' ').length, sigue = t[sig] ? t[sig].n : '';
+    var articulo = m[2] && m[2] !== 'del' && m[2] !== 'al' || /^(dia|el)$/.test(antes) || (m[2] === 'al' && /^(hasta|aqui)$/.test(antes));
+    if (dia >= 1 && dia <= 31 && (m[8] || articulo) && !/^(dolar|bolivar|bs|cuota|por|usd|y|con|mil)/.test(sigue) && !/^(por ciento)/.test(sigue)) return da('F' + dia + (m[8] ? '-' + (VOZ_MESES.indexOf(m[8]) + 1) + (m[11] ? '-' + m[11] : '') : ''));
+  }
+  if (!/^(al|por|cada|que)$/.test(antes) && r('(semana|quincena|mes|ano)( actual| en curso| corriente| completo| completa| entero| entera)?')) return da(VOZ_UNIDAD[m[1]]);
+  if (/^(en|del|de|ano)$/.test(antes) && r('(20\\d\\d)') && !/^(dolar|bolivar|bs)/.test(t[i + 1] ? t[i + 1].n : '')) return da('Y' + m[1]);
+  return null;
+}
 
 function vozPalabrasConocidas(nombres) {
   var s = new Set();
@@ -7290,15 +7384,16 @@ function vozLeerNumero(t, i, conocidas) {
   function nor(j) { return t[j] ? t[j].n : null; }
   var cruda = nor(i);
   if (/\d/.test(cruda)) {
-    var limpia = cruda.replace(/^us/, '').replace(/^\$/, '').replace(/^bs/, '').replace(/usd$/, '').replace(/\$$/, '');
-    var cent = /^[\d.,]*$/.test(limpia) ? leerNumero(limpia) : null;
-    return { cent: cent, sig: i + 1, entero: cent != null && cent % 100 === 0 ? cent / 100 : null };
+    var limpia = cruda.replace(/^us/, '').replace(/^\$/, '').replace(/^bs\.?/, '').replace(/usd$/, '').replace(/bs$/, '').replace(/\$$/, '');
+    var cent = /^[\d.,]*$/.test(limpia) ? leerNumero(limpia) : null, k = i + 1;
+    if (nor(k) === 'mil' && cent != null) { cent *= 1000; k++; }
+    return { cent: cent, sig: k, entero: cent != null && cent % 100 === 0 ? cent / 100 : null };
   }
   function esNumero(j) {
     var n = nor(j);
     if (n == null || !(VOZ_NUMEROS.hasOwnProperty(n) || n === 'mil')) return false;
     // «un» y los apellidos que son números («Dos Santos») solo cuentan con su unidad detrás
-    if (n !== 'un' && !conocidas.has(n)) return true;
+    if (n !== 'un' && n !== 'una' && n !== 'uno' && !conocidas.has(n)) return true;
     var d = nor(j + 1);
     return d != null && (VOZ_DOLARES.has(d) || VOZ_BOLIVARES.has(d) || d.indexOf('cuota') === 0 || d === 'mil');
   }
@@ -7314,49 +7409,107 @@ function vozLeerNumero(t, i, conocidas) {
   total += grupo;
   return { cent: total * 100, sig: j, entero: total };
 }
+
+/* Órdenes que abren una pantalla: [destino, palabras]. Gana la primera. */
+var VOZ_DESTINOS = [
+  ['RESPALDO', 'respald|copia de seguridad|(guarda|salva|recupera|restaura)(r|me|lo)? (mis |los |todos los |una copia de )*(datos|respaldo|informacion)|copia de (mis|los) datos'],
+  ['EXPORTAR', 'export|excel|pdf|hoja de calculo'],
+  ['SEGURIDAD', 'seguridad|clave|contrasena| pin |huella|patron|bloque'],
+  ['MENSAJES', 'plantilla|(cambi|edit|modific|corrig|corregir|abr|ver|pantalla|configur|personaliz).*mensajes? |mensajes (de whatsapp|predeterminad|guardad)|(seccion|parte|pestana) de (los )?mensajes'],
+  ['ALERTAS', 'alerta|(llevame|ir|ve|entra) (a |en )?(los |mis )?(avisos|recordatorios) |notificacion|campana|(hora|configur|ajust|activ|cambi|abr|pantalla|prend|desactiv|ver|muestra).*(avisos?|recordatorios?) '],
+  ['TASAS', '(actualiz|refresc|abr|cambi|pon|busca|baja|descarg|pantalla|ve a|entra|llevame|donde).*(tasas?|dolar|bcv|precio del dolar) '],
+  ['REPORTES', 'reportes?|informes|estadistica|grafic'],
+  ['AJUSTES', 'ajuste|configura|opciones'],
+  ['DEUDORES', '(pantalla|seccion|pestana|parte|abr\\S*|ve|vamos|llevame|entra|ir|anda|vete) (a |de |en )*(la |las |el |los |mis |donde estan )*(lista de |listado de |pantalla de |parte de )*(mis |los )*(deudores|clientes)'],
+  ['HOY', 'inicio|principal|(^| )(pantalla de|ve a|vuelve a|vete a|anda a|regresa a|llevame a|abre|ir a) (la |el )?(pantalla de |pestana de |pantalla |pestana )?(· |$)']
+];
+var VOZ_RE = {
+  pregunta: ' (quien|quienes|cuanto|cuanta|cuantos|cuantas|cuando|cual|cuales)( |$)| como (me |le |se |nos )?(esta|estan|va|van|anda|es|son|paga|pagan|sigue|vamos|voy|clasifica|porta|comporta|fue|ha|quedo|hago|puedo|funciona)( |$)|^ (y )?como @|(^| )(en |a |por |de )?donde (esta|vive|queda|es|lo|la|puedo|consigo|encuentro|se queda|anda|reside|trabaja)|^ (y )?(a |en |de |para |por |hasta |desde )?que (dia|fecha|hay|tanto|cantidad|cuota|cuotas|pago|pagos|mes|plan|tal|datos|dato|tan|numero|puedes|puedo|haces|sabes|me|le|monto|clase|tipo|tiene|debe|deuda|paso|cobros|barrio|porcentaje|plata|gente|clientes|personas|tasa|vence|toca|informacion|plazo|telefono|direccion|cedula|interes|ganancia|prestamos|tengo|saldo|mas|otra) |(saber|sabes|dime|di|dime si|averigua|averiguame|confirma|confirmame|verifica|verificame|revisa|revisame|chequea|chequeame|mira|digame|recuerdame|acuerdo) (a ver )?si | ultimos? (pago|abono) ',
+  pide: ' (dime|digame|di|dame|deme|muestra|muestrame|mostrar|ensename|busca|buscame|buscar|consulta|consultar|revisa|revisar|chequea|verifica|ver|saber|cuentame|hablame|informame|lista|listame|sacame|calcula|calculame|explicame|recuerdame|informacion|resumen|detalle|detalles) ',
+  pasado: ' (pagoo|solto|soltaron|soltado|bajo de la mula|cuadro|pagaron|pagado|pagada|pagados|pagadas|pague|abono|abonaron|abonado|cancelo|cancelaron|cancelado|cancelada|deposito|depositaron|depositado|transfirio|transfirieron|transferido|dio|dieron|dado|entrego|entregaron|entregado|cobre|cobrado|cobrados|cobramos|recibi|recibido|recibimos|recogi|recogido|recaude|recaudado|entro|entraron|entrado|cayo|cayeron|caido|ingreso|ingresos|ingresaron|ingresado|hice|hicimos|hecho|junte|reuni|reunido|llego|llegaron|llegado|trajo|trajeron) ',
+  pagoVerbo: ' (pagoo|cuadro|bajo de la mula|pagaron|abonaron|hicieron|pasaron|depositaron|transfirieron|cancelaron|dieron|recibi|cobre|abono|cancelo|dio|transfirio|deposito|entrego|trajo|solto|completo|mando|paso|hizo|pagado|abonado|cancelado|depositado|transferido|entregado|dado) ',
+  anota: ' (abonale|abonarle|ponle el pago|anota|anotame|anotar|anotale|anotalo|registra|registrar|registrame|registrale|registralo|apunta|apuntame|apuntar|apuntale|agrega|agregame|agregar|agregale|anade|anadele|mete|metele|pon|ponle|ponme|poner|coloca|colocale|carga|cargale|cargar|guarda|guardame|guardar|marca|marcale|marcar|descuenta|descuentale|rebajale|restale|asienta|recibi|carg\\S*|anot\\S*|apunt\\S*|registr\\S*|metel\\S*|agreg\\S*) ',
+  futuro: ' (paga|pagan|pagar|pagara|pagaran|pagaria|pagarme|pagarle|pague|paguen|cancela|cancelan|cancelar|cancelara|cancelaran|cancelarme|cancele|cancelen|abona|abonan|abonar|abonarme|deposita|depositan|depositar|depositarme|dar|darme|da|dan|cobro|cobros|cobrar|cobrarle|cobrarles|cobranza|cobranzas|cobrare|recibo|recibir|recibire|entra|entran|entrar|entrara|entraran|cae|caen|caer|caera|llega|llegan|llegar|llegara|viene|vienen|toca|tocan|tocaba|tocaban|corresponde|vence|vencen|vencer|venceran|vencimiento|vencimientos|vencian|vencia|cuota|cuotas|agenda|ingresa|ingresan|ingresar|entrarme|entrarnos|caerme|llegarme|recibir\\S*|cobrar\\S*) ',
+  deber: ' (endeudad\\S*|debe|deba|deban|debido|deben|deber|debera|deberan|debia|debian|debiendo|adeuda|adeudan|deuda|deudas|deudor|deudora|deudores|deudoras|saldo|pendiente|pendientes|fiado|fiados|culebras?) ',
+  atraso: ' (incumpliendo|pelando|atras\\S*|retras\\S*|mora|moros\\S*|vencid[oa]s?|pegad[oa]s?|colgad[oa]s?|guind\\S*|incumpl\\S*|malapagas?|impuntual\\S*|impagos?) | mala paga| malos? pagador| (haciendo|hace|hacen) (el|la|los) loc[oa]s? | (van|va|anda|andan|esta|estan) (tarde|mal) | qued(ando|a|an|ado) mal | (se )?(le |les )?(paso|pasaron|pasado|vencio|vencieron) (de )?(la |su |alguna |una |ya )?(fecha|cuota|plazo|lapso|dia) ',
+  cobrarle: ' (cobrale|cobrales|escribele|escribeles|escribirle|escribe|mandale|mandales|mandarle|manda|enviale|enviales|enviarle|envia|recuerdale|recuerdales|recordarle|recuerda|recordar|avisale|avisales|avisarle|avisa|notificale|notifica|contacta|contactar|aprieta|apura|reclamale|reclama|hablale|pidele|exigele|dile|decirle|digale|recuerdes|recuerden|avises|escribas|mandes|envies|cobres|redacta|redactale|preparale|prepara|remite|remitele|remitir|mandaselo|enviaselo|pasaselo|apurale|reciba|insistele|insiste|compartele|comparte|pasale|reenviale|hazle llegar|hacerle llegar|cobra|cobrarle|cobrarles|mandar|enviar|avisar|escribir) | (un|el|otro) (mensaje|mensajito|recordatorio|aviso|cobro) .*@|^ (mensaje|mensajito|recordatorio|aviso) .*@| @ .*(mensaje|aviso|recordatorio) | (hazle|haz|hacerle|hacer|pasale|ponle) (el |un )?(cobro|recordatorio) | por (whatsapp|wasap|guasap) ',
+  estado: ' (estado|estados) (de|del) (su )?(cuenta|cuentas) | (su|el|un|las|sus|los|la) (saldo|balance|cuenta|cuentas|resumen|deuda completa|detalle|detalles|relacion|movimientos|corte) | como (va|esta|anda) (su|la) (cuenta|deuda) ',
+  gestion: ' (anula|anular|anulame|borra|borrar|borrame|elimina|eliminar|eliminame|quita|quitar|quitale|corrige|corregir|corrigele|edita|editar|editale|modifica|modificar|modificale|cambia|cambiar|cambiale|mueve|mover|muevele|corre|correr|correle|reprograma|reprogramar|pospon|posponer|posponle|aplaza|aplazar|deshaz|deshacer|revierte|reactiva|reactivar|actualiza|actualizar|actualizale|equivoque|equivocado|equivoqu\\S*|quital\\S*|borral\\S*|eliminal\\S*|anulal\\S*|reversa|reversar|reversale|aplaz\\S*|posp\\S*|posponl\\S*|rueda|rodar|ruedale|ruedame|rodale|prorroga|perdona|perdonale|perdonar|condona|adelanta|atrasale|muevel\\S*|corrig\\S*|corregir\\S*|cambial\\S*|editar\\S*|modificar\\S*|borrar\\S*|eliminar\\S*|anular\\S*|extiende|extiendele|alargale) | (pasa|pasale|pasame|cambia) (la |el |su )(cuota|pago|cobro|fecha|vencimiento) .*· | (mas plazo|mas tiempo) | (suprime|suprimir|arregla|arreglar|arreglale|sacalo) | (saca|quita|borra) .*@ .*(deudores|lista|clientes|app) | (ponle|cambiarle|cambiale|cambiar|ponerle) .*(numero|telefono|direccion|nombre|cedula) | (cancela|cancelar) (el registro|lo que) | se perdio marc\\S* | (da|dar|dalo|dala|dale|pon|ponlo|marca|marcar|marcalo|pasa|pasalo|declara) .*(perdid[oa]|incobrable) | (incobrable|cancela el (pago|abono)|cancelar el (pago|abono)|cancela la cuota) ',
+  nuevo: ' (incluye|incluir|incluyeme|dale entrada|agrega|agregar|agregame|anade|anadir|crea|crear|creame|registra|registrar|registrame|mete|meter|anota|anotar|anotame|ingresa|ingresar|inscribe|guarda|guardar|pon|poner|abre|abrir|carga|hay|tengo|quiero|necesito) .*(deudor|deudora|cliente|clienta|persona|muchacho|contacto|prestatario|nuevo|nueva) | (nuev[oa]|otr[oa]) (deudor|deudora|cliente|clienta|persona|prestatario|prestataria) ',
+  prestar: ' (fiale|fiarle|presta|prestale|prestarle|prestar|prestarles|prestame) | (haz|hazle|hacer|hacerle|crea|crear|creale|agrega|agregar|agregale|registra|registrar|registrale|anota|anotar|anotale|dale|dar|darle|nuevo|otro|abre|abrele|pon|ponle|mete|metele|carga|cargale|monta|montale) .*(prestamo|credito) | (le|les) (preste|fie|acabo de prestar) | (pidio|di|pide|solte|entregue|quiere|necesita) .*(prestad[oa]|prestamo) | como prestamo ',
+  abrir: ' (metete|abre|abrir|abreme|abrime|ve|vete|vamos|ir|llevame|lleva|entra|entrar|muestra|muestrame|ensename|pasa|regresa|vuelve|volver|anda|actualiza|actualizame|actualizar|refresca|haz|hazme|hacer|saca|sacame|sacar|crea|genera|generame|guarda|guardar|guardame|exporta|exportar|exportame|respalda|respaldame|respaldar|descarga|descargar|descargame|cambia|cambiar|cambiame|configura|configurar|pon|poner|ponle|ponme|activa|activar|desactiva|desactivar|quita|quitar|edita|editar|modifica|modificar|recupera|recuperar|restaura|restaurar|ver|pantalla|busca|baja|necesito|quiero|prende|apaga|corrige|dame|personaliza|ajusta|ajustar|bloquea|bloquear) ',
+  callar: ' (callate|callese|(para|deja) de (leer|hablar|decir)|ya no (leas|hables)|calla|callar|silencio|silencia|silenciate|chito|shh) | (apaga|quita|baja|corta|desactiva|para)(r|me)? (la |el |esa |tu )*(voz|sonido|volumen|audio) | (no|deja de|para de|deje de) (me |sigas )?(hables|hablar|hablando) ',
+  tasa: ' (tasa|tasas|bcv|euro|euros|paralelo|cotizacion|cotiza|banco central) ',
+  gente: ' (quien|quienes|alguien|cuales|cuantos|cuantas|nombre|nombres|lista|listado|listame|personas|persona|gente|clientes|cliente|deudores|deudor|los que|las que|enumera|nombrame|nombra) '
+};
+Object.keys(VOZ_RE).forEach(function (k) { VOZ_RE[k] = new RegExp(VOZ_RE[k]); });
+var VOZ_SE_TOCA = 'Eso todavía no lo hago por voz', VOZ_SIN_NOMBRE = 'No oí de quién hablas';
+
+function vozMayuscula(p) { return /^[A-ZÁÉÍÓÚÑ]/.test(p); }
 function interpretarVoz(texto, conocidas) {
-  var t = String(texto || '').split(/\s+/)
+  var crudo = String(texto || ''), t = crudo.split(/\s+/)
     .map(function (p) { return p.replace(/^[¿?¡!.,;:«»"()]+|[¿?¡!.,;:«»"()]+$/g, ''); })
     .filter(Boolean).map(function (p) { return { oida: p, n: normalizar(p) }; });
+  t.forEach(function (p, i) { if (p.n === 'pago' && (/ó/i.test(p.oida) || (i && /^(me|ya|nos|que|si|quien|no)$/.test(t[i - 1].n) && !/^(movil)$/.test(t[i + 1] ? t[i + 1].n : '')))) p.n = 'pagoo'; });
+  t.forEach(function (p, i) {
+    if (/^cobró$/i.test(p.oida)) p.n = 'cobrado';
+    if (/^(reales|billetes|cobres|verdes|lucas|churupos|bolitas)$/.test(p.n) && i && /^cuant/.test(t[i - 1].n)) { p.n = 'plata'; t[i - 1].n = 'cuanto'; }
+  });
   function orden(tipo, extra) {
-    return Object.assign({ tipo: tipo, nombre: [], montoCent: null, cuotas: null, metodo: null, referencia: null, motivo: null }, extra);
+    return Object.assign({ tipo: tipo, nombre: [], foco: null, periodo: null, montoCent: null, enBs: false, enEuros: false, cuotas: null, metodo: null, referencia: null, destino: null, extremo: null, antes: false, motivo: null }, extra);
   }
   function no(motivo) { return orden('NO', { motivo: motivo || null }); }
   if (!t.length) return no();
-  var resto = [], monto = null, dudoso = false, enBs = false, cuotas = null, referencia = null, metodo = null;
-  var efectivo = false, dolaresDichos = false, bolivaresDichos = false, i = 0;
+  var sonidos = new Set(); conocidas.forEach(function (c) { sonidos.add(vozSonido(c)); });
+  var resto = [], monto = null, dudoso = false, enBs = false, cuotas = null, referencia = null, metodo = null, enEuros = false;
+  var efectivo = false, dolaresDichos = false, bolivaresDichos = false, i = 0, p = null, dosPeriodos = false;
   function nor(j) { return t[j] ? t[j].n : null; }
   while (i < t.length) {
     var n = nor(i);
     if (n === 'referencia' || n === 'ref') {
       i++;
-      while (['numero', 'es', 'la', 'el'].indexOf(nor(i)) >= 0) i++;
+      while (['numero', 'es', 'la', 'el', 'terminada', 'termina', 'en'].indexOf(nor(i)) >= 0) i++;
       var cifras = '';
       while (i < t.length && /^\d+$/.test(nor(i))) cifras += t[i++].n;
       if (cifras) referencia = cifras;
       continue;
     }
-    if (n === 'pago' && nor(i + 1) === 'movil') { metodo = 'PAGO_MOVIL'; i += 2; continue; }
+    if (/^pagoo?$/.test(n) && nor(i + 1) === 'movil') { metodo = 'PAGO_MOVIL'; resto.push({ oida: 'pago', n: 'pagomovil' }); i += 2; continue; }
     // «cuota 3» es cuál cuota, no cuánto dinero
     if (n === 'cuota' && /^\d+$/.test(nor(i + 1) || '')) { resto.push(t[i]); i += 2; continue; }
+    var per = vozLeerPeriodo(t, i, conocidas);
+    if (per) {
+      if (per.p && p && per.p !== p) {
+        var y = /^ANO_(PROXIM|PASAD)O$/;
+        if (p === 'HOY' && /^[DF]/.test(per.p)) per.p = p;
+        else if (p === 'HOY' && /^(RESTO|H|\+)/.test(per.p)) p = null;
+        else if (y.test(p) && /^M\d+$/.test(per.p)) per.p += p === 'ANO_PASADO' ? '-A' : '-P';
+        else if (y.test(per.p) && /^M\d+$/.test(p)) per.p = p + (per.p === 'ANO_PASADO' ? '-A' : '-P');
+        else dosPeriodos = true;
+      }
+      if (per.p && !dosPeriodos) p = per.p;
+      resto.push({ oida: '', n: '·' }); i = per.sig; continue;
+    }
     var num = vozLeerNumero(t, i, conocidas);
     if (num) {
       var antes = nor(i - 1), j = num.sig, despues = nor(j);
-      if (despues === 'cuota' || despues === 'cuotas') {
+      if (/^(cuota|cuotas|giro|giros|letra|letras)$/.test(despues)) {
         if (num.entero == null || cuotas != null) dudoso = true;
-        cuotas = num.entero; resto.push(t[j]); i = j + 1; continue;
+        cuotas = num.entero; resto.push({ oida: t[j].oida, n: 'cuotas' }); i = j + 1; continue;
       }
       var cent = num.cent;
       if (VOZ_DOLARES.has(despues)) { dolaresDichos = true; j++; }
-      else if (VOZ_BOLIVARES.has(despues) || VOZ_BOLIVARES.has(antes) || n.indexOf('bs') === 0) {
+      else if (VOZ_BOLIVARES.has(despues) || VOZ_BOLIVARES.has(antes) || n.indexOf('bs') >= 0) {
         enBs = true; if (VOZ_BOLIVARES.has(despues)) j++;
-      }
+      } else if (/^euros?$/.test(despues)) { enEuros = true; resto.push(t[j]); j++; }
+      else if (/^(clientes?|deudores|personas|prestamos?|pagos|dias|meses|semanas|veces|por)$/.test(despues) && !(despues === 'por' && nor(j + 1) !== 'ciento')) { i = j; continue; }
       if (n.indexOf('$') >= 0) dolaresDichos = true;
       if (nor(j) === 'con' && j + 1 < t.length) {
         var dec = vozLeerNumero(t, j + 1, conocidas);
         if (dec) {
           cent = cent != null && cent % 100 === 0 && dec.entero >= 1 && dec.entero <= 99 ? cent + dec.entero : null;
-          j = dec.sig;
+          j = dec.sig; if (/^(centavos|centimos)$/.test(nor(j))) j++;
+          if (VOZ_DOLARES.has(nor(j))) { dolaresDichos = true; j++; }
         }
       } else if (nor(j) === 'y' && (nor(j + 1) === 'medio' || nor(j + 1) === 'media')) {
         cent = cent == null ? null : cent + 50; j += 2;
@@ -7364,54 +7517,208 @@ function interpretarVoz(texto, conocidas) {
       if (cent == null || cent <= 0 || monto != null) dudoso = true;
       monto = cent; i = j; continue;
     }
-    if (VOZ_DOLARES.has(n) || n === 'divisas') dolaresDichos = true;
-    else if (VOZ_BOLIVARES.has(n)) bolivaresDichos = true;
+    if (VOZ_DOLARES.has(n) || n === 'divisas' || n === 'divisa') { dolaresDichos = true; resto.push({ oida: '', n: 'dolares' }); }
+    else if (VOZ_BOLIVARES.has(n)) { bolivaresDichos = true; resto.push({ oida: '', n: 'bolivares' }); }
     else if (VOZ_ZELLE.has(n)) metodo = 'ZELLE';
-    else if (VOZ_BINANCE.has(n)) metodo = 'BINANCE';
+    else if (VOZ_BINANCE.has(n)) { metodo = 'BINANCE'; resto.push({ oida: '', n: 'binance' }); }
     else if (n === 'pagomovil') metodo = 'PAGO_MOVIL';
-    else if (n === 'transferencia') metodo = 'TRANSFERENCIA_BS';
+    else if (n === 'transferencia' || n === 'transferencias') { metodo = 'TRANSFERENCIA_BS'; resto.push(t[i]); }
     else if (n === 'efectivo') efectivo = true;
     else resto.push(t[i]);
     i++;
   }
-  if (!metodo && efectivo) metodo = bolivaresDichos ? 'EFECTIVO_BS' : dolaresDichos ? 'EFECTIVO_USD' : null;
-
-  var dichas = resto.map(function (p) { return p.n; });
-  function hay(p) { return dichas.indexOf(p) >= 0; }
-  function dijo(lista) { return dichas.some(function (p) { return lista.has(p); }); }
-  function empieza(p) { return dichas.some(function (d) { return d.indexOf(p) === 0; }); }
-  var nombre = resto.filter(function (p) { return !VOZ_SOBRAN.has(p.n) && !VOZ_PARTICULAS.has(p.n); }).map(function (p) { return p.oida; });
-  var hoy = hay('hoy'), quien = hay('quien') || hay('quienes'), cuanto = empieza('cuant');
-  var pregunta = quien || cuanto || hay('cuando') || hay('cual') || hay('como') || t[0].n === 'que';
+  if (!metodo && efectivo) metodo = bolivaresDichos || enBs ? 'EFECTIVO_BS' : dolaresDichos ? 'EFECTIVO_USD' : null;
   var hayMonto = monto != null || dudoso || enBs;
+  if (dosPeriodos) return no('Dime una sola fecha');
 
-  if (dichas.some(function (p) { return VOZ_NO_SE_HACE.has(p) && !conocidas.has(p); })) return no();
-  if (hay('no')) return quien && !nombre.length && empieza('pag') ? orden('ATRASADOS') : no();
-  if (!pregunta && dijo(VOZ_COBRARLE) && !dijo(VOZ_YA_PAGO)) {
-    if (hayMonto || hay('estado')) return no();
-    if (nombre.length) return orden('COBRAR', { nombre: nombre });
-    if (!hoy) return no('No oí de quién hablas');
+  // --- de quién habla
+  function conocido(x) { return !!x.oida && !VOZ_PARTICULAS.has(x.n) && (conocidas.has(x.n) || (!VOZ_VOCABULARIO.has(x.n) && x.n.length > 2 && sonidos.has(vozSonido(x.n)))); }
+  function raro(x) { return !!x.oida && !VOZ_VOCABULARIO.has(x.n) && !VOZ_PARTICULAS.has(x.n) && !/mente$/.test(x.n) && x.n.length > 2; }
+  var ini = -1, fin = -1, k;
+  for (k = 0; k < resto.length; k++) if (conocido(resto[k])) { if (ini < 0) ini = k; if (fin < 0 || k - fin <= 3) fin = k; }
+  var deudor = ini >= 0, nombre = [];
+  if (deudor) {
+    // Un apellido que no conozco, pegado al nombre, también cuenta: así no se confunde a una persona con otra
+    var mayusculas = resto.slice(1).some(function (x) { return vozMayuscula(x.oida); }), sabidas = resto.slice(ini, fin + 1).filter(conocido).length;
+    while (ini > 0 && raro(resto[ini - 1]) && vozMayuscula(resto[ini - 1].oida)) ini--;
+    while (fin + 1 < resto.length && raro(resto[fin + 1]) && (vozMayuscula(resto[fin + 1].oida) || (!mayusculas && sabidas < 2))) fin++;
+    if (resto.slice(ini, fin).some(function (x) { return x.n === 'y'; })) return no('Dime una sola persona');
+    nombre = resto.slice(ini, fin + 1).filter(function (x) { return conocido(x) || raro(x); }).map(function (x) { return x.oida; });
+    var otros = resto.slice(fin + 1).filter(conocido);
+    if (otros.length) return no('Dime una sola persona');
   }
-  if (!pregunta && (dijo(VOZ_YA_PAGO) || (hay('pagaron') && hayMonto))) {
-    if (enBs) return no('Dime el monto en dólares');
+  var f = ' ' + resto.map(function (x, q) { return deudor && q >= ini && q <= fin ? (q === ini ? '@' : '') : x.n; }).filter(Boolean).join(' ') + ' ';
+  function hay(re) { return re.test(f); }
+  if (!deudor) {
+    // Alguien que no está en la lista: «cuánto me debe Rigoberto»
+    var ds = / (debe|debia|paga|pagar|pagoo|pagado|abono|cancelo|dio|deposito|transfirio|a|de|con|para|senor|senora|don|dona|cobrale|cobrarle|escribele|prestale|preste|tiene|esta|va|ficha|telefono|cedula|direccion|sobre) $/;
+    var general = / (quien|quienes|alguien|cuantos|cuantas|los que|la gente) /.test(f);
+    for (k = 0; k < resto.length && ini < 0; k++) {
+      if (!raro(resto[k])) continue;
+      var previo = ' ' + resto.slice(0, k).map(function (x) { return x.n; }).join(' ').replace(/ (el|la|al|del|senor|senora|don|dona)$/, function (x) { return / (al)$/.test(x) ? ' a' : / (del)$/.test(x) ? ' de' : / (el|la)$/.test(x) ? '' : x; }) + ' ';
+      var mayus = k > 0 && vozMayuscula(resto[k].oida);
+      if ((!general && ds.test(previo)) || mayus || (k === 0 && resto.length > 1 && / (me|le|ya|debe|paga|pagoo) /.test(' ' + resto.slice(1, 3).map(function (x) { return x.n; }).join(' ') + ' '))) ini = fin = k;
+    }
+    if (ini >= 0) {
+      while (fin + 1 < resto.length && raro(resto[fin + 1])) fin++;
+      nombre = resto.slice(ini, fin + 1).filter(raro).map(function (x) { return x.oida; });
+      f = ' ' + resto.map(function (x, q) { return q >= ini && q <= fin ? (q === ini ? '@' : '') : x.n; }).filter(Boolean).join(' ') + ' ';
+    }
+  }
+  var alguien = nombre.length > 0, g = ' ' + t.map(function (x) { return x.n; }).join(' ') + ' ';
+  f = f.replace(/ acab[ao] de (pagarme|pagar|abonar|abonarme|darme|dar|entregar|entregarme|cancelar|cancelarme|depositar|depositarme|transferir|transferirme|pasarme) /, ' pagoo ');
+  f = f.replace(/ no (se|me acuerdo|recuerdo|entiendo|estoy segur[oa]) /, ' ');
+  var R = VOZ_RE, niega = / no | nunca | ni | tampoco /.test(f);
+  var pregunta = hay(R.pregunta) || /[¿?]/.test(crudo);
+  var hoyOPasado = !p || p === 'HOY';
+  function de(foco, extra) { return orden('DEBE', Object.assign({ nombre: nombre, foco: foco, periodo: p, antes: / (tenia|tocaba|debia|vencia|quedo) /.test(f) }, extra)); }
+  function todos(tipo, extra) { return orden(tipo, Object.assign({ periodo: p }, extra)); }
+
+  // --- órdenes
+  if (hay(R.callar)) return orden('CALLAR');
+  if (hay(/ (llamale|llamar|llamarle|telefonea|marcale al|marca el numero) |^ (\S+ )?llama (a |al |un )/) && !pregunta) return no(alguien ? VOZ_SE_TOCA : null);
+  if (/ (musica|cancion|canciones|chiste|clima|tiempo hace|llover|llueve|juego|partido|noticias|alarma|cronometro|foto|receta|youtube|google|instagram|facebook|television|pelicula|traduce) /.test(g)) return no();
+  var mandaCuenta = hay(R.cobrarle) && hay(R.estado) && !hay(/ cobr\S* (la|el|su) (cuenta|saldo) /);
+  if (alguien && hay(/ (dale|darle|dame|quiero que|quiere|pidio|pide|necesita) .*estado de cuenta /) && !hay(/ dame (el|un) estado/)) mandaCuenta = true;
+  if ((!pregunta || hay(/^ (\S+ )?(mandale|enviale|pasale|compartele) /)) && mandaCuenta) return alguien ? orden('ESTADO', { nombre: nombre }) : no(VOZ_SIN_NOMBRE);
+  if (!pregunta && !alguien && hay(R.abrir)) {
+    for (k = 0; k < VOZ_DESTINOS.length; k++) {
+      if (VOZ_DESTINOS[k][0] === 'HOY' && !((p === 'HOY' && !hay(/ (cobr\S*|pag\S*|deb\S*|toca\S*|venc\S*) /)) || hay(/ (inicio|principal) /))) continue;
+      if (new RegExp(VOZ_DESTINOS[k][1]).test(f) && !(VOZ_DESTINOS[k][0] === 'REPORTES' && p)) return orden('ABRIR', { destino: VOZ_DESTINOS[k][0] });
+    }
+  }
+  if ((!pregunta || hay(/^ (oye |mira |por favor )?(anula|borra|elimina|quita|suprime|corrige|deshaz)\S* /)) && hay(R.gestion) && !hay(/ (cambio|cambiar|cambia) .*(dolares|bolivares) /)) return orden('GESTION', { nombre: nombre });
+  if (!pregunta && !niega && hay(R.prestar) && !(hay(/ (cuota|cuotas|abono) /) && hay(R.anota))) return orden('PRESTAR', { nombre: nombre, montoCent: enBs || dudoso ? null : monto });
+  if (!hay(/ (cuanto|cuantos|cuantas|quien|quienes|cuando) /) && !niega && !hayMonto && !hay(/ (pago|pagos|pagoo|abono|cuota|cuotas) /) && (!deudor || hay(/ nuev[oa] /)) && hay(R.nuevo)) return orden('NUEVO');
+  var sinPagar = niega && hay(/ (pag\S*|abon\S*|cancel\S*|deposit\S*|transf\S*|dado|dio|cumpl\S*|da) /);
+  var registrar = hay(R.anota) && hay(/ (pago|pagoo|abono|cuota|cuotas|pagomovil|transferencia|deposito) /);
+  if (!pregunta && !niega && hay(R.cobrarle) && !hay(/ pagoo /) && !(registrar && !hay(/ (escribele|mandale|recuerdale|avisale|dile) /)) && !hay(/ (el|su|cual es) (whatsapp|wasap|guasap) de /)) {
+    if (alguien && !hay(/ (abonale|abonarle) /)) return orden('COBRAR', { nombre: nombre });
+    if (hay(R.atraso) || hay(/ (todos|todas|los que|cada uno) /)) return orden('ATRASADOS');
+    if (hay(/ (cobrale|escribele|escribirle|mandale|mandarle|enviale|enviarle|recuerdale|recordarle|avisale|avisarle|notificale|reclamale|mensaje|recordatorio) /) && !p) return no(VOZ_SIN_NOMBRE);
+  }
+  // «¿Luis me ha pagado?» pregunta; «Luis me pagó 20» y «Luis me ha pagado 20» avisan de un pago
+  var haPagado = hay(/ (ha|han|haya|he) (ya )?(pagado|abonado|cancelado|depositado|transferido|entregado|dado) /) && !hayMonto && cuotas == null && !metodo && !hay(/ (ya|todo) /);
+  var verbo = !hay(/ se (le|les) (paso|pasaron|vencio|vencieron) /) && (hay(R.pagoVerbo) && !hay(/ (como|en) prestamo | le (di|solte|entregue|deposite) /)) || (metodo && hay(/ (hizo|llego|cayo|entro|mando) /)) || hay(/ (llego|cayo|entro|recibi) (el|un|su) (pago|abono|deposito|dinero) /) || ((hayMonto || metodo) && hay(/ (pago|pagaron|llego|cayo|cayeron|entro|entraron|entrar|caer|recibi|transferencia|abonale) /));
+  var suave = !hayMonto && !metodo && cuotas == null && !registrar && (hay(/ (cumplido|cumplio) /) || (p && !hay(/ (todo|toda|completo|ya) /) && !/^(HOY|AYER|ANTEAYER|D\d-)$/.test(p)) || hay(/ algo /));
+  if (!pregunta && !niega && !suave && !haPagado && !hay(/ (pagos|abonos|ultimo) /) && (registrar || verbo || (hay(R.anota) && (hayMonto || metodo)) || (metodo && hayMonto && alguien)) && (alguien || hayMonto || registrar || metodo) &&
+      !(hay(R.pide) && !hayMonto && !registrar) && !(hay(/ (cobrado|gane|ganado) /) && !hayMonto) && !(p && !hayMonto && !metodo && cuotas == null && !registrar && !/^(HOY|AYER|ANTEAYER|D\d-?|F.*)$/.test(p) && !hay(/ ya .*(cuota|cuotas) | (cuota|cuotas) .*ya /))) {
+    if (hay(/ (tiene que|tenia que|va a|debe|deberia) (pagar|pagarme|dar|darme|abonar|cancelar) /)) return alguien ? de(p ? 'TOCA' : 'CUANDO') : no();
+    if (dudoso || hay(/ o · /)) return no('No entendí bien el monto');
+    if (!alguien) return no(VOZ_SIN_NOMBRE);
+    var cuantas = monto != null ? null : hay(/ (todo|toda|completo|completa|total|totalidad|entera|entero) /) && !hay(/ (cuota completa|cuota entera) /) ? 0 : cuotas != null ? cuotas : hay(/ (cuota|cuotas|giro|letra) /) ? 1 : null;
+    return orden('PAGO', { nombre: nombre, periodo: /^(HOY|SEMANA|QUINCENA|MES)$/.test(p) ? null : p, montoCent: monto, enBs: enBs, cuotas: cuantas, metodo: metodo, referencia: referencia });
+  }
+  // --- cuentas con tasas
+  if (hayMonto && !alguien && !hay(R.deber) && !hay(/ (preste|prestar|pagar|cobrar|cobre) /) && (dolaresDichos || enBs || bolivaresDichos || enEuros)) {
     if (dudoso) return no('No entendí bien el monto');
-    if (!nombre.length) return no('No oí de quién hablas');
-    var cuantas = monto != null ? null : hay('todo') || hay('toda') ? 0 : cuotas != null ? cuotas : hay('cuota') ? 1 : null;
-    return orden('PAGO', { nombre: nombre, montoCent: monto, cuotas: cuantas, metodo: metodo, referencia: referencia });
+    if (monto === 100 && !enBs) return orden('TASA');
+    return orden('CAMBIO', { montoCent: monto, enBs: enBs, enEuros: enEuros });
   }
-  if (hayMonto) return no();
-  if (quien) {
-    if (nombre.length) return no();
-    if (dijo(VOZ_ATRASO)) return orden('ATRASADOS');
-    if (hoy) return orden(dijo(VOZ_COBRADO) ? 'COBRADO_HOY' : 'HOY');
-    return hay('debe') || hay('deben') ? orden('TOTAL') : no();
+  var hablaTasa = hay(R.tasa) || (hay(/ (dolares|binance) /) && (hay(/ (precio|valor|vale|cotiza|cambio|amanecio|cerro|subio|bajo) /) || hay(/ (a )?(como|cuanto|en cuanto) (esta|estan|anda|va|amanecio|es|sale|se cotiza|quedo|tenemos)? ?(hoy )?(· )?(el |los |la )?(precio del )?(dolares|binance) /)));
+  if (hablaTasa && !alguien && !hay(R.deber) && !hay(/ (preste|prestado|gane|ganado|cobre|cobrado|cobrar|pagaron|pagar) /)) return orden('TASA');
+  if (hayMonto && !alguien) return no(hay(R.deber) ? VOZ_SE_TOCA : null);
+  if (hay(/ (ayuda|ayudame|instrucciones|comandos|tutorial) /) && !alguien && f.trim().split(' ').length <= 6) return orden('AYUDA');
+  if (!alguien && hay(/ (que|cuales|como) .*(puedes|puedo|podrias|sabes|haces|funciona|funcionas|sirves|sirve|entiendes|preguntar|preguntarte|pedir|pedirte|decir|decirte|comandos|ordenes) /) && !hay(R.deber) && !hay(R.pasado) && !hay(/ (cobrar|pagar|ganar) /)) return orden('AYUDA');
+
+  // --- una persona
+  if (alguien) {
+    if (hay(/ que (mas )?sabes (de|sobre) /)) return de('DATOS');
+    if (hay(/ en deuda .*o ya no | todavia (me )?debe (o|algo) /)) return de('DEUDA');
+    if (hay(/ (debe|deuda) .* o ya no | debe o ya /)) return de('DEUDA');
+    if (bolivaresDichos && !hay(R.pasado) || hay(/ moneda nacional /)) return de('BOLIVARES', { periodo: p === 'HOY' ? null : p });
+    if (hay(/ (cedula|identidad|identificacion|documento|ci|carnet) /)) return de('CEDULA');
+    if (hay(/ (direccion|domicilio|vive|viven|viviendo|vivienda|ubicacion|ubicado|ubicada|casa|reside|barrio|sector|urbanizacion|localizar|localizo|localiza|puerta) /) || hay(/ donde (queda|esta|es|puedo|lo|la|encuentro|consigo|se|anda|trabaja) /) && !hay(R.atraso)) return de('DIRECCION');
+    if (hay(/ (telefono|telefonico|celular|cel|movil|contacto|whatsapp|wasap|guasap|llamarlo|llamarla|comunicarme|comunico) /) || (hay(/ numero /) && !hay(/ numero de (cuota|cuotas|pagos|prestamos|credito) /) && !hay(/ cuota numero | numero (cuanto|tal) /))) return de('TELEFONO');
+    var tiempo = hay(/ (cuando|que dia|que fecha|que mes|en que mes|hasta cuando|en cuanto tiempo|cuanto tiempo|para cuando|cuanto le falta para|fecha|cuantos meses|cuantas semanas|que tan cerca|cuanto falta para) /);
+    if (tiempo && hay(/ (termin\S*|acab\S*|sale|salir|salga|sald\S*|liquid\S*|finaliz\S*|solvente|libre|complet[aeo]\S*|ultima cuota|ultimo giro|cero|limpi\S+|paz y salvo|totalidad|estar pagando|hasta cuando (esta|estara|sigue|me sigue|me esta) (pagando)|estaria pagando|seguir pagando|cierra|cancelar todo|pagar todo) /) || hay(/ (ultima cuota|ultimo pago le toca|fecha final|sale de (la|esa|su|esta) (deuda|cuenta)|termina de (pagar|pagarme|cancelar)|(en que mes|cuando|que dia) (termina|acaba)|terminar de (pagar|pagarme|cancelar)|hasta cuando (me )?(esta|estara|va a estar|sigue) (pagando)|fin de la deuda|vence por completo) /)) return de('TERMINA');
+    if (hay(/ (cada cuanto|cada cuantos|cada que|cada dias|cada semana|cada mes|cada quincena|cada ·|frecuencia|diario|diariamente|semanales|quincenales|mensuales|semanal|semanalmente|quincenal|quincenalmente|mensual|mensualmente|plan|modalidad|esquema|por semana|por quincena|por mes|al mes|que dias|ritmo|periodicidad) /) && !hay(/ cuanto .* cada (semana|mes|quincena) /)) return de('PLAN');
+    if (hay(/ (gan[oae]|gan(ado|ancia|ancias|ando|ar)|interes|intereses|beneficio|utilidad|provecho|saco|sacando|sacado|saque|deja|dejado|dejando|margen|produc\S*|genera\S*|rinde|renta\S*|porcentaje|lucro|limpio) /) || hay(/ de mas /)) return de('GANANCIA');
+    if (hay(/ (confiable|confiar|confianza|responsable|porta|portado|comporta|comportado|comportamiento|cumplid[oa]|cumplidor\S*|cumple|serio|seria|puntual|calificacion|categoria|clasific\S*|fiar|fiarle|buena paga|mala paga|malapaga|clase|tipo|fama|reputacion|conviene|recomendable|historial de pago|record|bueno|malo|buena|mala|buen|mal|riesgo) /) || hay(/ (paga|pagando|pagado) (bien|mal|a tiempo|puntual|rapido) /) || hay(/ suele pag\S* | (que tal (paga|es|sale)|como (es|me ha salido|ha salido) (pagando|con los pagos|para pagar|@|de)|vale la pena) /)) return de('CATEGORIA', { periodo: null });
+    var ultimo = hay(/ (ultimo|ultima|ultimos) (pago|abono|vez|pagos|cobro|deposito|cuota que (pagoo|me pagoo))( |$)/) || hay(/ (pago|abono) mas reciente /);
+    if (hay(/ (mas de un|cuantos|otro|algun|dos) (prestamo|prestamos|credito|creditos) /) && !hay(R.pasado)) return de('PRESTADO');
+    if (hay(/ (llevo|llevaron) (fiad[oa]|prestad[oa]|dinero|plata) /)) return de('PRESTADO');
+    if (!ultimo && !hay(/ (pagoo|pagado|abonado|pagos) /) && (hay(/ (preste|prestado|prestada|prestados|prestaste|prestamos|prestar|prestarle|fie|fio|capital|creditos|arranco|empezo|comenzo|arrancamos|empezamos|inicial|original) /) || hay(/ (le|les) (solte|entregue|di|deje|coloque) | hice (el|un) (prestamo|credito) | (prestamo|credito) .*(era|fue) /) || hay(/ (fecha|monto|tamano|cuando|cuanto|valor|cuantos|cuantas) .*(prestamo|credito|prestamos) /) && !hay(/ (falta|debe|cuota|cuotas|queda|paga) /))) return de('PRESTADO');
+    if ((hay(R.atraso) || hay(/ (al dia|al corriente|solvente|cuantos dias|dias tiene|dias lleva|dias de|quedad[oa] conmigo|demor\S*|tard(a|ando|ado)|sin (cumplir|pagar|abonar|cancelar)|desde (hace )?cuando no|desde · no|se le (paso|pasaron|vencio|vencieron|ha pasado|ha vencido)|en deuda vieja) /) || (niega && !hay(/ (cuando|cuanto) /)) || (niega && hay(/ (cuanto|cuando) .*no (me )?(paga|abona|cancela|da|deposita) /))) && !ultimo) return de('ATRASO');
+    if (hay(/ mensualidad | semanalidad | a razon de | de a como | cuanto paga cada | de cuanto paga | de cuanto (son|es) (cada|sus|los|las) /)) return de(p ? 'TOCA' : 'CUOTA');
+    if (hay(/ cada (pago|abono|cuota) .*(cuanto) /)) return de('CUOTA');
+    if (hay(/ cuantos (abonos|pagos) (mas|le faltan|faltan|le quedan|quedan) | cuota numero /)) return de('CUOTAS');
+    if (hay(/ (de cuanto|cuanto|cuanta|cual|que|monto|valor|precio|dame) .*(cada|por) (cuota|giro|letra|pago|abono|una) /) || hay(/ cuanto .* cada (semana|mes|quincena) /) || hay(/ (de cuanto|cuanto es|cuanto son|monto de|valor de|cuanto vale|de a cuanto|cuanto sale|cual es el monto|de que monto|de que tamano|que monto) .*(cuota|cuotas|giro|giros|letra|letras|pagos) /) || hay(/ (cuota|cuotas|giros|letras|pagos) .*(de cuanto|cuanto (es|son|vale)|de a cuanto|de que monto) /)) return de(p ? 'TOCA' : 'CUOTA');
+    if (hay(/ (cuantas|cuantos|que) (cuotas|cuota|giros|giro|letras|pagos)( |$)/) && !hay(/ que (cuota|pagos) .*(toca|vence|viene|sigue|hecho|tengo|ha|hizo) /) && !hay(/ cuantos pagos .*(hecho|hizo) /) && !(p && hay(R.pasado)) || hay(/ cuantas (veces mas|mas|(le |me )?(falt\S*|qued\S*|llev\S*|rest\S*|va|van|ha))/) || hay(/ (conteo|cantidad|numero|cuenta) de (las )?cuotas /) || hay(/ (por|en) (cual|que) (cuota|numero|giro|letra|pago) /) || hay(/ cuotas .*(falt\S*|qued\S*|pagad\S*|lleva|pendientes|debe|rest\S*|tiene) /) || hay(/ (falt\S*|qued\S*|lleva|debe) .*cuotas /) || cuotas != null) return de('CUOTAS');
+    var yaPaso = hay(R.pasado) || ultimo || hay(/ (pagos|abonos|recibos|cumplio|cumplido) /);
+    if (hay(/ (ha pagado|pagado|abonado|cancelado|dado) .*(en total|total) | (en total|total) .*(pagado|abonado) /)) return de('PAGADO', { periodo: p || 'TODO' });
+    if (yaPaso && !hay(/ (tiene que|va a|tendria que|le toca|debe|que pagarme) /) || ultimo) return de('PAGADO');
+    if (hay(/ (cuando|que dia|que fecha|para cuando|proxim[oa]|siguiente|vence|vencen|vencimiento|fecha|en cuantos dias|cuanto falta para) /)) return de('CUANDO');
+    if (p && (hay(R.futuro) || hay(R.deber) || pregunta || resto.length <= 4)) return de('TOCA');
+    if (hay(/ (datos|dato|informacion|info|informe|ficha|hoja|expediente|perfil|detalle|detalles|hablame|cuentame|historial|historia|todo|resumen|reporte|informame) /) && !hay(R.deber) || hay(/ (quien es|estado de cuenta) /)) return de('DATOS');
+    if (hay(/ (toca|corresponde) /)) return de('CUANDO');
+    if (hay(/ (cuota|giro|letra) /) && !hay(R.deber)) return de('CUOTA');
+    if (hay(R.deber) || hay(/ (falta|faltan|queda|quedan|quedo|resta|cuanto|cuanta|como|total|monto|paga|pagar|cancelar|cuentas?|va|anda|esta|situacion|cobrar|pagarme|darme|dar|tiene|sigue) /)) return de('DEUDA');
+    if (hay(/ (prestamo|credito) /)) return de('PRESTADO');
+    var suelto = resto.every(function (x, q) { return (q >= ini && q <= fin) || /^(y|a|el|la|de|del|con|senor|senora|sr|sra|don|dona|es|ver|busca|buscame|buscar|abre|abreme|muestra|muestrame|dame|dime|por|favor|que|oye|epa|mira|digo|quiero|para|·)$/.test(x.n); });
+    return suelto && !hayMonto && !p ? orden('NOMBRE', { nombre: nombre }) : no();
   }
-  if (nombre.length) return orden(pregunta || dijo(VOZ_DE_ALGUIEN) || dijo(VOZ_ATRASO) ? 'DEBE' : 'NOMBRE', { nombre: nombre });
-  if (dijo(VOZ_ATRASO)) return orden('ATRASADOS');
-  if (dijo(VOZ_COBRADO)) return orden(hoy ? 'COBRADO_HOY' : 'COBRADO_MES');
-  if (hay('mes') && cuanto && dijo(VOZ_POR_COBRAR)) return orden('COBRADO_MES');
-  if (hoy && dijo(VOZ_POR_COBRAR)) return orden('HOY');
-  if ((cuanto || hay('total') || hay('todos')) && (empieza('deb') || empieza('deud'))) return orden('TOTAL');
+
+  // --- sobre todos
+  if (!p && hay(/ (total|totales|en general|todos los|todas las) /)) p = hay(/ (pagos|abonos|cobrado|cobre|ganado|gane|ganancia|ganancias|interes|intereses|pagaron|pagado|prestado|preste|prestamos) /) && !hay(R.deber) && !hay(/ (falta|cobrar|terminados|activos) /) ? 'TODO' : null;
+  if (hay(/ como (te |lo |la |se )?(uso|usa|utilizo|manejo|utiliza|maneja) /) && !p) return orden('AYUDA');
+  if (hay(/ si (todos|todo el mundo|todas) .*(pag\S*|cancel\S*|dier\S*) /)) return orden('TOTAL');
+  if (hay(/ (buena paga|buenas pagas|buenos pagadores|pagan bien) /)) return orden('AL_DIA');
+  if (hay(/ (recaudo|produjo) /)) return todos(hay(/ produjo /) ? 'GANANCIA' : 'COBRADO');
+  if (hay(/ (cobros|cobro) (realizad|hech)\S* | (llegue|alcance|logre) a (cobrar|recibir) /)) return todos('COBRADO');
+  var quien = hay(R.gente), cuanto = hay(/ (cuanto|cuanta|total|monto|suma|que tanto|a cuanto) /), pas = hay(R.pasado), fut = hay(R.futuro), deb = hay(R.deber);
+  var mas = hay(/ (mas|mayor|maximo|mas grande|mas alta) /) && !hay(/ (mas o menos|quien mas|quienes mas|algo mas|nada mas|mas tarde|mas pronto|mas reciente|mas cercan[oa]) /) || hay(/ quien (es el que )?mas (me )?(debe|adeuda) /), menos = hay(/ (menos|menor|minimo) /) && !hay(/ mas o menos | por lo menos | al menos /);
+  var falta = hay(/ (falta|faltan|faltaba|faltaban|queda|quedan|resta|restan|por cobrar|por pagar|por recibir|por entrar|pendiente|pendientes|tengo que cobrar|sin pagar|sin cobrar) /);
+  if (hay(/ como (estoy|estamos|voy|vamos|va) (con|en) (los|mis) (prestamos|cobros|clientes) /) && !p) return orden('RESUMEN');
+  if (hay(/ como (estoy|estamos|voy|vamos) .*(prestamos) /)) return todos('RESUMEN', { periodo: p === 'TODO' ? null : p });
+  if (/ (tengo|hay|esta|estan|anda|andan) .*(regad\S*|calle|afuera|rodando) | mi cartera /.test(f) && !quien && !pas && !p) return orden('TOTAL');
+  if (hay(/ (perdid[oa]s?|perdi|perdimos|perdio|incobrables?) /) && !hay(/ (gan\S*) /)) return todos('PERDIDOS');
+  if (sinPagar && hay(R.atraso)) return p ? todos('VENCEN') : orden('ATRASADOS');
+  if (niega && (hay(R.atraso) || hay(/ (deben? nada|deben? ya|me debe |me deben |debiendo) /))) return orden(hay(R.atraso) ? 'AL_DIA' : 'TERMINARON');
+  if (niega && hay(/ (al dia|puntual\S*) /)) return orden('ATRASADOS');
+  if (sinPagar && !hay(/ (nunca mas|mas nunca) /)) return p ? todos('VENCEN') : orden('ATRASADOS');
+  if (hay(R.atraso) || hay(/ (fallado|fallaron|fallo|quedado mal|quedo mal|quedaron mal) /)) return orden('ATRASADOS');
+  if (hay(/ (al dia|al corriente|solventes?|puntual|puntuales|cumplid[oa]s?|cumplen|cumpliendo|cumple|pagan bien|paga bien|van bien|va bien|pagando bien|a tiempo) /) && !hay(/ (negocio|todo) /)) return orden('AL_DIA');
+  if (hay(/ (ultimo|ultima|mas reciente) /) && (pas || hay(/ (pago|cobro|abono|vez|paga|deposito) /))) return orden('ULTIMO');
+  if (hay(/ (gano|gana|gane|ganado|ganancia|ganancias|ganando|ganamos|ganar|interes|intereses|beneficio|beneficios|utilidad|utilidades|rentabilidad|provecho|lucro|margen|rendimiento|neto|neta|limpi[oa]|limpiecit[oa]) /) || hay(/ (quedado|entro|entrado) .*(puro|puros) /) || hay(/ (saque|sacado|sacando) .*(limpio|libre|provecho|negocio) /)) return todos('GANANCIA');
+  if (hay(/ (terminaron|terminado|terminados|termino|acabaron|acabado|saldaron|saldado|saldados|saldada|liquidaron|liquidad[oa]s?|completaron|finalizaron|finalizad[oa]s?|cerrad[oa]s?|completo) /) && !hay(/ (mes|ano|semana) (terminado|completo) /) || hay(/ (salieron|salio) de (la|su|sus) (deudas?|cuentas?) | (pagaron|pagoo|pagado|cancelaron|cancelo|cancelado) (ya )?(todo|toda|por completo|completo|la deuda) /)) return todos('TERMINARON');
+  if (hay(/ (prest\S*|credito|creditos|capital|invertido|invertida|inversion|inverti|coloque|colocado|puesto a rodar) /) && !(deb && quien && !hay(/ cuantos prestamos /)) && !hay(/ (cobrar|deben|debe) /)) {
+    if (hay(/ (a quien|a quienes|quien|quienes|gente|personas|clientes) /) && !p && !cuanto) return orden('DEUDORES');
+    return todos('PRESTADO');
+  }
+  var resumen = hay(/ (resumen|resumeme|informame|balance|panorama|informe|informacion|info|reporte|situacion|movimiento|movimientos|estadisticas|numeros|datos|detalles?|negocio|negocios|cuentame|hablame) /) || hay(/ (como|que tal) (me |nos |le )?(va|van|voy|vamos|fue|ha ido|estuvo|estuvimos|quede|quedamos|cerre|cerro|cerramos|esta|estan|estoy|estamos|anda|ando|andamos|sali|salimos|viene|pinta|marcha)( |$)/) || hay(/ que (paso|hubo|hice) /);
+  if (p && resumen && !quien && !deb && !hay(/ (cobr\S*|pag\S*|vence\S*|toca|entr\S*) /)) return todos('RESUMEN');
+  if (deb && hay(/ (quien|quienes) .*(cuanto|cada uno) /) && !p && !pas) return orden('DEUDORES');
+  if (hay(/ quien(es)? (carga|cargan|tiene|tienen|anda con) .*(plata|dinero|dolares|bolivares) /) && !p) return orden('DEUDORES');
+  if (mas && (deb || quien) && !pas) return orden('DEUDORES', { extremo: 'MAS' });
+  if (menos && (deb || quien) && !pas) return orden('DEUDORES', { extremo: 'MENOS' });
+  var pasado = p && /^(AYER|ANTEAYER|\w+_PASAD[AO]|D\d-|FINDE-|=?-\d+|M\d+-A)$/.test(p);
+  var tocaba = hay(/ (tenia|tenian|tocaba|tocaban|debia|debian|vencia|vencian|vencio|vencieron|quedo|quedaron) /);
+  if (pas && !tocaba && !hay(/ (supone|voy a|debo|deberia|deba|deban|falta|faltan|por cobrar|tengo que|tiene que|tienen que|va a|van a|deben|debe) /)) {
+    if (hay(/ (quien|quienes|alguien|cuales|nombres?|lista|listado|personas|gente|clientes|los que|pagos|cuantos|cuantas|de quien|de quienes|a quien|a quienes) /)) return todos('PAGARON');
+    if (p || cuanto || hay(/ (cobr\S*|recib\S*|dinero|plata|ingres\S*|recaud\S*|entr\S*|hice|hecho|caido|cayo|llegado|que) /)) return todos('COBRADO');
+  }
+  if (!p && hay(/ (proxim[oa]|siguiente|primero|primera|mas pronto|mas cerca\S*) /) && (fut || deb || quien || hay(/ (pago|pagos|cobro) /))) return orden('PROXIMO');
+  if (!p && hay(/ (cuando|que dia|que fecha|para cuando) /) && (fut || deb || hay(/ (pago|pagos) /))) return orden('PROXIMO');
+  if (p && hay(/ supone /)) return todos('VENCEN');
+  if (p) {
+    if (pasado && !tocaba && !falta && !deb && (fut || hay(/ (pago|pagos|abono|abonos|cobr\S*|dinero|plata) /))) return todos(hay(/ (pagos|abonos|quien|quienes) /) ? 'PAGARON' : 'COBRADO');
+    if (hay(/ (pagos|abonos) /) && !falta && !fut && !deb) return todos('PAGARON');
+    if (fut || deb || quien || falta || tocaba || hay(/ (pago|pagos|plata|dinero|reales|hay|tengo|lista) /)) return todos(p === 'TODO' ? 'TOTAL' : 'VENCEN', { antes: tocaba });
+    if (resumen) return todos('RESUMEN');
+    return f.replace(/[· ]/g, '').length <= 14 ? todos(pasado ? 'RESUMEN' : 'VENCEN') : no();
+  }
+  if (hay(/ (clientes|personas|gente|contactos|clientas) /) && !deb && !fut && !pas && hay(/ (cuantos|cuantas|cuanta|lista|numero|cantidad|total|tengo|todos|registrad\S*|guardad\S*|muestra|dame|dime) /)) return orden('CLIENTES');
+  if (hay(/ (a quien|a quienes|quien|quienes|quienes|lista|clientes|personas|gente) /) && hay(/ (cobrar|cobrarle|cobrarles|cobro|visitar|buscar|toca|tocan|apurar|escribirle) /) && !hay(/ (falta|faltan|por cobrar|deben|debe) /)) return orden('PENDIENTES');
+  if (hay(/ a quien .*(cobre|cobrar|cobro|cobrarle|cobrarles) /)) return orden('PENDIENTES');
+  if (hay(/ (cobros|cobranza|cobranzas|cobrar|cobro) /) && !cuanto && !hay(/ (por cobrar|falta|tengo en|dinero|plata) /)) return orden('PENDIENTES');
+  if (quien && !hay(/ cuanto /) && (deb || falta || hay(/ (tiene|tienen|cuentas?|pagar|paga|pagan|pagarme|darme) /))) return orden(deb || falta || !hay(/ (paga|pagan|pagar|pagarme|darme) /) ? 'DEUDORES' : 'PENDIENTES');
+  if (hay(/ (negocio|negocios) /) && resumen || !deb && !fut && !falta && resumen && !hay(/ (tu|estas|usted) /)) return orden('RESUMEN');
+  if (hay(/ (calle|afuera|cantidad|conjunto|regad[oa]|rodando|prestad[oa]) /) || (cuanto || falta || hay(/ (saldo|todo lo que|lo que me|dinero|plata) /)) && (deb || falta || fut || hay(/ (tengo|saldo|recibir|todos|dinero|plata|reales) /))) return orden('TOTAL');
+  if (hay(/ (deudas|deudores|deudor|deben) /)) return orden(cuanto || hay(/ (suma|sumame|cantidad|conjunto) /) ? 'TOTAL' : 'DEUDORES');
+  if (hay(/ (pagos|pagaron|abonos) /)) return orden('PAGARON');
+  if (hay(/ (me|nos) (pagaron|cancelaron|depositaron|abonaron|transfirieron) /)) return no(VOZ_SIN_NOMBRE);
+  if (/^ (hola|epa|epale|buenas|buenos dias|buenas tardes|buenas noches|hola buenas|gracias|muchas gracias) $/.test(f)) return orden('AYUDA');
   return no();
 }
 /* Cómo suena una palabra en español: «Gómez» y «Gomes», «Vázquez» y «Basques» suenan igual. */
@@ -7451,29 +7758,380 @@ function vozDinero(cent) {
   var e = Math.floor(cent / 100), r = cent % 100;
   return (e === 1 ? '1 dólar' : e + ' dólares') + (r ? ' con ' + r : '');
 }
+function vozBolivares(cent) {
+  var e = Math.floor(cent / 100), r = cent % 100;
+  return (e === 1 ? '1 bolívar' : e + ' bolívares') + (r ? ' con ' + r : '');
+}
+function vozEnLista(l) { return l.length > 1 ? l.slice(0, -1).join(', ') + ' y ' + l[l.length - 1] : l[0] || ''; }
+function vozSuma(l, f) { return l.reduce(function (s, x) { return s + f(x); }, 0); }
 function vozCuando(f, hablado) {
   var d = diasEntre(f, HOY);
   return d === 1 ? 'venció ayer' : d > 1 ? 'venció hace ' + d + ' días' : d === 0 ? 'vence hoy' : d === -1 ? 'vence mañana' :
-    'vence el ' + (hablado ? fechaLarga(f).toLowerCase() : fechaCorta(f));
+    'vence el ' + (hablado ? vozFecha(f) : fechaCorta(f));
 }
+/* «viernes 2 de enero»; con el año solo si no es el de hoy ni el que viene. */
+function vozFecha(f) {
+  var y = f.getFullYear(), h = HOY.getFullYear();
+  return fechaLarga(f).toLowerCase() + (y === h || (y === h + 1 && diasEntre(HOY, f) < 300) ? '' : ' de ' + y);
+}
+function vozEl(f) { var d = diasEntre(f, HOY); return d === 0 ? 'hoy' : d === 1 ? 'ayer' : d === -1 ? 'mañana' : 'el ' + vozFecha(f); }
 function vozCobrables(c) {
   var ps = prestamosDeCliente(c).slice().sort(function (a, b) { return a.numero - b.numero; });
   var act = ps.filter(function (p) { return esActivoEstado(estadoPrestamoW(p)); });
   return act.length ? act : ps.filter(function (p) { return debePrestamoW(p) > 0; });
 }
+
+/* --- de qué días habla: { a, b, n } con los dos días incluidos y el nombre para decirlo. null = esa fecha no existe. --- */
+function vozRango(p, futuro) {
+  var y = HOY.getFullYear(), m = HOY.getMonth(), d = HOY.getDate(), ds = (HOY.getDay() + 6) % 7, x;
+  function dia(k) { return new Date(y, m, d + k); }
+  function r(a, b, n) { return { a: a, b: b, n: n }; }
+  function mes(yy, mm, n) { return r(new Date(yy, mm, 1), new Date(yy, mm + 1, 0), n); }
+  function quincena(k, n) {
+    var i = y * 24 + m * 2 + (d > 15 ? 1 : 0) + k, qy = Math.floor(i / 24), qm = Math.floor((i % 24) / 2), dos = i % 2;
+    return r(new Date(qy, qm, dos ? 16 : 1), dos ? new Date(qy, qm + 1, 0) : new Date(qy, qm, 15), n);
+  }
+  function suelto(f) { return r(f, f, vozEl(f)); }
+  if (p === 'TODO') return r(new Date(1970, 0, 1), new Date(9999, 11, 31), 'en total');
+  if (p === 'HOY') return r(dia(0), dia(0), 'hoy');
+  if (p === 'AYER') return r(dia(-1), dia(-1), 'ayer');
+  if (p === 'ANTEAYER') return r(dia(-2), dia(-2), 'antier');
+  if (p === 'MANANA') return r(dia(1), dia(1), 'mañana');
+  if (p === 'PASADO_MANANA') return r(dia(2), dia(2), 'pasado mañana');
+  if (p === 'SEMANA') return r(dia(-ds), dia(6 - ds), 'esta semana');
+  if (p === 'SEMANA_PASADA') return r(dia(-ds - 7), dia(-ds - 1), 'la semana pasada');
+  if (p === 'SEMANA_PROXIMA') return r(dia(7 - ds), dia(13 - ds), 'la semana que viene');
+  if (p === 'RESTO_SEMANA') return r(dia(0), dia(6 - ds), 'en lo que queda de la semana');
+  if (p === 'FINDE') return r(dia(Math.max(5 - ds, 0)), dia(6 - ds), 'este fin de semana');
+  if (p === 'FINDE-') return r(dia(-ds - 2), dia(-ds - 1), 'el fin de semana pasado');
+  if (p === 'QUINCENA') return quincena(0, 'esta quincena');
+  if (p === 'QUINCENA_PASADA') return quincena(-1, 'la quincena pasada');
+  if (p === 'QUINCENA_PROXIMA') return quincena(1, 'la quincena que viene');
+  if (p === 'RESTO_QUINCENA') return r(dia(0), quincena(0).b, 'en lo que queda de la quincena');
+  if (p === 'MES') return mes(y, m, 'este mes');
+  if (p === 'MES_PASADO') return mes(y, m - 1, 'el mes pasado');
+  if (p === 'MES_PROXIMO') return mes(y, m + 1, 'el mes que viene');
+  if (p === 'RESTO_MES') return r(dia(0), new Date(y, m + 1, 0), 'en lo que queda del mes');
+  if (p === 'ANO') return r(new Date(y, 0, 1), new Date(y, 11, 31), 'este año');
+  if (p === 'ANO_PASADO') return r(new Date(y - 1, 0, 1), new Date(y - 1, 11, 31), 'el año pasado');
+  if (p === 'ANO_PROXIMO') return r(new Date(y + 1, 0, 1), new Date(y + 1, 11, 31), 'el año que viene');
+  if (p === 'RESTO_ANO') return r(dia(0), new Date(y, 11, 31), 'en lo que queda del año');
+  if ((x = /^Y(\d{4})$/.exec(p))) return r(new Date(+x[1], 0, 1), new Date(+x[1], 11, 31), 'en ' + x[1]);
+  if ((x = /^\+(\d+)$/.exec(p))) return r(dia(0), dia(+x[1]), 'en los próximos ' + vozCuantos(+x[1], 'día', 'días'));
+  if ((x = /^-(\d+)$/.exec(p))) return r(dia(1 - x[1]), dia(0), 'en los últimos ' + vozCuantos(+x[1], 'día', 'días'));
+  if ((x = /^=([+-])(\d+)$/.exec(p))) return suelto(dia(x[1] === '-' ? -x[2] : +x[2]));
+  if (p.charAt(0) === 'H') {
+    var fin = vozRango(p.slice(1), true);
+    return fin && r(dia(0), fin.b, 'de aquí ' + (/^el /.test(fin.n) ? 'al ' + fin.n.slice(3) : 'a ' + fin.n));
+  }
+  if ((x = /^M(\d+)(?:-(\d{4}|A|P))?$/.exec(p))) {
+    var mm = x[1] - 1, yy = x[2] === 'A' ? y - 1 : x[2] === 'P' ? y + 1 : x[2] ? +x[2] : futuro ? (mm >= m ? y : y + 1) : (mm <= m ? y : y - 1);
+    return mes(yy, mm, 'en ' + MESES_L[mm] + (yy === y ? '' : ' de ' + yy));
+  }
+  if ((x = /^D(\d)([+-]?)$/.exec(p))) {
+    var k = x[1] - 1 - ds;
+    if (x[2] === '-') k = k >= 0 ? k - 7 : k; else if (x[2] === '+') k = k <= 0 ? k + 7 : k; else if (futuro) k = k < 0 ? k + 7 : k; else k = k > 0 ? k - 7 : k;
+    return suelto(dia(k));
+  }
+  if ((x = /^F(\d+)(?:-(\d+))?(?:-(\d{4}))?$/.exec(p))) {
+    var n = +x[1], fm = x[2] ? x[2] - 1 : m, fy = x[3] ? +x[3] : y;
+    if (!x[2]) { if (futuro && n < d) fm++; else if (!futuro && n > d) fm--; }
+    else if (!x[3]) { var e = new Date(y, fm, n); if (futuro && diasEntre(e, HOY) > 0) fy++; else if (!futuro && diasEntre(HOY, e) > 0) fy--; }
+    var f = new Date(fy, fm, n);
+    return f.getDate() === n ? suelto(f) : null;
+  }
+  return null;
+}
+function vozDentro(f, r) { f = f instanceof Date ? f : new Date(f); return diasEntre(r.a, f) >= 0 && diasEntre(f, r.b) >= 0; }
+/* «del 22 al 28 dic», para que se vea de qué días se está hablando. */
+function vozDias(r) {
+  if (r.a.getFullYear() < 1980 || diasEntre(r.a, r.b) === 0 || /^en [a-z]+( de \d+)?$/.test(r.n)) return '';
+  return 'Del ' + fechaSinDia(r.a) + ' al ' + fechaSinDia(r.b);
+}
+
+/* --- cómo se arma una respuesta con datos --- */
+function vozDatos(x) {
+  return Object.assign({ que: 'DATOS', titulo: '', sub: '', montoCent: null, c: null, p: null, estado: null, datos: [], filas: [], decir: '' }, x);
+}
+function vozFila(c, p, seg, montoCent, atr) { return { c: c, p: p, seg: seg, montoCent: montoCent, atr: !!atr }; }
+function vozGente(filas) { return filas.map(function (x) { return x.c; }).filter(function (c, i, l) { return l.indexOf(c) === i; }); }
+/* «Luis Torres, 40 dólares; Ana Gómez, 20 dólares; y 3 más»: cada persona una vez, con lo suyo sumado. */
+function vozNombrar(filas) {
+  var g = vozGente(filas), l = g.slice(0, 5).map(function (c) {
+    var m = filas.some(function (x) { return x.c === c && x.montoCent != null; });
+    return vozNombre(c) + (m ? ', ' + vozDinero(vozSuma(filas.filter(function (x) { return x.c === c; }), function (x) { return x.montoCent; })) : '');
+  });
+  return l.join('; ') + (g.length > 5 ? '; y ' + (g.length - 5) + ' más' : '');
+}
+function vozJuntar() { return Array.prototype.filter.call(arguments, Boolean).join(' · '); }
+function vozMayus(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function vozActivos() { return todosLosPrestamosW().filter(function (x) { return esActivoEstado(estadoPrestamoW(x.p)); }); }
+function vozVencidoDe(p) { return vozSuma(p.cuotas, function (q) { return diasEntre(q.fecha, HOY) > 0 ? cuotaSaldo(q, p) : 0; }); }
+function vozPorNombre(a, b) { return ORDEN_ES.compare(vozNombre(a.c), vozNombre(b.c)) || a.c.id - b.c.id || (a.p && b.p ? a.p.numero - b.p.numero : 0); }
+function vozPagosEn(r, c) {
+  return pagos.filter(function (g) { return !g.anulado && (!c || g.clienteId === c.id) && vozDentro(g.fechaHora, r); })
+    .sort(function (a, b) { return b.fechaHora - a.fechaHora || b.id - a.id; });
+}
+function vozTotalPagos(l) { return vozSuma(l, function (g) { return g.montoCent; }); }
+
+/* --- preguntas sobre todos --- */
+/* Lo que debe cada persona en sus préstamos activos, de mayor a menor. */
+function vozDeudores(sentido) {
+  var filas = [];
+  clientes.forEach(function (c) {
+    var act = prestamosDeCliente(c).filter(function (p) { return esActivoEstado(estadoPrestamoW(p)); });
+    if (!act.length) return;
+    var atr = vozSuma(act, vozVencidoDe), dias = atrasoDe(c), prox = act.map(objetivoPrestamoW).sort(function (a, b) { return a.fecha - b.fecha; })[0];
+    filas.push(vozFila(c, act.length === 1 ? act[0] : null, atr ? 'Atrasado ' + vozCuantos(dias, 'día', 'días') + ' · ' + fmtM(atr) + ' vencidos' : vozMayus(vozCuando(prox.fecha, false)), vozSuma(act, debePrestamoW), atr > 0));
+  });
+  return filas.sort(function (a, b) { return (sentido || 1) * (b.montoCent - a.montoCent) || vozPorNombre(a, b); });
+}
+function vozQuienDebe(extremo) {
+  var filas = vozDeudores(extremo === 'MENOS' ? -1 : 1), k = filas.length, m = vozSuma(filas, function (x) { return x.montoCent; });
+  if (!k) return vozDatos({ titulo: 'Nadie te debe ahora', decir: 'Ahora mismo nadie te debe nada.' });
+  if (extremo && k > 1) {
+    var x = filas[0], ig = filas.filter(function (y) { return y.montoCent === x.montoCent; }), que = extremo === 'MAS' ? 'más' : 'menos';
+    var quien = vozEnLista(ig.map(function (y) { return vozNombre(y.c); }));
+    return vozDatos({ titulo: (ig.length > 1 ? 'Los que ' + que + ' te deben: ' : 'Quien ' + que + ' te debe: ') + quien, sub: fmtM(x.montoCent) + (ig.length > 1 ? ' cada uno' : ''), filas: filas,
+      decir: (ig.length > 1 ? 'Los que ' + que + ' te deben son ' : 'Quien ' + que + ' te debe es ') + quien + ': ' + vozDinero(x.montoCent) + (ig.length > 1 ? ' cada uno.' : '.') });
+  }
+  return vozDatos({ titulo: k === 1 ? 'Te debe 1 persona' : 'Te deben ' + k + ' personas', sub: fmtM(m) + ' en total', filas: filas,
+    decir: k === 1 ? 'Solo te debe ' + vozNombre(filas[0].c) + ': ' + vozDinero(m) + '.' : 'Te deben ' + k + ' personas, ' + vozDinero(m) + ' en total: ' + vozNombrar(filas) + '.' });
+}
+function vozTotal() {
+  var filas = vozDeudores(), e = calcularEstadoAhoraW(), gente = vozCuantos(filas.length, 'deudor', 'deudores');
+  if (!filas.length) return vozQuienDebe();
+  return vozDatos({ titulo: 'Te deben en total', montoCent: e.teDeben, sub: vozJuntar(e.teDebenBs != null ? fmtBs(e.teDebenBs) : 'Bs —', gente, e.atrasado ? fmtM(e.atrasado) + ' atrasados' : ''), filas: filas,
+    decir: 'Te deben ' + vozDinero(e.teDeben) + ' en total' + (filas.length === 1 ? ': todo lo debe ' + vozNombre(filas[0].c) + '.' : ', entre ' + gente + ': ' + vozNombrar(filas) + '.') });
+}
+/* Las mismas filas, montos y orden de la pantalla Hoy (B6.7). */
+function vozFilasHoy(atrasados) {
+  return listasDeHoyW()[atrasados ? 'atrasados' : 'hoy'].map(function (it) {
+    var o = objetivoPrestamoW(it.p);
+    return vozFila(it.c, it.p, (atrasados ? 'Atrasado ' + vozCuantos(atrasoPrestamoW(it.p), 'día', 'días') + ' · cuota ' : 'Cuota ') + o.n + ' de ' + it.p.cuotas.length,
+      atrasados ? vozVencidoDe(it.p) : cuotaSaldo(o, it.p), atrasados);
+  });
+}
+function vozAtrasados() {
+  var filas = vozFilasHoy(true), k = vozGente(filas).length, m = vozSuma(filas, function (x) { return x.montoCent; });
+  var tit = k ? 'Tienes ' + vozCuantos(k, 'persona atrasada', 'personas atrasadas') : 'No tienes a nadie atrasado';
+  return vozDatos({ titulo: tit, sub: k ? fmtM(m) + ' en total' : '', filas: filas,
+    decir: k === 1 ? 'Solo ' + vozNombre(filas[0].c) + ' tiene atraso: ' + vozCuantos(atrasoDe(filas[0].c), 'día', 'días') + ', y debe ' + vozDinero(m) + ' de cuotas vencidas.' : k ? tit + ', ' + vozDinero(m) + ' en total: ' + vozNombrar(filas) + '.' : tit + '.' });
+}
+function vozHoy() {
+  var filas = vozFilasHoy(false), atr = vozFilasHoy(true), k = vozGente(filas).length, ka = vozGente(atr).length, m = vozSuma(filas, function (x) { return x.montoCent; });
+  var tit = k ? 'Hoy te ' + (k === 1 ? 'paga' : 'pagan') + ' ' + vozCuantos(k, 'persona', 'personas') : 'Hoy no le toca pagar a nadie';
+  var ya = vozTotalPagos(vozPagosEn(vozRango('HOY'))), mas = ka ? ' Además, tienes ' + vozCuantos(ka, 'persona atrasada', 'personas atrasadas') + '.' : '';
+  return vozDatos({ titulo: tit, sub: vozJuntar(k ? fmtM(m) + ' en total' : '', ya ? 'ya cobraste ' + fmtM(ya) : '', ka ? vozCuantos(ka, 'atrasado', 'atrasados') + ' aparte' : ''), filas: filas,
+    decir: (k ? tit + ', ' + vozDinero(m) + ' en total: ' + vozNombrar(filas) + '.' : tit + '.') + mas });
+}
+/* A quién cobrarle ahora: los atrasados y los de hoy. */
+function vozPendientes() {
+  var a = vozFilasHoy(true), filas = a.concat(vozFilasHoy(false)), k = vozGente(filas).length, m = vozSuma(filas, function (x) { return x.montoCent; });
+  if (!k) { var r = vozProximo(); return Object.assign(r, { titulo: 'Hoy no tienes que cobrarle a nadie', decir: 'Hoy no tienes que cobrarle a nadie. ' + r.decir }); }
+  return vozDatos({ titulo: 'Tienes que cobrarle a ' + vozCuantos(k, 'persona', 'personas'), sub: vozJuntar(fmtM(m) + ' en total', a.length ? vozCuantos(vozGente(a).length, 'atrasado', 'atrasados') : ''), filas: filas,
+    decir: 'Tienes que cobrarle a ' + vozCuantos(k, 'persona', 'personas') + ', ' + vozDinero(m) + ' en total: ' + vozNombrar(filas) + '.' });
+}
+/* Cuotas sin pagar de los préstamos activos que caen en esos días, una fila por préstamo. */
+function vozCuotasEn(r, lista) {
+  var filas = [];
+  (lista || vozActivos()).forEach(function (it) {
+    var qs = it.p.cuotas.filter(function (q) { return cuotaSaldo(q, it.p) > 0 && vozDentro(q.fecha, r); });
+    if (!qs.length) return;
+    var f = vozFila(it.c, it.p, qs.length === 1 ? 'Cuota ' + qs[0].n + ' de ' + it.p.cuotas.length + ' · ' + vozCuando(qs[0].fecha, false) : qs.length + ' cuotas · la primera ' + vozCuando(qs[0].fecha, false),
+      vozSuma(qs, function (q) { return cuotaSaldo(q, it.p); }), diasEntre(qs[0].fecha, HOY) > 0);
+    f.fecha = qs[0].fecha; f.cuotas = qs.length; filas.push(f);
+  });
+  return filas.sort(function (a, b) { return a.fecha - b.fecha || vozPorNombre(a, b); });
+}
+function vozVencen(p, antes) {
+  if (!p) return vozHoy();
+  var r = vozRango(p, !antes), filas = r ? vozCuotasEn(r) : [], otra;
+  // «¿quién quedó debiendo de noviembre?»: si adelante no hay nada, se mira el que ya pasó
+  if (r && !antes && !filas.length && (otra = vozRango(p, false)) && diasEntre(otra.a, r.a) !== 0) { var antes = vozCuotasEn(otra); if (antes.length || vozPagosEn(otra).length) { r = otra; filas = antes; } }
+  if (!r) return vozNoEntendi('Esa fecha no existe');
+  if (p === 'HOY') return vozHoy();
+  var pasado = diasEntre(r.b, HOY) > 0, k = vozGente(filas).length, m = vozSuma(filas, function (x) { return x.montoCent; }), n = r.n;
+  if (!filas.length) {
+    if (pasado) { var c = vozTotalPagos(vozPagosEn(r)); return vozDatos({ titulo: 'Nadie quedó debiendo cuotas de esos días', sub: vozJuntar(vozMayus(n), c ? 'cobraste ' + fmtM(c) : ''), decir: 'Nadie quedó debiendo cuotas ' + vozDeDias(n) + '.' + (c ? ' Cobraste ' + vozDinero(c) + '.' : '') }); }
+    return vozDatos({ titulo: vozMayus(n) + ' no le toca pagar a nadie', sub: vozDias(r), decir: vozMayus(n) + ' no le toca pagar a nadie.' });
+  }
+  // Lo que ya venía atrasado de antes no cae en esos días: se dice aparte para no esconderlo
+  var viejo = 0; if (!pasado) vozActivos().forEach(function (it) { viejo += vozSuma(it.p.cuotas, function (q) { return diasEntre(q.fecha, HOY) > 0 && diasEntre(q.fecha, r.a) > 0 ? cuotaSaldo(q, it.p) : 0; }); });
+  var quien = k === 1 ? vozNombre(filas[0].c) : k + ' personas';
+  return vozDatos({ titulo: vozMayus(n) + (pasado ? (k === 1 ? ' te quedó debiendo ' : ' te quedaron debiendo ') : k === 1 ? ' te tiene que pagar ' : ' te tienen que pagar ') + quien,
+    sub: vozJuntar(fmtM(m) + ' en total', vozDias(r), viejo ? 'aparte, ' + fmtM(viejo) + ' atrasados de antes' : ''), filas: filas,
+    decir: (pasado ? 'De las cuotas ' + vozDeDias(n) + ' te ' + (k === 1 ? 'quedó debiendo ' : 'quedaron debiendo ') : vozMayus(n) + (k === 1 ? ' te tiene que pagar ' : ' te tienen que pagar ')) +
+      (k === 1 ? quien + ': ' + vozDinero(m) + (filas[0].cuotas === 1 && !pasado && diasEntre(r.a, r.b) ? ', ' + vozEl(filas[0].fecha) : '') + '.' : quien + ', ' + vozDinero(m) + ' en total: ' + vozNombrar(filas) + '.') +
+      (viejo ? ' Aparte, tienes ' + vozDinero(viejo) + ' atrasados de antes.' : '') });
+}
+/* «de noviembre», «de la semana pasada», «de ayer». */
+function vozDeDias(n) { return ('de ' + n.replace(/^en /, '')).replace(/^de el /, 'del '); }
+function vozProximo() {
+  var filas = vozCuotasEn({ a: HOY, b: new Date(9999, 11, 31) });
+  if (!filas.length) { var a = vozAtrasados(); return a.filas.length ? Object.assign(a, { decir: 'No hay cuotas por venir. ' + a.decir }) : vozDatos({ titulo: 'No hay pagos por venir', decir: 'No hay ningún pago por venir.' }); }
+  var f = filas[0].fecha; filas = vozCuotasEn({ a: f, b: f });
+  var m = vozSuma(filas, function (x) { return x.montoCent; }), k = vozGente(filas).length;
+  return vozDatos({ titulo: 'El próximo pago es ' + vozEl(f), sub: fmtM(m) + (k > 1 ? ' entre ' + k + ' personas' : ''), filas: filas,
+    decir: 'El próximo pago es ' + vozEl(f) + ': ' + vozNombrar(filas) + '.' });
+}
+function vozAlDia() {
+  var filas = clientes.filter(function (c) { var e = estadoDe(c); return e === 'AL_DIA' || e === 'HOY'; }).map(function (c) {
+    var ps = vozCobrables(c), q = ps.map(objetivoPrestamoW).sort(function (a, b) { return a.fecha - b.fecha; })[0];
+    return vozFila(c, ps.length === 1 ? ps[0] : null, vozMayus(vozCuando(q.fecha, false)), vozSuma(ps, debePrestamoW));
+  }).sort(vozPorNombre), k = filas.length, tit = k ? vozCuantos(k, 'persona va al día', 'personas van al día') : 'Nadie va al día ahora mismo';
+  return vozDatos({ titulo: tit, sub: k ? 'De ' + vozCuantos(vozDeudores().length, 'persona que te debe', 'personas que te deben') : '', filas: filas,
+    decir: k ? tit + ': ' + vozEnLista(filas.slice(0, 5).map(function (x) { return vozNombre(x.c); }).concat(k > 5 ? [(k - 5) + ' más'] : [])) + '.' : tit + '.' });
+}
+function vozPrestamosQue(p, estado, campo) {
+  var r = p && p !== 'TODO' ? vozRango(p, false) : null;
+  return { r: r, l: todosLosPrestamosW().filter(function (x) { return estadoPrestamoW(x.p) === estado && (!r || (x.p[campo] && vozDentro(x.p[campo], r))); })
+    .sort(function (a, b) { return (b.p[campo] || 0) - (a.p[campo] || 0) || vozPorNombre(a, b); }) };
+}
+function vozTerminaron(p) {
+  var x = vozPrestamosQue(p, 'TERMINADO', 'terminadoEn'), filas = x.l.map(function (it) {
+    return vozFila(it.c, it.p, 'Préstamo N.º ' + it.p.numero + (it.p.terminadoEn ? ' · terminó el ' + fechaConAnio(it.p.terminadoEn) : ''), it.p.montoCent);
+  }), g = vozGente(filas), k = g.length, en = x.r ? ' ' + x.r.n : '';
+  var tit = k ? (k === 1 ? '1 persona terminó' : k + ' personas terminaron') + ' de pagar' + en : 'Nadie ha terminado de pagar' + (en || ' todavía');
+  return vozDatos({ titulo: tit, sub: k ? vozCuantos(filas.length, 'préstamo pagado', 'préstamos pagados') : '', filas: filas,
+    decir: k ? tit + ': ' + vozEnLista(g.slice(0, 5).map(vozNombre).concat(k > 5 ? [(k - 5) + ' más'] : [])) + '.' : tit + '.' });
+}
+function vozPerdidos(p) {
+  var x = vozPrestamosQue(p, 'PERDIDO', 'perdidoEn'), filas = x.l.map(function (it) {
+    return vozFila(it.c, it.p, 'Préstamo N.º ' + it.p.numero + ' · perdido el ' + fechaConAnio(new Date(it.p.perdidoEn)), perdidaPrestamoW(it.c, it.p), true);
+  }), m = vozSuma(filas, function (f) { return f.montoCent; }), en = x.r ? ' ' + x.r.n : '';
+  if (!filas.length) return vozDatos({ titulo: 'No tienes préstamos perdidos' + en, decir: 'No tienes préstamos dados por perdidos' + en + '.' });
+  var t = vozCuantos(filas.length, 'préstamo perdido', 'préstamos perdidos');
+  return vozDatos({ titulo: 'Perdiste' + (en || ' en total'), montoCent: m, sub: t, filas: filas, decir: 'Tienes ' + t + en + ', y perdiste ' + vozDinero(m) + ' de lo que prestaste: ' + vozNombrar(filas) + '.' });
+}
+/* Una fila por persona con lo que pagó en esos días. */
+function vozFilasPagos(l) {
+  var filas = [];
+  l.forEach(function (g) {
+    var c = clientes.find(function (x) { return x.id === g.clienteId; }), f = filas.find(function (x) { return x.c === c; });
+    if (!c) return;
+    if (!f) { f = vozFila(c, buscarPrestamoDePagoW(g), '', 0); f.n = 0; f.fecha = g.fechaHora; filas.push(f); }
+    f.montoCent += g.montoCent; f.n++;
+  });
+  filas.forEach(function (f) { f.seg = f.n === 1 ? 'Pagó ' + vozFechaPago(f.fecha) : f.n + ' pagos · el último ' + vozFechaPago(f.fecha); });
+  return filas;
+}
+function vozFechaPago(f) { var d = diasEntre(f, HOY); return d === 0 ? 'hoy' : d === 1 ? 'ayer' : 'el ' + fechaCorta(f); }
+function vozCobrado(p, quienes) {
+  var r = vozRango(p || 'MES', false);
+  if (!r) return vozNoEntendi('Esa fecha no existe');
+  if (diasEntre(HOY, r.a) > 0) return vozVencen(p);
+  var l = vozPagosEn(r), filas = vozFilasPagos(l), m = vozTotalPagos(l), k = filas.length, cant = vozCuantos(l.length, 'pago', 'pagos');
+  if (!l.length) return vozDatos({ titulo: quienes ? 'Nadie te ' + (diasEntre(r.b, HOY) > 0 ? 'pagó ' : 'ha pagado ') + r.n : 'Cobrado ' + r.n, montoCent: quienes ? null : 0, sub: vozJuntar(quienes ? '' : 'Ningún pago', vozDias(r)), decir: (quienes ? 'Nadie te ' + (diasEntre(r.b, HOY) > 0 ? 'pagó' : 'ha pagado') + ' nada ' : diasEntre(r.b, HOY) > 0 ? 'No cobraste nada ' : 'No has cobrado nada ') + r.n + '.' });
+  var de = k === 1 ? vozNombre(filas[0].c) : vozNombrar(filas);
+  if (quienes) return vozDatos({ titulo: vozMayus(r.n) + ' te ' + (k === 1 ? 'pagó 1 persona' : 'pagaron ' + k + ' personas'), sub: vozJuntar(fmtM(m) + ' en total', cant, vozDias(r)), filas: filas,
+    decir: vozMayus(r.n) + ' te ' + (k === 1 ? 'pagó ' + de + ': ' + vozDinero(m) + (l.length > 1 ? ' en ' + cant : '') + '.' : 'pagaron ' + k + ' personas, ' + vozDinero(m) + ' en total: ' + de + '.') });
+  return vozDatos({ titulo: 'Cobrado ' + r.n, montoCent: m, sub: vozJuntar(cant, vozDias(r)), filas: filas,
+    decir: vozMayus(r.n) + (diasEntre(r.b, HOY) > 0 ? ' cobraste ' : ' has cobrado ') + vozDinero(m) + ', en ' + cant + ': ' + de + '.' });
+}
+function vozUltimo() {
+  var l = vozPagosEn(vozRango('TODO')).slice(0, 5), g = l[0];
+  if (!g) return vozDatos({ titulo: 'Todavía no hay pagos', decir: 'Todavía no has anotado ningún pago.' });
+  var filas = l.map(function (x) { return vozFila(clientes.find(function (c) { return c.id === x.clienteId; }), buscarPrestamoDePagoW(x), vozMayus(vozFechaPago(x.fechaHora)) + ' · ' + x.metodo, x.montoCent); });
+  return vozDatos({ titulo: 'El último pago fue de ' + vozNombre(filas[0].c), sub: fmtM(g.montoCent) + ' · ' + vozFechaPago(g.fechaHora), filas: filas,
+    decir: 'El último pago fue de ' + vozNombre(filas[0].c) + ': ' + vozDinero(g.montoCent) + ', ' + vozEl(g.fechaHora) + '.' });
+}
+/* La misma cuenta de Reportes (ganancia cobrada, recargos y pérdidas) para los días que se pidan. */
+function vozGanado(r) {
+  var l = vozPagosEn(r), g = vozSuma(l, function (x) { return gananciaDePagoW(x, buscarPrestamoDePagoW(x)); }), rec = vozSuma(l, recargoDePagoW);
+  var per = vozSuma(todosLosPrestamosW().filter(function (x) { return x.p.perdidoEn && vozDentro(x.p.perdidoEn, r); }), function (x) { return perdidaPrestamoW(x.c, x.p); });
+  return { gan: g, rec: rec, per: per, res: g - per, pagos: l };
+}
+function vozSigno(cent) { return (cent < 0 ? '−' : '') + fmtM(Math.abs(cent)); }
+function vozGanancia(p) {
+  var e = calcularEstadoAhoraW();
+  if (!p) {
+    var mes = vozGanado(vozRango('MES')), tot = vozGanado(vozRango('TODO'));
+    return vozDatos({ titulo: 'Ganado este mes', montoCent: mes.gan, sub: 'Ganancia ya cobrada', datos: [['Este año', fmtM(vozGanado(vozRango('ANO')).gan)], ['En total', fmtM(tot.gan)]].concat(tot.per ? [['Perdido en total', fmtM(tot.per)]] : [], [['Falta por ganar', fmtM(e.ganCobrar)]]),
+      decir: 'Este mes has ganado ' + vozDinero(mes.gan) + ', y en total ' + vozDinero(tot.gan) + '.' + (tot.per ? ' En préstamos perdidos se te fueron ' + vozDinero(tot.per) + '.' : '') + ' Te faltan por ganar ' + vozDinero(e.ganCobrar) + ' cuando te paguen lo que te deben.' });
+  }
+  var r = vozRango(p, false);
+  if (!r) return vozNoEntendi('Esa fecha no existe');
+  if (diasEntre(HOY, r.a) > 0) return vozVencen(p);
+  var x = vozGanado(r), hasta = diasEntre(r.b, HOY) > 0 ? ' ganaste ' : ' has ganado ';
+  return vozDatos({ titulo: 'Ganado ' + r.n, montoCent: x.gan, sub: vozDias(r) || 'Ganancia ya cobrada',
+    datos: [['Intereses', fmtM(x.gan - x.rec)], ['Recargos', fmtM(x.rec)]].concat(x.per ? [['Perdido', fmtM(x.per)], ['Resultado', vozSigno(x.res)]] : [], [['Cobrado', fmtM(vozTotalPagos(x.pagos))]]),
+    decir: (x.pagos.length ? vozMayus(r.n) + hasta + vozDinero(x.gan) + ', de ' + vozDinero(vozTotalPagos(x.pagos)) + ' cobrados.' : vozMayus(r.n) + ' no hubo pagos, así que no ganaste nada.') + (x.per ? ' También perdiste ' + vozDinero(x.per) + ' en préstamos dados por perdidos.' : '') });
+}
+function vozPrestado(p) {
+  var e = calcularEstadoAhoraW(), r = p ? vozRango(p, false) : null;
+  if (p && !r) return vozNoEntendi('Esa fecha no existe');
+  if (!p) return vozDatos({ titulo: 'Tienes prestado ahora', montoCent: e.capCalle, sub: vozCuantos(e.activos, 'préstamo activo', 'préstamos activos') + ' · sin contar la ganancia', datos: [['Te deben con la ganancia', fmtM(e.teDeben)], ['Has prestado en total', fmtM(e.capPrestTotal)], ['Ya recuperaste', fmtM(e.capRecTotal)]],
+    decir: 'Ahora tienes ' + vozDinero(e.capCalle) + ' prestados en ' + vozCuantos(e.activos, 'préstamo activo', 'préstamos activos') + ', sin contar la ganancia. En total has prestado ' + vozDinero(e.capPrestTotal) + '.' });
+  var l = todosLosPrestamosW().filter(function (x) { return vozDentro(x.p.fecha, r); }).sort(function (a, b) { return b.p.fecha - a.p.fecha || vozPorNombre(a, b); });
+  var filas = l.map(function (x) { return vozFila(x.c, x.p, 'El ' + fechaConAnio(x.p.fecha) + ' · te paga ' + fmtM(x.p.montoCent), x.p.capitalCent); }), m = vozSuma(filas, function (x) { return x.montoCent; }), t = vozCuantos(l.length, 'préstamo', 'préstamos');
+  return vozDatos({ titulo: 'Prestaste ' + r.n, montoCent: m, sub: vozJuntar(l.length ? t : 'Ningún préstamo', vozDias(r)), filas: filas,
+    decir: l.length ? vozMayus(r.n) + ' prestaste ' + vozDinero(m) + ' en ' + t + ': ' + vozNombrar(filas) + '.' : 'No prestaste nada ' + r.n + '.' });
+}
+function vozResumen(p) {
+  var e = calcularEstadoAhoraW(), r = p ? vozRango(p, /_PROXIM|^RESTO|^\+|^H\D|MANANA$|-P$/.test(p)) : null;
+  if (p && !r) return vozNoEntendi('Esa fecha no existe');
+  if (!p) {
+    var c = vozTotalPagos(vozPagosEn(vozRango('MES'))), h = vozFilasHoy(false);
+    return vozDatos({ titulo: 'Te deben en total', montoCent: e.teDeben, sub: vozJuntar(vozCuantos(vozDeudores().length, 'deudor', 'deudores'), vozCuantos(e.activos, 'préstamo activo', 'préstamos activos')),
+      datos: [['Atrasado', fmtM(e.atrasado)], ['Te pagan hoy', fmtM(vozSuma(h, function (x) { return x.montoCent; }))], ['Cobrado este mes', fmtM(c)], ['Ganado este mes', fmtM(vozGanado(vozRango('MES')).gan)], ['Prestado ahora', fmtM(e.capCalle)], ['Falta por ganar', fmtM(e.ganCobrar)]],
+      decir: 'Te deben ' + vozDinero(e.teDeben) + ' entre ' + vozCuantos(vozDeudores().length, 'persona', 'personas') + '. ' + (e.atrasado ? 'Hay ' + vozDinero(e.atrasado) + ' atrasados. ' : 'No hay nada atrasado. ') + 'Este mes has cobrado ' + vozDinero(c) + '.' });
+  }
+  var fut = diasEntre(HOY, r.a) > 0;
+  if (fut) return vozVencen(p);
+  var g = vozGanado(r), cob = vozTotalPagos(g.pagos), pres = todosLosPrestamosW().filter(function (x) { return vozDentro(x.p.fecha, r); });
+  // Igual que «Progreso de cobros»: lo que tocaba en esos días, sin los préstamos perdidos
+  var toca = vozSuma(todosLosPrestamosW(), function (x) { return x.p.perdidoEn ? 0 : vozSuma(x.p.cuotas, function (q) { return vozDentro(q.fecha, r) ? cuotaMonto(q, x.p) : 0; }); });
+  var debenDe = vozSuma(vozCuotasEn(r), function (x) { return x.montoCent; }), cap = vozSuma(pres, function (x) { return x.p.capitalCent; });
+  return vozDatos({ titulo: 'Cobrado ' + r.n, montoCent: cob, sub: vozJuntar(vozCuantos(g.pagos.length, 'pago', 'pagos'), vozDias(r)),
+    datos: (p === 'TODO' ? [] : [['Tocaba cobrar', fmtM(toca)], ['Sin pagar de esos días', fmtM(debenDe)]]).concat([['Ganado', fmtM(g.gan)]], g.per ? [['Perdido', fmtM(g.per)]] : [], [['Prestado', fmtM(cap) + ' · ' + vozCuantos(pres.length, 'préstamo', 'préstamos')]]), filas: vozFilasPagos(g.pagos),
+    decir: !cob && !toca && !cap && !g.per ? vozMayus(r.n) + ' no hubo movimiento: ni cobros ni préstamos.' : vozMayus(r.n) + ' cobraste ' + vozDinero(cob) + (p === 'TODO' ? '' : ', de ' + vozDinero(toca) + ' que tocaba cobrar') + '. Ganaste ' + vozDinero(g.gan) + ' y prestaste ' + vozDinero(cap) + '.' + (g.per ? ' Perdiste ' + vozDinero(g.per) + '.' : '') + (debenDe && p !== 'TODO' ? ' De esos días quedan sin pagar ' + vozDinero(debenDe) + '.' : '') });
+}
+function vozClientes() {
+  var filas = clientes.map(function (c) {
+    var ps = vozCobrables(c), d = vozSuma(ps, debePrestamoW), e = estadoDe(c);
+    return vozFila(c, ps.length === 1 ? ps[0] : null, NOMBRE_CHIP[e], d, e === 'ATRASADO');
+  }).sort(vozPorNombre), deben = vozDeudores().length, k = filas.length;
+  return vozDatos({ titulo: k ? 'Tienes ' + vozCuantos(k, 'cliente', 'clientes') : 'Aún no tienes clientes', sub: k ? deben + ' te ' + (deben === 1 ? 'debe' : 'deben') + ' ahora' : '', filas: filas,
+    decir: k ? 'Tienes ' + vozCuantos(k, 'cliente', 'clientes') + ', y ' + (deben === 1 ? '1 te debe' : deben + ' te deben') + ' ahora: ' + vozEnLista(filas.slice(0, 5).map(function (x) { return vozNombre(x.c); }).concat(k > 5 ? [(k - 5) + ' más'] : [])) + '.' : 'Aún no tienes clientes guardados.' });
+}
+function vozTasa() {
+  if (horaMasViejaTasas() == null) return vozDatos({ titulo: 'Todavía no hay tasas guardadas', sub: 'Con internet se buscan solas', decir: 'Todavía no hay tasas guardadas. Con internet se buscan solas.' });
+  var l = [['Dólar BCV', tasas.dolarBcv, 'el dólar BCV está en '], ['Euro BCV', tasas.euroBcv, 'el euro BCV en '], ['USDT', tasas.usdt, 'y el USDT en ']].filter(function (x) { return x[1] != null; });
+  var f = new Date(horaMasViejaTasas()), vieja = diasEntre(f, HOY) !== 0;
+  return vozDatos({ titulo: 'Bolívares por 1', sub: vozMayus(textoEstadoTasas('hoy')), datos: l.map(function (x) { return [x[0], fmtTasa(x[1])]; }),
+    decir: vozMayus(l.map(function (x) { return x[2] + vozBolivares(x[1]); }).join(', ')) + '.' + (vieja ? ' Es la tasa del ' + vozFecha(f) + '.' : '') });
+}
+function vozCambio(o) {
+  var l = o.enEuros ? [['Euro BCV', tasas.euroBcv]] : [['Dólar BCV', tasas.dolarBcv], ['USDT', tasas.usdt]], m = o.montoCent;
+  l = l.filter(function (x) { return x[1] > 0; });
+  if (!l.length) return vozTasa();
+  function pasa(t) { return o.enBs ? Math.round(m * 100 / t) : bolivaresDe(m, t); }
+  var de = o.enBs ? fmtBs(m) : o.enEuros ? '€' + NB + fmtNum(m) : fmtM(m), dig = o.enBs ? vozBolivares(m) : o.enEuros ? vozDinero(m).replace('dólar', 'euro').replace('euroes', 'euros') : vozDinero(m);
+  return vozDatos({ titulo: de + ' son', sub: vozMayus(textoEstadoTasas('hoy')), datos: l.map(function (x) { return ['A ' + x[0] + ' (' + fmtTasa(x[1]) + ')', o.enBs ? fmtM(pasa(x[1])) : fmtBs(pasa(x[1]))]; }),
+    decir: vozMayus(dig) + ' son ' + (o.enBs ? vozDinero : vozBolivares)(pasa(l[0][1])) + ' a la tasa ' + l[0][0] + '.' });
+}
+
+/* --- cuando no entiende --- */
 function vozEjemplos() {
   var c = clientes.filter(function (x) { return prestamosDeCliente(x).some(function (p) { return esActivoEstado(estadoPrestamoW(p)); }); })
     .sort(function (a, b) { return a.id - b.id; })[0];
-  return c ? ['¿Cuánto me debe ' + vozPrimer(c) + '?', '¿Quién me paga hoy?', vozPrimer(c) + ' me pagó 20 dólares']
+  return c ? ['¿Cuánto me debe ' + vozPrimer(c) + '?', '¿Quién me paga hoy?', vozPrimer(c) + ' me pagó 20 dólares', '¿Quién me debe?']
     : ['¿Quién me paga hoy?', '¿Quiénes están atrasados?', '¿Cuánto cobré este mes?'];
 }
 function vozNoEntendi(titulo) {
   titulo = titulo || 'Eso no lo entendí';
   return { que: 'NO', titulo: titulo, sub: 'No cambié nada. Prueba con algo así:', ejemplos: vozEjemplos(), decir: titulo + '. No cambié nada.' };
 }
+function vozAyuda() {
+  var c = vozEjemplos()[0].indexOf('debe') > 0 ? /debe (.*)\?/.exec(vozEjemplos()[0]) : null, n = c ? c[1] : null;
+  return { que: 'NO', titulo: 'Pregúntame o mándame', sub: 'Toca una para probarla:', ejemplos: ['¿Quién me debe?', '¿Quién me paga lo que queda del mes?', '¿Quiénes están atrasados?', '¿Cuánto cobré el mes pasado?', '¿Cuánto he ganado este año?', 'Resumen de este mes'].concat(n ? ['¿Cuándo termina de pagar ' + n + '?', 'Dame los datos de ' + n, 'Cóbrale a ' + n] : [], ['¿A cómo está el dólar?']),
+    decir: 'Pregúntame quién te debe, quién te paga, cuánto cobraste en cualquier mes o los datos de un cliente. También puedo anotar pagos, preparar cobros y abrir pantallas.' };
+}
 /* anterior: si acaba de preguntar «¿Cuál?», un apellido suelto escoge entre las opciones. */
 function responderVoz(texto, anterior) {
   var o = interpretarVoz(texto, vozPalabrasConocidas(clientes.map(vozNombre)));
+  if (o.tipo === 'DEBE' && !o.foco) o.foco = 'DEUDA';
   if (o.tipo === 'NOMBRE' && anterior && anterior.que === 'ELEGIR') {
     var unicos = anterior.opciones.map(function (x) { return x.c; }).filter(function (c, i, l) { return l.indexOf(c) === i; });
     var el = vozBuscar(o.nombre, unicos).exactos;
@@ -7482,46 +8140,35 @@ function responderVoz(texto, anterior) {
   return responderOrdenVoz(o);
 }
 function responderOrdenVoz(o, clienteId, prestamoId) {
-  if (o.tipo === 'NO') return vozNoEntendi(o.motivo);
-  if (o.tipo === 'TOTAL') return vozTotal();
-  if (o.tipo === 'HOY' || o.tipo === 'ATRASADOS') return vozLista(o.tipo === 'ATRASADOS');
-  if (o.tipo === 'COBRADO_MES' || o.tipo === 'COBRADO_HOY') return vozCobrado(o.tipo === 'COBRADO_HOY');
+  switch (o.tipo) {
+    case 'NO': return vozNoEntendi(o.motivo);
+    case 'AYUDA': return vozAyuda();
+    case 'CALLAR': return { que: 'CALLAR', decir: '' };
+    case 'DEUDORES': return vozQuienDebe(o.extremo);
+    case 'TOTAL': return vozTotal();
+    case 'ATRASADOS': return vozAtrasados();
+    case 'PENDIENTES': return vozPendientes();
+    case 'VENCEN': return vozVencen(o.periodo, o.antes);
+    case 'PROXIMO': return vozProximo();
+    case 'AL_DIA': return vozAlDia();
+    case 'TERMINARON': return vozTerminaron(o.periodo);
+    case 'PERDIDOS': return vozPerdidos(o.periodo);
+    case 'COBRADO': return vozCobrado(o.periodo, false);
+    case 'PAGARON': return vozCobrado(o.periodo, true);
+    case 'ULTIMO': return vozUltimo();
+    case 'GANANCIA': return vozGanancia(o.periodo);
+    case 'PRESTADO': return vozPrestado(o.periodo);
+    case 'RESUMEN': return vozResumen(o.periodo);
+    case 'CLIENTES': return vozClientes();
+    case 'TASA': return vozTasa();
+    case 'CAMBIO': return vozCambio(o);
+    case 'ABRIR': return vozAbrir(o.destino, null, null, VOZ_LUGARES[o.destino]);
+    case 'NUEVO': return vozAbrir('NUEVO', null, null, 'Escribe los datos y guárdalo');
+  }
   return vozDeAlguien(o, clienteId, prestamoId);
 }
-function vozTotal() {
-  var act = todosLosPrestamosW().filter(function (x) { return esActivoEstado(estadoPrestamoW(x.p)); });
-  var debeT = act.reduce(function (s, x) { return s + debePrestamoW(x.p); }, 0);
-  var bs = act.reduce(function (s, x) { var b = bolivaresDe(debePrestamoW(x.p), valorTasaPrestamo(x.p)); return s == null || b == null ? null : s + b; }, 0);
-  var gente = vozCuantos(new Set(act.map(function (x) { return x.c.id; })).size, 'deudor', 'deudores');
-  return { que: 'NUMERO', titulo: 'Te deben en total', montoCent: debeT, sub: (bs != null ? fmtBs(bs) : 'Bs —') + ' · ' + gente,
-    decir: 'Te deben ' + vozDinero(debeT) + ' entre ' + gente + '.' };
-}
-function vozCobrado(soloHoy) {
-  var ps = pagos.filter(function (p) {
-    return !p.anulado && p.fechaHora.getFullYear() === HOY.getFullYear() && p.fechaHora.getMonth() === HOY.getMonth() &&
-      (!soloHoy || p.fechaHora.getDate() === HOY.getDate());
-  });
-  var m = ps.reduce(function (s, p) { return s + p.montoCent; }, 0), cuando = soloHoy ? 'hoy' : 'en ' + MESES_L[HOY.getMonth()];
-  var cant = vozCuantos(ps.length, 'pago', 'pagos');
-  return { que: 'NUMERO', titulo: 'Cobrado ' + cuando, montoCent: m, sub: cant,
-    decir: ps.length ? 'Has cobrado ' + vozDinero(m) + ' ' + cuando + ', en ' + cant + '.' : 'No has cobrado nada ' + cuando + '.' };
-}
-/* Las mismas filas, montos y orden de la pantalla Hoy (B6.7). */
-function vozLista(atrasados) {
-  var filas = listasDeHoyW()[atrasados ? 'atrasados' : 'hoy'].map(function (it) {
-    var o = objetivoPrestamoW(it.p), d = atrasoPrestamoW(it.p);
-    return { c: it.c, p: it.p, seg: (atrasados ? 'Atrasado ' + vozCuantos(d, 'día', 'días') + ' · cuota ' : 'Cuota ') + o.n + ' de ' + it.p.cuotas.length,
-      montoCent: atrasados ? it.p.cuotas.reduce(function (s, q) { return s + (diasEntre(q.fecha, HOY) > 0 ? cuotaSaldo(q, it.p) : 0); }, 0) : cuotaSaldo(o, it.p) };
-  });
-  var gente = filas.map(function (x) { return x.c; }).filter(function (c, i, l) { return l.indexOf(c) === i; });
-  var m = filas.reduce(function (s, x) { return s + x.montoCent; }, 0), k = gente.length;
-  var tit = atrasados ? (k ? 'Tienes ' + vozCuantos(k, 'persona atrasada', 'personas atrasadas') : 'No tienes a nadie atrasado')
-    : (k ? 'Hoy te ' + (k === 1 ? 'paga' : 'pagan') + ' ' + vozCuantos(k, 'persona', 'personas') : 'Hoy no le toca pagar a nadie');
-  var nom = gente.slice(0, 3).map(vozNombre);
-  var lista = k > 3 ? nom.join(', ') + ' y ' + (k - 3) + ' más' : nom.length > 1 ? nom.slice(0, -1).join(', ') + ' y ' + nom[nom.length - 1] : nom[0] || '';
-  return { que: 'LISTA', titulo: tit, sub: filas.length ? fmtM(m) + ' en total' : '', filas: filas, atrasados: atrasados,
-    decir: filas.length ? tit + ', ' + vozDinero(m) + ' en total: ' + lista + '.' : tit + '.' };
-}
+var VOZ_LUGARES = { HOY: 'Hoy', DEUDORES: 'Deudores', REPORTES: 'Reportes', AJUSTES: 'Ajustes', TASAS: 'Tasas', MENSAJES: 'Mensajes', ALERTAS: 'Alertas', RESPALDO: 'Respaldo', EXPORTAR: 'Exportar datos', SEGURIDAD: 'Seguridad' };
+function vozAbrir(destino, c, montoCent, decir) { return { que: 'ABRIR', destino: destino, c: c, montoCent: montoCent, decir: decir }; }
 function vozElegirCliente(titulo, lista, o) {
   return { que: 'ELEGIR', titulo: titulo, sub: 'Tócalo o di su apellido', orden: o, decir: titulo.replace(/[«»]/g, ''),
     opciones: lista.map(function (c) { return { c: c, p: null, seg: fmtCedula(c.cedula), estado: estadoDe(c) }; }) };
@@ -7531,8 +8178,12 @@ function vozDeAlguien(o, clienteId, prestamoId) {
   if (clienteId != null) {
     c = clientes.find(function (x) { return x.id === clienteId; });
     if (!c) return vozNoEntendi();
+  } else if (!o.nombre.length) {
+    if (o.tipo === 'PRESTAR' && clientes.length) return vozElegirCliente('¿A quién le prestas?', clientes.slice().sort(function (a, b) { return vozPorNombre({ c: a }, { c: b }); }), o);
+    if (o.tipo === 'PRESTAR') return vozAbrir('NUEVO', null, null, 'Escribe los datos y guárdalo');
+    return vozNoEntendi(o.tipo === 'GESTION' ? 'Dime de quién es y te abro su ficha' : VOZ_SIN_NOMBRE);
   } else {
-    var dicho = o.nombre.map(function (p) { return p.charAt(0).toUpperCase() + p.slice(1); }).join(' ');
+    var dicho = o.nombre.map(vozMayus).join(' ');
     var b = vozBuscar(o.nombre, clientes);
     var conDeuda = mueve ? b.exactos.filter(function (x) { return vozCobrables(x).length; }) : b.exactos;
     if (conDeuda.length === 1) c = conDeuda[0];
@@ -7542,9 +8193,12 @@ function vozDeAlguien(o, clienteId, prestamoId) {
     else if (b.parecidos.length) return vozElegirCliente('No encontré a «' + dicho + '». ¿Es uno de estos?', b.parecidos, o);
     else return vozNoEntendi('No encontré a «' + dicho + '»');
   }
-  if (!mueve) return vozFicha(c);
+  if (o.tipo === 'PRESTAR') return vozAbrir('PRESTAR', c, o.montoCent, 'Completa el préstamo de ' + vozNombre(c) + ' y guárdalo');
+  if (o.tipo === 'GESTION') return vozAbrir('FICHA', c, null, 'Eso lo haces tú aquí, en la ficha de ' + vozNombre(c));
+  if (o.tipo === 'ESTADO') return vozAbrir('FICHA', c, null, 'Toca «Enviar estado de cuenta» para mandárselo a ' + vozNombre(c));
+  if (!mueve) return o.tipo === 'NOMBRE' ? vozFicha(c, 'DEUDA') : vozSobre(c, o.foco || 'DEUDA', o.periodo, o.antes);
   var cob = vozCobrables(c);
-  if (!cob.length) return vozFicha(c);
+  if (!cob.length) return vozFicha(c, 'DEUDA');
   var p = cob.find(function (x) { return x.id === prestamoId; }) || (cob.length === 1 ? cob[0] : null);
   if (!p) {
     var tit = vozPrimer(c) + ' tiene ' + cob.length + ' préstamos. ¿Cuál?';
@@ -7554,36 +8208,119 @@ function vozDeAlguien(o, clienteId, prestamoId) {
   }
   return o.tipo === 'PAGO' ? vozPorAnotar(o, c, p) : vozPorCobrar(c, p);
 }
-function vozFicha(c) {
-  var cob = vozCobrables(c), r = { que: 'FICHA', c: c, p: null, estado: estadoDe(c), resumen: '', debeCent: 0, bs: fmtBs(0), detalle: 'No te debe nada', decir: vozNombre(c) + ' no te debe nada.' };
+
+/* --- preguntas sobre una persona --- */
+function vozFicha(c, foco) {
+  var cob = vozCobrables(c), n = vozNombre(c), r = { que: 'FICHA', c: c, p: null, estado: estadoDe(c), resumen: '', debeCent: 0, bs: fmtBs(0), detalle: 'No te debe nada', decir: n + ' no te debe nada.' };
   if (!cob.length) return r;
   var p = cob.reduce(function (m, x) { return diasEntre(objetivoPrestamoW(x).fecha, objetivoPrestamoW(m).fecha) > 0 ? x : m; });
   var q = objetivoPrestamoW(p), unico = cob.length === 1, sal = cuotaSaldo(q, p);
   var bs = cob.reduce(function (s, x) { var b = bolivaresDe(debePrestamoW(x), valorTasaPrestamo(x)); return s == null || b == null ? null : s + b; }, 0);
+  var perdido = r.estado === 'PERDIDO', cual = 'cuota ' + q.n + (unico ? '' : ' del préstamo ' + p.numero);
   r.p = p;
-  r.debeCent = cob.reduce(function (s, x) { return s + debePrestamoW(x); }, 0);
+  r.debeCent = vozSuma(cob, debePrestamoW);
   r.resumen = unico ? p.plan + ' · ' + p.cuotas.filter(function (x) { return cuotaPagada(x, p); }).length + ' de ' + p.cuotas.length + ' cuotas pagadas' : cob.length + ' préstamos por cobrar';
   r.bs = (bs != null ? fmtBs(bs) : 'Bs —') + (unico ? ' a ' + (p.tasaTipo === 'MANUAL' ? 'tasa manual' : 'tasa ' + nombreTasa(p.tasaTipo)) : '');
   r.detalle = 'La cuota ' + q.n + (unico ? '' : ' del préstamo N.º ' + p.numero) + ', de ' + fmtM(sal) + ', ' + vozCuando(q.fecha, false);
-  r.decir = vozNombre(c) + ' te debe ' + vozDinero(r.debeCent) + '. La cuota ' + q.n + (unico ? '' : ' del préstamo ' + p.numero) + ', de ' + vozDinero(sal) + ', ' + vozCuando(q.fecha, true) + '.';
+  var sigue = 'La ' + cual + ', de ' + vozDinero(sal) + ', ' + vozCuando(q.fecha, true) + '.';
+  if (foco === 'BOLIVARES') r.decir = bs != null ? n + ' te debe ' + vozBolivares(bs) + ', que son ' + vozDinero(r.debeCent) + '.' : n + ' te debe ' + vozDinero(r.debeCent) + '. No tengo la tasa para pasarlo a bolívares.';
+  else if (foco === 'CUANDO') r.decir = perdido ? n + ' tiene el préstamo dado por perdido y te debe ' + vozDinero(r.debeCent) + '.' : n + (diasEntre(q.fecha, HOY) > 0 ? ' tenía que pagarte ' : ' te paga ') + vozEl(q.fecha) + ': la ' + cual + ', de ' + vozDinero(sal) + '.';
+  else if (foco === 'ATRASO') {
+    var d = atrasoDe(c), v = vozSuma(cob, vozVencidoDe);
+    r.decir = perdido ? 'El préstamo de ' + n + ' está dado por perdido. Te debe ' + vozDinero(r.debeCent) + '.' : d ? 'Sí. ' + n + ' tiene ' + vozCuantos(d, 'día', 'días') + ' de atraso y debe ' + vozDinero(v) + ' de cuotas vencidas.' : n + ' va al día. ' + sigue;
+    if (d) r.detalle = 'Atrasado ' + vozCuantos(d, 'día', 'días') + ' · ' + fmtM(v) + ' vencidos';
+  } else r.decir = n + ' te debe ' + vozDinero(r.debeCent) + '. ' + (perdido ? 'Ese préstamo está dado por perdido.' : sigue);
   return r;
 }
+function vozSobre(c, foco, periodo, antes) {
+  var n = vozNombre(c), todos = prestamosDeCliente(c).slice().sort(function (a, b) { return a.numero - b.numero; }), cob = vozCobrables(c), hay = cob.length > 0, ps = hay ? cob : todos.slice(-1);
+  if (!ps.length || /^(DEUDA|BOLIVARES|CUANDO|ATRASO)$/.test(foco) || (foco === 'TOCA' && !periodo)) return vozFicha(c, foco === 'TOCA' ? 'CUANDO' : foco);
+  var solo = ps.length === 1 ? ps[0] : null, p1 = hay ? cob[0] : null;
+  function da(x) { return vozDatos(Object.assign({ c: c, p: p1 && cob.length === 1 ? p1 : null, estado: estadoDe(c) }, x)); }
+  function num(p) { return ps.length === 1 ? '' : ' del préstamo ' + p.numero; }
+  function N(p, t) { return ps.length === 1 ? t : 'N.º ' + p.numero + ' · ' + t; }
+  function pag(p) { return p.cuotas.filter(function (q) { return cuotaPagada(q, p); }).length; }
+  if (foco === 'TELEFONO') return da({ titulo: fmtTelefono(c.telefono) || 'Sin teléfono guardado', sub: 'Teléfono', decir: (c.telefono || '').trim() ? 'El teléfono de ' + n + ' es ' + c.telefono.replace(/\D/g, '').replace(/^58(?=\d{10}$)/, '0').split('').join(' ') + '.' : 'No tienes guardado el teléfono de ' + n + '.' });
+  if (foco === 'CEDULA') return da({ titulo: fmtCedula(c.cedula), sub: 'Cédula', decir: 'La cédula de ' + n + ' es ' + c.cedula.replace('-', ' ').split('').join(' ').replace(/ +/g, ' ') + '.' });
+  if (foco === 'DIRECCION') { var dir = (c.direccion || '').trim(); return da({ titulo: dir || 'Sin dirección guardada', sub: dir ? 'Dirección' : '', decir: dir ? n + ' vive en ' + dir + '.' : 'No tienes guardada la dirección de ' + n + '.' }); }
+  if (foco === 'CATEGORIA') { var k = calcularCategoriaCliente(c); return da({ titulo: k.etiqueta, sub: k.motivo, decir: n + ' es un ' + k.etiqueta.toLowerCase() + ': ' + k.motivo.charAt(0).toLowerCase() + k.motivo.slice(1).replace(' %', ' por ciento') + '.' }); }
+  if (foco === 'CUOTA') return da({ titulo: vozEnLista(ps.map(function (p) { return fmtM(baseCuota(p)); })) + ' cada cuota', sub: solo ? vozMayus(frecuenciaDe(solo)) : '', datos: ps.map(function (p) { var q = objetivoPrestamoW(p); return [N(p, 'Cuota ' + q.n + ' de ' + p.cuotas.length), cuotaSaldo(q, p) ? fmtM(cuotaSaldo(q, p)) + ' · ' + vozCuando(q.fecha, false) : 'Pagada']; }),
+    decir: ps.map(function (p) { return 'La cuota' + num(p) + ' de ' + n + ' es de ' + vozDinero(baseCuota(p)) + ', ' + frecuenciaDe(p) + '.'; }).join(' ') + (hay ? '' : ' Ya terminó de pagar.') });
+  if (foco === 'CUOTAS') return da({ titulo: hay ? 'Le ' + (vozSuma(ps, function (p) { return p.cuotas.length - pag(p); }) === 1 ? 'queda ' : 'quedan ') + vozCuantos(vozSuma(ps, function (p) { return p.cuotas.length - pag(p); }), 'cuota', 'cuotas') : 'Ya pagó todas sus cuotas', datos: ps.map(function (p) { return [N(p, 'Pagadas'), pag(p) + ' de ' + p.cuotas.length]; }).concat(hay ? [['Le falta por pagar', fmtM(vozSuma(ps, debePrestamoW))]] : []),
+    decir: hay ? ps.map(function (p) { var f = p.cuotas.length - pag(p); return n + ' ha pagado ' + pag(p) + ' de ' + p.cuotas.length + ' cuotas' + num(p) + ' y le ' + (f === 1 ? 'queda 1' : 'quedan ' + f) + '.'; }).join(' ') : n + ' ya pagó todas sus cuotas.' });
+  if (foco === 'PLAN') return da({ titulo: ps.length === 1 ? 'Paga ' + frecuenciaDe(ps[0]) : 'Tiene ' + ps.length + ' préstamos', datos: ps.map(function (p) { return [N(p, 'Plan ' + p.plan.toLowerCase()), vozCuantos(p.cuotas.length, 'cuota', 'cuotas') + ' de ' + fmtM(baseCuota(p))]; }),
+    decir: ps.map(function (p) { return n + (hay ? ' paga ' : ' pagaba ') + frecuenciaDe(p) + ', ' + vozCuantos(p.cuotas.length, 'cuota', 'cuotas') + ' de ' + vozDinero(baseCuota(p)) + num(p) + '.'; }).join(' ') });
+  if (foco === 'TERMINA') {
+    if (!hay) { var t = solo && solo.terminadoEn; return da({ titulo: 'Ya terminó de pagar', sub: t ? 'El ' + fechaConAnio(t) : '', decir: n + ' ya terminó de pagar' + (t ? ', ' + vozEl(t) : '') + '.' }); }
+    var ul = ps.map(function (p) { return p.cuotas[p.cuotas.length - 1].fecha; }).sort(function (a, b) { return b - a; })[0], tarde = diasEntre(ul, HOY) > 0;
+    return da({ titulo: (tarde ? 'Debía terminar ' : 'Termina ') + (vozEl(ul).indexOf('el ') === 0 ? 'el ' + fechaConAnio(ul) : vozEl(ul)), sub: tarde ? '' : 'Si paga todas sus cuotas a tiempo', datos: [['Le falta por pagar', fmtM(vozSuma(ps, debePrestamoW))], ['Cuotas que le quedan', String(vozSuma(ps, function (p) { return p.cuotas.length - pag(p); }))]],
+      decir: tarde ? n + ' debía terminar de pagar ' + vozEl(ul) + ' y todavía te debe ' + vozDinero(vozSuma(ps, debePrestamoW)) + '.' : 'Si paga a tiempo, ' + n + ' termina de pagar ' + vozEl(ul) + '.' });
+  }
+  if (foco === 'PRESTADO') {
+    var u = todos[todos.length - 1], cap = vozSuma(todos, function (p) { return p.capitalCent; });
+    return da({ titulo: 'Le prestaste ' + fmtM(cap), sub: todos.length > 1 ? 'En ' + todos.length + ' préstamos' : 'El ' + fechaConAnio(u.fecha), datos: todos.length > 1 ? todos.map(function (p) { return ['N.º ' + p.numero + ' · ' + fechaConAnio(p.fecha), fmtM(p.capitalCent)]; }) : [['Te devuelve', fmtM(u.montoCent)], ['Tu ganancia', fmtM(u.montoCent - u.capitalCent)]],
+      decir: todos.length > 1 ? 'A ' + n + ' le has prestado ' + vozDinero(cap) + ' en ' + todos.length + ' préstamos. El último fue de ' + vozDinero(u.capitalCent) + ', ' + vozEl(u.fecha) + '.' : 'A ' + n + ' le prestaste ' + vozDinero(cap) + ' ' + vozEl(u.fecha) + ', para que te devuelva ' + vozDinero(u.montoCent) + '.' });
+  }
+  if (foco === 'GANANCIA') {
+    var gan = vozSuma(todos, function (p) { return vozSuma(pagosDePrestamoW(c, p).filter(function (g) { return !g.anulado; }), function (g) { return gananciaDePagoW(g, p); }); });
+    var act = todos.filter(function (p) { return esActivoEstado(estadoPrestamoW(p)); }), falta = vozSuma(act, function (p) { return debePrestamoW(p) - capitalEnLaCallePrestamoW(c, p); });
+    return da({ titulo: 'Has ganado ' + fmtM(gan), sub: 'Con lo que ya te pagó', datos: [['Falta por ganar', fmtM(falta)]].concat(ps.map(function (p) { return [N(p, 'Ganancia que acordaste'), fmtM(p.montoCent - p.capitalCent) + (p.capitalCent ? ' · ' + Math.round((p.montoCent - p.capitalCent) * 100 / p.capitalCent) + ' %' : '')]; })),
+      decir: 'Con ' + n + ' has ganado ' + vozDinero(gan) + (falta > 0 ? ' y te faltan por ganar ' + vozDinero(falta) : '') + '.' });
+  }
+  if (foco === 'PAGADO') {
+    var r = vozRango(periodo || 'TODO', false); if (!r) return vozNoEntendi('Esa fecha no existe');
+    if (diasEntre(HOY, r.a) > 0) return vozSobre(c, 'TOCA', periodo);
+    var l = vozPagosEn(r, c), m = vozTotalPagos(l), en = periodo && periodo !== 'TODO' ? ' ' + r.n : '', cant = vozCuantos(l.length, 'pago', 'pagos'), g0 = l[0] || vozPagosEn(vozRango('TODO'), c)[0];
+    if (!l.length) return da({ titulo: 'No te ha pagado nada' + en, sub: g0 ? 'Su último pago: ' + fmtM(g0.montoCent) + ', ' + vozFechaPago(g0.fechaHora) : '', decir: n + ' no te ha pagado nada' + (en || ' todavía') + '.' + (g0 ? ' Su último pago fue de ' + vozDinero(g0.montoCent) + ', ' + vozEl(g0.fechaHora) + '.' : '') });
+    return da({ titulo: 'Te ha pagado ' + fmtM(m) + en, sub: cant, datos: l.slice(0, 8).map(function (g) { return [vozMayus(vozFechaPago(g.fechaHora)) + ' · ' + g.metodo, fmtM(g.montoCent)]; }).concat(l.length > 8 ? [['Y otros ' + (l.length - 8), 'Míralos en su ficha']] : []),
+      decir: n + ' te ha pagado ' + vozDinero(m) + en + (l.length > 1 ? ', en ' + cant + '. El último fue de ' + vozDinero(g0.montoCent) + ', ' + vozEl(g0.fechaHora) : en === ' ' + vozEl(g0.fechaHora) ? '' : ', ' + vozEl(g0.fechaHora)) + '.' });
+  }
+  if (foco === 'TOCA') {
+    var lista = cob.map(function (p) { return { c: c, p: p }; }), rr = vozRango(periodo, !antes), f = rr ? vozCuotasEn(rr, lista) : [], ot = vozRango(periodo, false);
+    if (rr && !antes && !f.length && ot && diasEntre(ot.a, rr.a) !== 0) { var ff = vozCuotasEn(ot, lista); if (ff.length || vozPagosEn(ot, c).length) { rr = ot; f = ff; } }
+    if (!rr) return vozNoEntendi('Esa fecha no existe');
+    var ya = diasEntre(rr.b, HOY) > 0, mt = vozSuma(f, function (x) { return x.montoCent; }), fi = vozFicha(c, 'CUANDO'), qs = [];
+    cob.forEach(function (p) { p.cuotas.forEach(function (q) { if (cuotaSaldo(q, p) > 0 && vozDentro(q.fecha, rr)) qs.push({ p: p, q: q }); }); });
+    if (!f.length) { var pg = vozTotalPagos(vozPagosEn(rr, c)); return da({ titulo: (ya ? 'No quedó debiendo nada ' + vozDeDias(rr.n) : 'No le toca pagar nada ' + rr.n), sub: hay ? fi.detalle : 'No te debe nada', decir: n + (ya ? ' no quedó debiendo nada ' + vozDeDias(rr.n) : ' no tiene que pagarte nada ' + rr.n) + '.' + (pg ? ' Te ha pagado ' + vozDinero(pg) + ' ' + rr.n + '.' : '') + (hay && !ya ? ' ' + fi.decir : '') }); }
+    return da({ titulo: (ya ? 'Quedó debiendo ' : 'Le toca pagar ') + fmtM(mt), sub: vozJuntar(vozMayus(rr.n), vozDias(rr)), datos: qs.slice(0, 8).map(function (x) { return [N(x.p, 'Cuota ' + x.q.n + ' · ' + fechaCorta(x.q.fecha)), fmtM(cuotaSaldo(x.q, x.p))]; }),
+      decir: n + (ya ? ' te quedó debiendo ' + vozDinero(mt) + ' ' + vozDeDias(rr.n) : ' te tiene que pagar ' + vozDinero(mt) + ' ' + rr.n) + (qs.length > 1 ? ', en ' + qs.length + ' cuotas' : diasEntre(rr.a, rr.b) ? ', ' + vozEl(qs[0].q.fecha) : '') + '.' });
+  }
+  // DATOS: todo lo que hay de esa persona
+  var ft = vozFicha(c, 'DEUDA'), tp = vozTotalPagos(vozPagosEn(vozRango('TODO'), c)), ct = calcularCategoriaCliente(c);
+  return da({ titulo: hay ? 'Te debe ' + fmtM(ft.debeCent) : 'No te debe nada', sub: hay ? ft.detalle : '', datos: [['Cédula', fmtCedula(c.cedula)], ['Teléfono', fmtTelefono(c.telefono) || '—'], ['Dirección', (c.direccion || '').trim() || '—'], ['Le has prestado', fmtM(vozSuma(todos, function (p) { return p.capitalCent; }))], ['Te ha pagado', fmtM(tp)]]
+    .concat(ps.map(function (p) { return [N(p, 'Cuotas pagadas'), pag(p) + ' de ' + p.cuotas.length]; }), [['Cómo paga', ct.etiqueta]]),
+    decir: ft.decir + ' En total te ha pagado ' + vozDinero(tp) + '. Es un ' + ct.etiqueta.toLowerCase() + '.' });
+}
+
+/* --- órdenes que esperan el toque del dueño --- */
 function vozPorAnotar(o, c, p) {
-  var pend = p.cuotas.filter(function (q) { return cuotaSaldo(q, p) > 0; }), debeP = debePrestamoW(p);
+  var pend = p.cuotas.filter(function (q) { return cuotaSaldo(q, p) > 0; }), debeP = debePrestamoW(p), tasa = valorTasaPrestamo(p), notas = [], err = null;
   var monto = o.montoCent != null ? o.montoCent
-    : (o.cuotas === 0 ? pend : pend.slice(0, o.cuotas || 1)).reduce(function (s, q) { return s + cuotaSaldo(q, p); }, 0);
-  var err = monto <= 0 ? 'Escribe un monto mayor que 0.' : monto > debeP ? 'No puede ser mayor que lo que debe (' + fmtM(debeP) + ').'
-    : o.cuotas != null && o.cuotas > pend.length ? 'Solo le ' + (pend.length === 1 ? 'queda' : 'quedan') + ' ' + vozCuantos(pend.length, 'cuota', 'cuotas') + '.' : null;
+    : vozSuma(o.cuotas === 0 ? pend : pend.slice(0, o.cuotas || 1), function (q) { return cuotaSaldo(q, p); });
+  if (o.montoCent == null && o.cuotas == null) notas.push('No dijiste el monto: puse lo de su cuota.');
+  if (o.enBs && o.montoCent != null) {
+    if (tasa > 0) { monto = Math.round(o.montoCent * 100 / tasa); notas.push(fmtBs(o.montoCent) + ' a ' + fmtTasa(tasa) + ' son ' + fmtM(monto) + '.'); }
+    else { monto = 0; err = 'Falta la tasa para pasar los bolívares a dólares.'; }
+  }
+  // El día del pago: ni después de hoy ni antes del préstamo, como en Registrar pago
+  var fecha = HOY, r = o.fecha ? { a: o.fecha, b: o.fecha } : o.periodo ? vozRango(o.periodo, false) : null;
+  if (o.periodo && (!r || diasEntre(r.a, r.b) !== 0)) notas.push('Lo anoto con la fecha de hoy.');
+  else if (r) {
+    if (diasEntre(HOY, r.a) > 0) err = err || 'La fecha del pago no puede ser después de hoy.';
+    else if (diasEntre(p.fecha, r.a) < 0) err = err || 'Ese día todavía no le habías prestado (' + fechaConAnio(p.fecha) + ').';
+    fecha = r.a;
+  }
+  err = err || (monto <= 0 ? 'Escribe un monto mayor que 0.' : monto > debeP ? 'No puede ser mayor que lo que debe (' + fmtM(debeP) + ').'
+    : o.cuotas != null && o.cuotas > pend.length ? 'Solo le ' + (pend.length === 1 ? 'queda' : 'quedan') + ' ' + vozCuantos(pend.length, 'cuota', 'cuotas') + '.' : null);
   var queda = Math.min(monto, debeP), tocadas = [];
   pend.forEach(function (q) {
     if (queda <= 0) return;
     var a = Math.min(queda, cuotaSaldo(q, p)); queda -= a; tocadas.push({ n: q.n, completa: a === cuotaSaldo(q, p) });
   });
-  var abona = construirTextoCuota(tocadas, p.cuotas.length).replace(/^Abono a /, '');
-  return { que: 'PAGO', c: c, p: p, montoCent: monto, metodo: o.metodo, ref: o.referencia || '', abona: abona.charAt(0).toUpperCase() + abona.slice(1),
-    quedaCent: Math.max(0, debeP - monto), tasaCent: valorTasaPrestamo(p),
-    nota: o.montoCent == null && o.cuotas == null ? 'No dijiste el monto: puse lo de su cuota.' : null, error: err,
-    decir: err ? vozNombre(c) + ' debe ' + vozDinero(debeP) + '. Revisa el monto.' : '¿Anoto ' + vozDinero(monto) + ' de ' + vozNombre(c) + '? Revisa y toca confirmar.' };
+  var abona = tocadas.length ? construirTextoCuota(tocadas, p.cuotas.length).replace(/^Abono a /, '') : '—', atrasDia = diasEntre(fecha, HOY) !== 0;
+  return { que: 'PAGO', c: c, p: p, montoCent: monto, metodo: o.metodo, ref: o.referencia || '', abona: vozMayus(abona), fecha: new Date(fecha),
+    quedaCent: Math.max(0, debeP - monto), tasaCent: tasa, nota: notas.join(' ') || null, error: err,
+    decir: err ? (monto > debeP ? vozNombre(c) + ' debe ' + vozDinero(debeP) + '. Revisa el monto.' : err) : '¿Anoto ' + vozDinero(monto) + ' de ' + vozNombre(c) + (atrasDia ? ', pagados ' + vozEl(fecha) : '') + '? Revisa y toca confirmar.' };
 }
 function vozMetodo(r) { return METODOS.find(function (m) { return m.id === r.metodo; }) || null; }
 function vozFaltaTasa(r) { var m = vozMetodo(r); return !!m && m.bs && !(r.tasaCent > 0); }
@@ -7650,18 +8387,27 @@ function abrirVoz() {
   });
   escucharVoz();
 }
+/* Chrome en Android a veces manda cada trozo repetido y más largo: se queda con el más largo en vez de juntarlos. */
+function vozJuntarOido(res, k) {
+  return Array.prototype.reduce.call(res, function (s, x) {
+    var t = ((x[k] || x[0]).transcript || '').replace(/\s+/g, ' ').trim();
+    if (!t) return s;
+    return !s || normalizar(t).indexOf(normalizar(s)) === 0 ? t : normalizar(s).indexOf(normalizar(t)) === 0 ? s : s + ' ' + t;
+  }, '');
+}
 function escucharVoz() {
   var v = voz; if (!v || v.guardando) return;
   cortarMicrofono(); callarVoz();
-  v.anterior = v.r || v.anterior; v.r = null; v.oido = ''; v.aviso = null;
+  v.anterior = v.r || v.anterior; v.r = null; v.oido = ''; v.otras = []; v.aviso = null;
   function fallo(que) { v.escuchando = false; v.mic = null; v.r = v.anterior; v.aviso = VOZ_FALLOS[que]; v.hoja.pintar(); }
   var Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!Rec) { fallo('NO_HAY'); return; }
   var m = new Rec(); v.mic = m; v.escuchando = true;
-  m.lang = 'es-VE'; m.interimResults = true; m.maxAlternatives = 1;
+  m.lang = 'es-VE'; m.interimResults = true; m.maxAlternatives = 5;
   m.onresult = function (ev) {
     if (v.mic !== m) return;
-    v.oido = Array.prototype.map.call(ev.results, function (x) { return x[0].transcript; }).join(' ').replace(/\s+/g, ' ').trim();
+    v.oido = vozJuntarOido(ev.results, 0);
+    v.otras = [1, 2, 3, 4].map(function (k) { return vozJuntarOido(ev.results, k); }).filter(function (x, i, l) { return x && x !== v.oido && l.indexOf(x) === i; });
     var el = document.getElementById('vozOido'); if (el) el.textContent = v.oido ? '«' + v.oido + '»' : '';
   };
   m.onerror = function (ev) {
@@ -7672,18 +8418,30 @@ function escucharVoz() {
   m.onend = function () {
     if (v.mic !== m) return;
     v.mic = null;
-    if (v.oido) decirOrden(v.oido); else fallo('NO_OI');
+    if (v.oido) decirOrden(v.oido, v.otras); else fallo('NO_OI');
   };
   try { m.start(); } catch (e) { fallo('OCUPADO'); return; }
   v.hoja.pintar();
 }
-function decirOrden(texto) {
+/* Si no entendió, prueba con las otras lecturas del micrófono, pero solo para preguntas: nunca para anotar ni cobrar. */
+function decirOrden(texto, otras) {
   if (!voz || voz.guardando) return;
+  var ant = voz.r || voz.anterior, r = responderVoz(texto, ant);
+  if (r.que === 'NO') (otras || []).some(function (t) {
+    var x = responderVoz(t, ant);
+    if (x.que !== 'DATOS' && x.que !== 'FICHA') return false;
+    texto = t; r = x; return true;
+  });
   voz.dicho = texto;
-  mostrarRespuestaVoz(responderVoz(texto, voz.r || voz.anterior));
+  mostrarRespuestaVoz(r);
 }
 function mostrarRespuestaVoz(r) {
   cortarMicrofono();
+  if (r.que === 'ABRIR') { voz.escuchando = false; abrirDesdeVoz(r); return; }
+  if (r.que === 'CALLAR') {
+    try { localStorage.setItem('mc_voz', '0'); } catch (e) {}
+    r = vozDatos({ titulo: 'Listo, no hablo más', sub: 'Las respuestas las ves aquí. Para que hable otra vez, toca el altavoz.' });
+  }
   voz.escuchando = false; voz.oido = ''; voz.anterior = null; voz.aviso = null; voz.r = r;
   voz.hoja.pintar(); voz.hoja.cuerpo.scrollTop = 0;
   decirVoz(r.decir);
@@ -7693,12 +8451,29 @@ function irDesdeHoja(p) {
   cerrarHoja(true); overlayDepth = 0;
   pila.push(p); history.replaceState({ d: pila.length }, ''); render();
 }
+function abrirDesdeVoz(r) {
+  var d = r.destino, c = r.c, p;
+  if (d === 'HOY' || d === 'DEUDORES' || d === 'REPORTES' || d === 'AJUSTES') {
+    cerrarHoja(true); overlayDepth = 0;
+    pila = [{ v: 'pestana', tab: d.toLowerCase() }]; history.replaceState({ d: 1 }, ''); render();
+  } else {
+    if (d === 'NUEVO') p = formNuevo(null);
+    else if (d === 'PRESTAR') { p = nuevoPrestamoNuevo(c.id); if (r.montoCent) p.m.capital = fmtNum(r.montoCent); }
+    else if (d === 'FICHA') p = { v: 'ficha', id: c.id, prestamoId: null };
+    else if (d === 'MENSAJES') p = { v: 'mensajes', rec: plantillasWa.recordatorio, atr: plantillasWa.atraso, bla: plantillasWa.enBlanco, ultimoCampo: 'msgRec' };
+    else if (d === 'EXPORTAR') p = { v: 'exportar', chipCentrado: false };
+    else p = { v: d.toLowerCase() };
+    irDesdeHoja(p);
+  }
+  if (c || d === 'NUEVO') mostrarToast(r.decir);
+  decirVoz(r.decir);
+}
 function confirmarPagoVoz() {
   var v = voz, r = v.r;
   if (v.guardando || r.que !== 'PAGO' || !vozPagoListo(r)) return;
   callarVoz();
   // Se vuelve a calcular con lo que hay ahora: solo se guarda lo mismo que se está viendo
-  var ya = responderOrdenVoz({ tipo: 'PAGO', nombre: [], montoCent: r.montoCent, cuotas: null, metodo: r.metodo, referencia: r.ref }, r.c.id, r.p.id);
+  var ya = responderOrdenVoz({ tipo: 'PAGO', nombre: [], montoCent: r.montoCent, cuotas: null, metodo: r.metodo, referencia: r.ref, fecha: r.fecha }, r.c.id, r.p.id);
   var m = vozMetodo(r);
   if (ya.que !== 'PAGO' || !vozPagoListo(ya) || ya.p.id !== r.p.id || ya.abona !== r.abona || ya.quedaCent !== r.quedaCent || (m.bs && ya.tasaCent !== r.tasaCent)) {
     v.r = ya; v.aviso = 'Tus datos cambiaron. Revisa otra vez.'; v.hoja.pintar(); return;
@@ -7706,7 +8481,7 @@ function confirmarPagoVoz() {
   v.guardando = true; v.aviso = null; v.hoja.pintar();
   ya.c.prestamo = ya.p;
   var etiqueta = { DOLAR_BCV: 'Dólar BCV', EURO_BCV: 'Euro BCV', USDT: 'USDT' }[ya.p.tasaTipo || 'DOLAR_BCV'] || 'Otra tasa';
-  var pago = ejecutarRegistroPago(ya.c, ya.montoCent, m.nombre, m.ref ? ya.ref.trim() : null, m.bs ? ya.tasaCent : null, m.bs ? etiqueta : null, new Date(HOY));
+  var pago = ejecutarRegistroPago(ya.c, ya.montoCent, m.nombre, m.ref ? ya.ref.trim() : null, m.bs ? ya.tasaCent : null, m.bs ? etiqueta : null, new Date(ya.fecha));
   // El comprobante solo sale cuando el pago ya quedó escrito en disco.
   ultimaEscritura.then(function (ok) {
     v.guardando = false;
@@ -7741,7 +8516,7 @@ function tocarVoz(ev) {
   } else if (a === 'corregir') {
     r.c.prestamo = r.p;
     var s = pagoNuevo(r.c.id), m = vozMetodo(r);
-    s.monto = fmtNum(r.montoCent); s.referencia = r.ref; if (m) s.metodo = m.nombre;
+    s.monto = fmtNum(r.montoCent); s.referencia = r.ref; if (diasEntre(r.fecha, HOY) >= 0 && diasEntre(r.p.fecha, r.fecha) >= 0) s.fecha = new Date(r.fecha); if (m) s.metodo = m.nombre;
     irDesdeHoja(s);
   } else if (a === 'whatsapp') {
     if (!toqueExterno()) return;
@@ -7769,17 +8544,22 @@ function pintarVoz() {
   }
   var enc = vozEncendida(), suena = enc && hayVozEs();
   var h = '<div class="voz-dicho">' + ICON.mic + '<span>«' + esc(v.dicho) + '»</span><button type="button" class="voz-silencio' + (enc ? '' : ' callada') + '" data-voz="silencio" aria-label="' + (enc ? 'Apagar la voz' : 'Encender la voz') + '">' + (enc ? ICON.sound : ICON.mudo) + '</button></div>';
-  var tit = r.titulo && r.que !== 'NUMERO' ? '<div class="voz-tit">' + esc(sinCortes(r.titulo)) + '</div>' + (r.sub ? '<div class="voz-sub">' + esc(sinCortes(r.sub)) + '</div>' : '') : '';
+  var tit = r.titulo && r.montoCent == null ? '<div class="voz-tit">' + esc(sinCortes(r.titulo)) + '</div>' + (r.sub ? '<div class="voz-sub">' + esc(sinCortes(r.sub)) + '</div>' : '') : '';
   var nota = '<div class="voz-habla' + (suena ? '' : ' no') + '">' + (suena ? ICON.sound : ICON.mudo) + '<span>' + (suena ? 'Te lo dice en voz alta' : enc ? 'Este aparato no tiene voz en español: solo lo ves aquí' : 'Voz apagada: solo lo ves aquí') + '</span></div>';
   var otra = mic(false, 'hablar', 'Toca para decir otra cosa');
+  function dato(a, b) { return '<div class="voz-dato"><span>' + esc(sinCortes(a)) + '</span><b>' + esc(sinCortes(b)) + '</b></div>'; }
   if (r.que === 'FICHA') {
     h += '<div class="voz-tarjeta oscura"><div class="voz-fila">' + persona(r.c, r.resumen, r.estado === 'ATRASADO', chip(r.estado)) + '</div><div class="voz-monto">' + fmtM(r.debeCent) + '</div><small>' + esc(sinCortes(r.bs)) + '</small>' +
       '<div class="voz-detalle' + (r.estado === 'ATRASADO' ? ' atrasado' : '') + '">' + esc(sinCortes(r.detalle)) + '</div></div>' + nota +
       '<div class="voz-dos"><button type="button" class="boton-blanco" data-voz="ficha">Ver ficha</button>' + (r.p ? '<button type="button" class="boton-principal con-ico" data-voz="cobrarle">' + ICON.chat + 'Cobrarle</button>' : '') + '</div>' + aviso() + otra;
-  } else if (r.que === 'NUMERO') {
-    h += '<div class="voz-tarjeta oscura"><small>' + esc(r.titulo) + '</small><div class="voz-monto">' + fmtM(r.montoCent) + '</div><small>' + esc(sinCortes(r.sub)) + '</small></div>' + nota + aviso() + otra;
-  } else if (r.que === 'LISTA') {
-    h += tit + r.filas.map(function (x, i) { return '<button type="button" class="voz-tarjeta voz-fila" data-voz="fila" data-i="' + i + '">' + persona(x.c, x.seg, r.atrasados, '<b>' + fmtM(x.montoCent) + '</b>') + '</button>'; }).join('') + nota + aviso() + otra;
+  } else if (r.que === 'DATOS') {
+    var cobra = r.c && vozCobrables(r.c).length;
+    if (r.montoCent != null) h += '<div class="voz-tarjeta oscura"><small>' + esc(sinCortes(r.titulo)) + '</small><div class="voz-monto">' + vozSigno(r.montoCent) + '</div>' + (r.sub ? '<small>' + esc(sinCortes(r.sub)) + '</small>' : '') + '</div>';
+    else h += (r.c ? '<div class="voz-fila voz-quien">' + persona(r.c, '', r.estado === 'ATRASADO', chip(r.estado)) + '</div>' : '') + tit;
+    if (r.datos.length) h += '<div class="voz-tarjeta voz-lista">' + r.datos.map(function (x) { return dato(x[0], x[1]); }).join('') + '</div>';
+    h += r.filas.slice(0, 40).map(function (x, i) { return '<button type="button" class="voz-tarjeta voz-fila" data-voz="fila" data-i="' + i + '">' + persona(x.c, x.seg, x.atr, x.montoCent != null ? '<b>' + fmtM(x.montoCent) + '</b>' : '') + '</button>'; }).join('') +
+      (r.filas.length > 40 ? '<div class="voz-nota">Y ' + (r.filas.length - 40) + ' más.</div>' : '') + (r.decir ? nota : '') +
+      (r.c ? '<div class="voz-dos"><button type="button" class="boton-blanco" data-voz="ficha">Ver ficha</button>' + (cobra ? '<button type="button" class="boton-principal con-ico" data-voz="cobrarle">' + ICON.chat + 'Cobrarle</button>' : '') + '</div>' : '') + aviso() + otra;
   } else if (r.que === 'ELEGIR') {
     h += tit + r.opciones.map(function (x, i) { return '<button type="button" class="voz-tarjeta voz-fila" data-voz="elegir" data-i="' + i + '">' + persona(x.c, x.seg, x.estado === 'ATRASADO', chip(x.estado)) + '</button>'; }).join('') + aviso() + otra;
   } else if (r.que === 'NO') {
@@ -7788,10 +8568,10 @@ function pintarVoz() {
     h += '<div class="voz-fila" style="padding:0;">' + persona(r.c, fmtTelefono(r.c.telefono), false, '') + '</div><div class="voz-globo">' + esc(sinCortes(r.mensaje)) + '</div><div class="voz-nota">Es tu mensaje de siempre, el de Ajustes.</div>' + aviso() +
       '<button type="button" class="boton-principal con-ico" data-voz="whatsapp">' + ICON.chat + 'Abrir en WhatsApp</button><button type="button" class="boton-blanco" data-voz="cancelar">Cancelar</button>';
   } else {
-    var m = vozMetodo(r), dato = function (a, b) { return '<div class="voz-dato"><span>' + a + '</span><b>' + esc(sinCortes(b)) + '</b></div>'; };
+    var m = vozMetodo(r);
     var bsP = m && m.bs ? bolivaresDe(r.montoCent, r.tasaCent) : null;
     var falla = r.error || (vozFaltaTasa(r) ? 'Falta la tasa para pasarlo a bolívares. Toca «Corregir» y escríbela.' : '');
-    h += '<div class="voz-tit">¿Anoto este pago?</div><div class="voz-tarjeta voz-lista">' + dato('Deudor', vozNombre(r.c)) + dato('Monto', fmtM(r.montoCent)) + (m ? dato('Cómo pagó', m.nombre) : '') +
+    h += '<div class="voz-tit">¿Anoto este pago?</div><div class="voz-tarjeta voz-lista">' + dato('Deudor', vozNombre(r.c)) + dato('Monto', fmtM(r.montoCent)) + (diasEntre(r.fecha, HOY) !== 0 ? dato('Día del pago', fechaCorta(r.fecha)) : '') + (m ? dato('Cómo pagó', m.nombre) : '') +
       (m && m.bs ? dato('Paga en bolívares', bsP != null ? fmtBs(bsP) : 'Bs —') : '') + dato('Se abona a', r.abona) + dato('Le queda debiendo', fmtM(r.quedaCent)) + '</div>' +
       (r.nota ? '<div class="voz-nota">' + esc(r.nota) + '</div>' : '') + (falla ? '<div class="voz-aviso izq">' + esc(sinCortes(falla)) + '</div>' : '');
     if (!m) h += '<div class="voz-preg">¿Cómo pagó?</div><div class="voz-metodos">' + METODOS.map(function (x) { return '<button type="button" class="chip-filtro" data-voz="metodo" data-m="' + x.id + '">' + x.nombre + '</button>'; }).join('') + '</div>';
