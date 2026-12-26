@@ -757,7 +757,19 @@
 /* ========================= formato (B4.5 y B4.6) ========================= */
 var NB = '\u00A0';
 var HOY = new Date(); HOY.setHours(0, 0, 0, 0);
+function zonaDelTelefono() { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; }
+/* Si el teléfono cambia de zona con la app abierta, lo que está en memoria se corre: se vuelve a leer lo guardado. */
+var zonaVista = zonaDelTelefono();
+function revisarZona() {
+  var z = zonaDelTelefono();
+  if (z === zonaVista || !listo || !DB || escriturasPendientes || recuperandoGuardado) return;
+  leerEstadoDB().then(function (raw) {
+    if (!raw || escriturasPendientes) return;
+    zonaVista = z; ponerEstadoDeDisco(raw, false); escribirAgenda();
+  }, function () {});
+}
 function actualizarHoy() {
+  revisarZona();
   var n = new Date(); n.setHours(0, 0, 0, 0);
   if (n.getTime() !== HOY.getTime()) { HOY = n; if (listo) { escribirAgenda(); render(); } }
 }
@@ -896,8 +908,6 @@ var seguridad = {
   largoPin: 4,
   credencial: null,
   tiempo: 'CADA_VEZ',
-  ocultarRecientes: true,
-  bloquearCapturas: true,
   correo: '',
   fallos: 0,
   bloqueadoHasta: 0
@@ -981,8 +991,30 @@ function fotoEstado() {
     whatsappNoPago: whatsappNoPago, periodoReportes: periodoReportes, alertasCfg: alertasCfg, respaldoCfg: respaldoCfg, pdfCfg: pdfCfg,
     exportarCfg: exportarCfg, seguridad: seguridad, tasas: tasas, plantillasWa: plantillasWa, avisoReparacion: avisoReparacion };
 }
+/* Las fechas se guardan como se leen en el calendario (l), no como un instante: así el 4 dic sigue siendo el 4 dic
+   aunque el teléfono cambie de zona horaria. `__fecha` queda para abrir lo guardado por versiones anteriores. */
+var CAMPOS_DIA = { fecha: 1, fechaPrimera: 1, pagadaEn: 1, terminadoEn: 1, perdidoEn: 1, proximaFecha: 1, ultimoFecha: 1 };
+function diaDe(f) { return new Date(f.getFullYear(), f.getMonth(), f.getDate()); }
+/* Un día guardado como instante y visto desde otra zona sale a una hora en punto que no es medianoche:
+   de tarde o noche es el día siguiente; de madrugada, el mismo. */
+function soloDia(f) {
+  if (!f || !(f.getHours() || f.getMinutes() || f.getSeconds())) return f;
+  var enPunto = !f.getMinutes() && !f.getSeconds() && !f.getMilliseconds();
+  return new Date(f.getFullYear(), f.getMonth(), f.getDate() + (enPunto && f.getHours() >= 12 ? 1 : 0));
+}
+function fechaHoraLocal(f) { return iso(f) + 'T' + pad2(f.getHours()) + ':' + pad2(f.getMinutes()) + ':' + pad2(f.getSeconds()); }
+function guardarFechas(k, v) {
+  var f = this[k];
+  if (!(f instanceof Date) || isNaN(f.getTime())) return v;
+  if (CAMPOS_DIA[k]) f = soloDia(f);
+  return { __fecha: f.getTime(), l: fechaHoraLocal(f) };
+}
+function leerFechas(k, v) {
+  if (!v || typeof v !== 'object' || v.__fecha == null) return v;
+  return v.l ? aFecha(v.l) : new Date(v.__fecha);
+}
 function serializarEstado(rev) {
-  var json = JSON.stringify(fotoEstado(), function (k, v) { return this[k] instanceof Date ? { __fecha: this[k].getTime() } : v; });
+  var json = JSON.stringify(fotoEstado(), guardarFechas);
   return '{"rev":"' + rev + '",' + json.slice(1);
 }
 /* Devuelve una promesa: true si quedó escrito en disco. opts.fondo = guardado que no hizo la persona
@@ -1074,7 +1106,7 @@ async function ponerseAlDia() {
   ponerEstadoDeDisco(raw, false);
 }
 function restaurar(json) {
-  var o = JSON.parse(json, function (k, v) { return (v && typeof v === 'object' && v.__fecha != null) ? new Date(v.__fecha) : v; });
+  var o = JSON.parse(json, leerFechas);
   if (!o) return;
   clientes = o.clientes || []; pagos = o.pagos || [];
   seq = o.seq || 0; seqPago = o.seqPago || 0; siguienteVoucher = o.siguienteVoucher || 1;
@@ -1082,7 +1114,7 @@ function restaurar(json) {
   if (o.periodoReportes) periodoReportes = o.periodoReportes;
   if (o.alertasCfg) alertasCfg = Object.assign(alertasCfg, o.alertasCfg);
   if (alertasCfg.sonido === 'Campana clara') alertasCfg.sonido = 'sonido de notificación del teléfono'; // nunca sonó: la web no puede elegirlo
-  if (o.respaldoCfg) respaldoCfg = Object.assign(respaldoCfg, o.respaldoCfg);
+  if (o.respaldoCfg) { respaldoCfg = Object.assign(respaldoCfg, o.respaldoCfg); respaldoCfg.ultimoFecha = soloDia(aFecha(respaldoCfg.ultimoFecha)); }
   if (o.pdfCfg) pdfCfg = Object.assign(pdfCfg, o.pdfCfg);
   if (o.exportarCfg) exportarCfg = Object.assign(exportarCfg, o.exportarCfg);
   if (o.seguridad) seguridad = Object.assign(seguridad, o.seguridad);
@@ -1142,7 +1174,7 @@ function pideBloqueo() {
   return false;
 }
 
-var VERSION_APP = '0.12.4'; // la misma de sw.js
+var VERSION_APP = '0.12.5'; // la misma de sw.js
 
 /* --- http: tasas reales (B8) con timeout de 10 s y parseo decimal exacto --- */
 function decimalACentavos(t) {
@@ -1245,7 +1277,7 @@ async function pedirPermisoAlertas() {
 }
 /* Aviso diario (B11, DECISIONES 40). Una página web no puede poner una alarma: la app deja escritos en disco los
    avisos de los próximos días y sw.js los publica, a la hora si la app está abierta o cuando el teléfono lo despierte. */
-var DIAS_AGENDA = 45, avisosDeFondo = false, ultimaRevisionAviso = Date.now();
+var DIAS_AGENDA = 45, MINUTOS_RESPALDO = 8 * 60, avisosDeFondo = false, ultimaRevisionAviso = Date.now();
 function listaNombres(filas) {
   var vistos = {}, n = [];
   filas.forEach(function (it) { if (!vistos[it.c.id]) { vistos[it.c.id] = true; n.push((it.c.nombre + ' ' + it.c.apellido).trim()); } });
@@ -1277,7 +1309,22 @@ function agendaDeAvisos() {
       dias[iso(HOY)] = avisosDeHoy();
     }
   } finally { HOY = real; }
-  return { activo: alertasCfg.cobro, minutos: alertasCfg.hora * 60 + alertasCfg.min, silencio: alertasCfg.sonido === 'Sin sonido', dias: dias };
+  return { activo: alertasCfg.cobro, minutos: alertasCfg.hora * 60 + alertasCfg.min, silencio: alertasCfg.sonido === 'Sin sonido', dias: dias,
+    respaldo: { activo: respaldoCfg.recordatorio && seguridad.bienvenidaTerminada, minutos: MINUTOS_RESPALDO, dias: viernesDeRespaldo() } };
+}
+/* Recordatorio de respaldo (B11): los viernes a las 8:00 a. m. si el último tiene 7 días o más, o nunca se hizo. */
+function viernesDeRespaldo() {
+  var dias = {}, d = masDias(HOY, (5 - HOY.getDay() + 7) % 7);
+  for (; diasEntre(HOY, d) < DIAS_AGENDA; d = masDias(d, 7)) {
+    var hace = respaldoCfg.ultimoFecha ? Math.max(0, diasEntre(respaldoCfg.ultimoFecha, d)) : null;
+    if (hace == null || hace >= 7) dias[iso(d)] = { titulo: 'Te toca hacer el respaldo', texto: hace == null ? 'Aún no has hecho ningún respaldo.' : 'Tu último respaldo fue hace ' + hace + ' días.' };
+  }
+  return dias;
+}
+function quitarAvisoDeRespaldo() {
+  if (!navigator.serviceWorker) return;
+  navigator.serviceWorker.ready.then(function (reg) { return reg.getNotifications({ tag: 'respaldo' }); })
+    .then(function (ns) { ns.forEach(function (n) { n.close(); }); }).catch(function () {});
 }
 function escribirAparte(clave, valor) {
   return new Promise(function (res) {
@@ -1295,6 +1342,10 @@ function reiniciarAvisoDeHoy() {
   var n = new Date(), paso = n.getHours() * 60 + n.getMinutes() >= alertasCfg.hora * 60 + alertasCfg.min;
   escribirAparte('avisosHechos', { dia: iso(n), nivel: paso ? 2 : 0 });
 }
+function reiniciarAvisoDeRespaldo() {
+  var n = new Date();
+  escribirAparte('respaldoHecho', { dia: iso(n), nivel: n.getHours() * 60 + n.getMinutes() >= MINUTOS_RESPALDO ? 2 : 0 });
+}
 async function pedirASw(mensaje) {
   if (!navigator.serviceWorker) return false;
   var reg = await Promise.race([navigator.serviceWorker.ready, new Promise(function (r) { setTimeout(r, 5000); })]);
@@ -1309,10 +1360,13 @@ async function pedirASw(mensaje) {
 /* Con la app abierta (o sin cerrar del todo): al llegar la hora elegida se publica el aviso del día. */
 function revisarHoraDeAviso() {
   var ahora = Date.now(), n = new Date();
-  var hora = new Date(n.getFullYear(), n.getMonth(), n.getDate(), alertasCfg.hora, alertasCfg.min).getTime();
-  var llego = ultimaRevisionAviso < hora && ahora >= hora;
+  function llego(minutos) {
+    var hora = new Date(n.getFullYear(), n.getMonth(), n.getDate(), 0, minutos).getTime();
+    return ultimaRevisionAviso < hora && ahora >= hora;
+  }
+  var toca = (alertasCfg.cobro && llego(alertasCfg.hora * 60 + alertasCfg.min)) || (respaldoCfg.recordatorio && llego(MINUTOS_RESPALDO));
   ultimaRevisionAviso = ahora;
-  if (llego && listo && alertasCfg.cobro) pedirASw({ que: 'avisar' });
+  if (toca && listo) pedirASw({ que: 'avisar' });
 }
 /* Con la app cerrada: el teléfono despierta a sw.js cuando él decide (solo app instalada en Android). */
 async function registrarAvisosDeFondo() {
@@ -1321,7 +1375,7 @@ async function registrarAvisosDeFondo() {
     var reg = await navigator.serviceWorker.ready;
     if (reg.periodicSync) {
       var p = await navigator.permissions.query({ name: 'periodic-background-sync' });
-      if (p.state === 'granted' && permisoAlertas() === 'granted' && alertasCfg.cobro) {
+      if (p.state === 'granted' && permisoAlertas() === 'granted' && (alertasCfg.cobro || respaldoCfg.recordatorio)) {
         await reg.periodicSync.register('avisos', { minInterval: 12 * 3600 * 1000 });
         puede = true;
       } else await reg.periodicSync.unregister('avisos');
@@ -1329,7 +1383,7 @@ async function registrarAvisosDeFondo() {
   } catch (e) { puede = false; }
   if (puede === avisosDeFondo) return;
   avisosDeFondo = puede;
-  if (listo && !bloqueado && pantallaActual().v === 'alertas') render();
+  if (listo && !bloqueado && ['alertas', 'respaldo'].indexOf(pantallaActual().v) >= 0 && !dialogoActivo) render();
 }
 function desbloquearAlertas() {
   if (permisoAlertas() === 'default') {
@@ -1436,24 +1490,25 @@ function enlazarPrestamo(c) {
 }
 function aFecha(v) {
   if (v == null) return null;
-  var d = v instanceof Date ? v : new Date(v);
+  var s = typeof v === 'string' && /^(\d{4})-(\d\d)-(\d\d)(?:T(\d\d):(\d\d)(?::(\d\d)(?:\.\d+)?)?)?$/.exec(v);
+  var d = v instanceof Date ? v : s ? new Date(+s[1], +s[2] - 1, +s[3], +(s[4] || 0), +(s[5] || 0), +(s[6] || 0)) : new Date(v);
   return isNaN(d.getTime()) ? null : d;
 }
 function ponerFechas() {
   clientes.forEach(function (c) {
     prestamosDeCliente(c).concat(c.prestamo || []).forEach(function (p) {
-      ['fecha', 'fechaPrimera', 'terminadoEn', 'perdidoEn'].forEach(function (k) { if (p[k] !== undefined) p[k] = aFecha(p[k]); });
-      p.cuotas.forEach(function (q) { q.fecha = aFecha(q.fecha); q.pagadaEn = aFecha(q.pagadaEn); });
+      ['fecha', 'fechaPrimera', 'terminadoEn', 'perdidoEn'].forEach(function (k) { if (p[k] !== undefined) p[k] = soloDia(aFecha(p[k])); });
+      p.cuotas.forEach(function (q) { q.fecha = soloDia(aFecha(q.fecha)); q.pagadaEn = soloDia(aFecha(q.pagadaEn)); });
     });
   });
-  pagos.forEach(function (pg) { pg.fechaHora = aFecha(pg.fechaHora); pg.proximaFecha = aFecha(pg.proximaFecha); });
+  pagos.forEach(function (pg) { pg.fechaHora = aFecha(pg.fechaHora); pg.proximaFecha = soloDia(aFecha(pg.proximaFecha)); });
 }
 /* Los pagos registrados son la verdad: lo pagado de cada cuota tiene que ser la suma de sus pagos no anulados.
    Si no cuadra (fallo de la v0.12.0) se rehace desde los pagos. Devuelve true si cambió lo que debe. */
 function cuadrarConPagos(c, p) {
   var vivos = pagosDePrestamoW(c, p).filter(function (pg) { return !pg.anulado; }).sort(function (a, b) { return a.voucher - b.voucher; });
   var suma = {}, fechaDe = {}, vale = true, sinRepartir = false;
-  function apuntar(pg, n, cent) { suma[n] = (suma[n] || 0) + cent; fechaDe[n] = pg.fechaHora; }
+  function apuntar(pg, n, cent) { suma[n] = (suma[n] || 0) + cent; fechaDe[n] = diaDe(pg.fechaHora); }
   vivos.forEach(function (pg) {
     var t = 0;
     (pg.aplicaciones || []).forEach(function (a) { apuntar(pg, a.cuotaN, a.montoCent); t += a.montoCent; });
@@ -1491,7 +1546,7 @@ function cuadrarConPagos(c, p) {
   p.cuotas.forEach(function (q) { q.pagadaEn = cuotaPagada(q, p) ? (q.pagadaEn || fechaDe[q.n] || null) : null; });
   var ahora = debePrestamoW(p);
   if (ahora > 0) p.terminadoEn = null;
-  else if (vivos.length) { p.terminadoEn = p.terminadoEn || vivos[vivos.length - 1].fechaHora; p.perdidoEn = null; }
+  else if (vivos.length) { p.terminadoEn = p.terminadoEn || diaDe(vivos[vivos.length - 1].fechaHora); p.perdidoEn = null; }
   return ahora !== antes;
 }
 function ponerDatosEnOrden() {
@@ -4904,7 +4959,9 @@ document.getElementById('app').addEventListener('click', function (e) {
   else if (a === 'resp-rec' && s.v === 'respaldo') {
     if (respaldoOcupado) return;
     respaldoCfg.recordatorio = !respaldoCfg.recordatorio;
-    guardar(); render();
+    if (respaldoCfg.recordatorio) reiniciarAvisoDeRespaldo();
+    guardar(); registrarAvisosDeFondo(); render();
+    if (respaldoCfg.recordatorio && permisoAlertas() !== 'granted') desbloquearAlertas();
   }
   else if (a === 'resp-elegir' && s.v === 'respaldo') {
     if (respaldoOcupado || !toqueExterno()) return;
@@ -4961,11 +5018,6 @@ document.getElementById('app').addEventListener('click', function (e) {
     else irEn({ v: 'clave-app', origen: '16' });
   }
   else if (a === 'seg-tiempo') { seguridad.tiempo = t.dataset.t; guardar(); render(); }
-  else if (a === 'seg-priv') {
-    if (t.dataset.p === 'ocultar') seguridad.ocultarRecientes = !seguridad.ocultarRecientes;
-    else seguridad.bloquearCapturas = !seguridad.bloquearCapturas;
-    guardar(); render();
-  }
   else if (a === 'olvide-clave') {
     if (esperaSegundos() > 0 || t.disabled) return;
     if (plataforma === 'WEBAUTHN' && seguridad.credencial) {
@@ -5331,6 +5383,9 @@ function renderRespaldo13(s) {
         '<span class="switch-pista' + (respaldoCfg.recordatorio ? ' on' : '') + '"><span class="switch-circ"></span></span>' +
       '</button>' +
     '</div>' +
+    (respaldoCfg.recordatorio ? '<div class="ayuda-campo">' + (permisoAlertas() !== 'granted'
+      ? 'Las alertas están bloqueadas: este recordatorio no llegará. <button type="button" class="boton-texto" style="padding:0;min-height:0;font-size:inherit;text-decoration:underline;" data-act="al-permitir">Permitirlas</button>'
+      : avisosDeFondo ? 'Con la app cerrada, el teléfono decide cuándo dejarlo pasar.' : 'Llega solo si la app está abierta a esa hora.') + '</div>' : '') +
     '<div class="seccion">RECUPERAR MIS DATOS</div>' +
     '<button type="button" class="btn-recuperar" style="margin-top:8px;" data-act="resp-elegir"' + des + '>' + ICON.upload + '<span>Elegir archivo de respaldo</span></button>' +
     '<div class="ayuda-campo">Al recuperar, la app reemplaza lo que tiene ahora por lo que trae el archivo. Antes te pide confirmar.</div>';
@@ -5865,23 +5920,103 @@ async function descomprimirGzipBytes(u8) {
   }
   return null;
 }
+/* El archivo .micartera va en el formato de B14, el mismo de la app de Android: sirve en las dos. */
+var TIPO_POR_ETIQUETA = { 'Dólar BCV': 'DOLAR_BCV', 'Euro BCV': 'EURO_BCV', 'USDT': 'USDT' };
+function tasaTextoB14(cent) { return cent > 0 ? (cent / 100).toFixed(2) : null; }
+function diaB14(f) { return f ? iso(f) : null; }
+function clientesB14() {
+  var idP = 0, idQ = 0, idA = 0, idE = 0;
+  return clientes.map(function (c) {
+    var ps = prestamosDeCliente(c), idNuevo = {};
+    var prestamos = ps.map(function (p) {
+      var idCuota = {}, manual = p.tasaTipo === 'MANUAL' ? (p.tasaManualCent > 0 ? p.tasaManualCent : tasas.manual) : null;
+      idNuevo[p.id] = ++idP;
+      return {
+        id: idP, numero: p.numero, fecha: diaB14(p.fecha), capitalCentavos: p.capitalCent, montoCentavos: p.montoCent,
+        plan: p.plan.toUpperCase(), numeroCuotas: p.cuotas.length, fechaPrimeraCuota: diaB14(p.fechaPrimera || p.cuotas[0].fecha),
+        tasaTipo: p.tasaTipo === 'MANUAL' && !(manual > 0) ? 'DOLAR_BCV' : (p.tasaTipo || 'DOLAR_BCV'), tasaManual: tasaTextoB14(manual),
+        terminadoEn: diaB14(p.terminadoEn), perdidoEn: diaB14(p.perdidoEn),
+        cuotas: p.cuotas.map(function (q) {
+          idCuota[q.n] = ++idQ;
+          return { id: idQ, numero: q.n, desplazamiento: q.desp || 0, fechaVence: diaB14(q.fecha), montoCentavos: cuotaMonto(q, p) - (q.recargoCent || 0),
+            recargoCentavos: q.recargoCent || 0, pagadoCentavos: q.pagadoCent, pagadaEn: diaB14(q.pagadaEn) };
+        }),
+        pagos: pagosDePrestamoW(c, p).map(function (pg) {
+          var corta = cuotaCortaPdf(pg), sTasa = /^(.*) ([\d.]+,\d\d)$/.exec(pg.saldoTasaEtiqueta || ''), sCent = sTasa && leerNumero(sTasa[2]);
+          var conSaldo = pg.saldoRestanteBsCent != null && sCent > 0;
+          return {
+            id: pg.id, fechaHora: fechaHoraLocal(pg.fechaHora), montoCentavos: pg.montoCent, capitalCentavos: capitalDePagoW(pg, p), gananciaCentavos: gananciaDePagoW(pg, p),
+            recargoCentavos: recargoDePagoW(pg), metodo: infoMetodo(pg.metodo).id, referencia: pg.referencia ? pg.referencia.replace(/[^0-9A-Za-z]/g, '') : null,
+            tasaTipo: pg.tasaCent > 0 ? (TIPO_POR_ETIQUETA[pg.tasaEtiqueta] || 'MANUAL') : null, tasa: tasaTextoB14(pg.tasaCent),
+            montoBsCentavos: pg.montoBsCent != null ? pg.montoBsCent : null, voucher: pg.voucher, anulado: !!pg.anulado, anuladoEn: null,
+            textoCuota: pg.textoCuota, textoCuotaCorto: corta.t + (corta.bajo ? ' · abono' : ''),
+            pagadoHastaCentavos: pg.pagadoHastaCent || 0, saldoRestanteCentavos: pg.saldoRestanteCent || 0,
+            saldoRestanteBsCentavos: conSaldo ? pg.saldoRestanteBsCent : null, saldoTasaTipo: conSaldo ? (TIPO_POR_ETIQUETA[sTasa[1]] || 'MANUAL') : null, saldoTasa: conSaldo ? tasaTextoB14(sCent) : null,
+            proximaFecha: diaB14(pg.proximaFecha), proximaMontoCentavos: pg.proximaMontoCent != null ? pg.proximaMontoCent : null,
+            aplicaciones: (pg.aplicaciones || []).filter(function (a) { return idCuota[a.cuotaN]; }).map(function (a) {
+              return { id: ++idA, cuotaId: idCuota[a.cuotaN], montoCentavos: a.montoCent, recargoCentavos: a.recargoCent || 0, baseCentavos: a.baseCent != null ? a.baseCent : a.montoCent - (a.recargoCent || 0) };
+            })
+          };
+        })
+      };
+    });
+    var desde = ps.reduce(function (m, p) { return p.fecha < m ? p.fecha : m; }, ps[0].fecha);
+    return { id: c.id, nombre: c.nombre, apellido: c.apellido, cedula: c.cedula, telefono: c.telefono, direccion: c.direccion || '',
+      creadoEn: c.creado || fechaHoraLocal(desde), prestamos: prestamos,
+      eventos: (c.eventos || []).map(function (e) { return Object.assign({}, e, { id: ++idE, prestamoId: idNuevo[e.prestamoId] || null }); }) };
+  });
+}
+/* De B14 a como lo guarda la web. Los respaldos hechos por la web hasta la v0.12.4 ya vienen así y no pasan por aquí. */
+function desdeB14(o) {
+  function plano(x) { return x && typeof x === 'object' && Array.isArray(x.prestamos) && x.prestamos.some(function (p) { return p && p.capitalCentavos !== undefined; }); }
+  if (!Array.isArray(o.clientes) || !o.clientes.some(plano)) return o;
+  var pagosW = [], nombreMetodo = {}, etiqueta = { DOLAR_BCV: 'Dólar BCV', EURO_BCV: 'Euro BCV', USDT: 'USDT', MANUAL: 'Otra tasa' };
+  METODOS.forEach(function (m) { nombreMetodo[m.id] = m.nombre; });
+  function cent(t) { return t == null ? null : Math.round(+t * 100); }
+  var clientesW = o.clientes.map(function (c) {
+    var ps = c.prestamos.map(function (p) {
+      var n = {}, cuotas = p.cuotas.slice().sort(function (a, b) { return a.numero - b.numero; });
+      if (cuotas.length !== p.numeroCuotas || !etiqueta[p.tasaTipo]) throw new Error('prestamo');
+      cuotas.forEach(function (q) { n[q.id] = q.numero; });
+      var pw = { id: p.id, numero: p.numero, fecha: aFecha(p.fecha), fechaPrimera: aFecha(p.fechaPrimeraCuota), capitalCent: p.capitalCentavos, montoCent: p.montoCentavos,
+        plan: p.plan.charAt(0) + p.plan.slice(1).toLowerCase(), tasaTipo: p.tasaTipo, tasaManualCent: cent(p.tasaManual), ultimoMetodo: 'Efectivo en dólares',
+        terminadoEn: aFecha(p.terminadoEn), perdidoEn: aFecha(p.perdidoEn),
+        cuotas: cuotas.map(function (q) { return { n: q.numero, fecha: aFecha(q.fechaVence), pagadoCent: q.pagadoCentavos, recargoCent: q.recargoCentavos, desp: q.desplazamiento, pagadaEn: aFecha(q.pagadaEn) }; }) };
+      cuotas.forEach(function (q, i) { if (cuotaMonto(pw.cuotas[i], pw) !== q.montoCentavos + q.recargoCentavos) throw new Error('cuota'); });
+      p.pagos.forEach(function (g) {
+        var sT = g.saldoTasa != null ? cent(g.saldoTasa) : null;
+        if (!nombreMetodo[g.metodo]) throw new Error('metodo');
+        pagosW.push({ id: g.id, clienteId: c.id, prestamoId: p.id, voucher: g.voucher, fechaHora: aFecha(g.fechaHora), montoCent: g.montoCentavos, capitalCent: g.capitalCentavos,
+          gananciaCent: g.gananciaCentavos, recargoCent: g.recargoCentavos, metodo: nombreMetodo[g.metodo], referencia: g.referencia || null, tasaCent: cent(g.tasa),
+          tasaEtiqueta: g.tasaTipo ? etiqueta[g.tasaTipo] : null, montoBsCent: g.montoBsCentavos != null ? g.montoBsCentavos : null, anulado: !!g.anulado, textoCuota: g.textoCuota,
+          pagadoHastaCent: g.pagadoHastaCentavos, saldoRestanteCent: g.saldoRestanteCentavos, saldoRestanteBsCent: g.saldoRestanteBsCentavos != null ? g.saldoRestanteBsCentavos : null,
+          saldoTasaEtiqueta: sT ? nombreTasa(g.saldoTasaTipo) + ' ' + fmtTasa(sT) : null, proximaFecha: aFecha(g.proximaFecha), proximaMontoCent: g.proximaMontoCentavos != null ? g.proximaMontoCentavos : null,
+          aplicaciones: g.aplicaciones.map(function (a) { return { cuotaN: n[a.cuotaId], montoCent: a.montoCentavos, recargoCent: a.recargoCentavos, baseCent: a.baseCentavos }; }) });
+      });
+      return pw;
+    });
+    var actual = ps.find(function (p) { return esActivoEstado(estadoPrestamoW(p)); }) || ps.reduce(function (m, p) { return p.numero > m.numero ? p : m; });
+    return { id: c.id, nombre: c.nombre, apellido: c.apellido, cedula: c.cedula, telefono: c.telefono, direccion: c.direccion || '', creado: c.creadoEn, eventos: c.eventos || [], prestamos: ps, prestamo: actual };
+  });
+  pagosW.sort(function (a, b) { return a.voucher - b.voucher; });
+  return Object.assign({}, o, { clientes: clientesW, pagos: pagosW });
+}
 function exportarJsonRespaldoB14() {
   return JSON.stringify({
     formato: 'micartera-respaldo',
     version: 1,
-    creado: isoFecha(HOY) + 'T08:00:00',
-    app: '1.0',
+    creado: fechaHoraLocal(new Date()),
+    app: VERSION_APP,
     siguienteVoucher: siguienteVoucher,
     ajustes: {
       correo: seguridad.correo || null,
       tasaDeudasNuevas: tasas.predeterminada,
-      tasaManual: tasas.manual != null ? (tasas.manual / 100).toFixed(2) : null,
+      tasaManual: tasas.manual > 0 ? (tasas.manual / 100).toFixed(2) : null,
       plantillas: { recordatorio: plantillasWa.recordatorio, atraso: plantillasWa.atraso, estado: plantillasWa.estadoCuenta },
       pdf: { soloConDeuda: pdfCfg.soloConDeuda, historial: pdfCfg.historial, cuotas: pdfCfg.cuotas },
       alertas: { activas: alertasCfg.cobro, hora: pad2(alertasCfg.hora) + ':' + pad2(alertasCfg.min), atrasados: alertasCfg.atrasados, recordatorioRespaldo: respaldoCfg.recordatorio }
     },
-    clientes: clientes,
-    pagos: pagos
+    clientes: clientesB14()
   });
 }
 async function enviarRespaldoAhora(s) {
@@ -5902,10 +6037,11 @@ async function enviarRespaldoAhora(s) {
     var fRes = new File([gzBytes], 'Mi Cartera - Respaldo ' + hoyIso + '.micartera', { type: 'application/octet-stream' });
     var pagosVivos = pagos.filter(function (p) { return !p.anulado; }).length;
     var cuerpo = 'Respaldo del ' + fechaConAnio(HOY) + ': ' + cantTxt(clientes.length, 'cliente', 'clientes') + ', ' +
-      cantTxt(clientes.length, 'préstamo', 'préstamos') + ' y ' + cantTxt(pagosVivos, 'pago', 'pagos') +
+      cantTxt(todosLosPrestamosW().length, 'préstamo', 'préstamos') + ' y ' + cantTxt(pagosVivos, 'pago', 'pagos') +
       '. Para recuperar, instala Mi Cartera en el teléfono nuevo, toca "Recuperar mis datos de un respaldo" y elige el archivo .micartera adjunto.';
     await compartirArchivos([fPdf, fRes], cuerpo);
     respaldoCfg.ultimoFecha = new Date(HOY);
+    quitarAvisoDeRespaldo();
     guardar();
     mostrarToast('Listo, respaldo preparado.');
   } catch (e) {
@@ -5981,7 +6117,7 @@ function elegirArchivoRespaldo(desde13) {
       }
       var o = null;
       try {
-        o = JSON.parse(txt, function (k, v) { return (v && typeof v === 'object' && v.__fecha != null) ? new Date(v.__fecha) : v; });
+        o = JSON.parse(txt, leerFechas);
       } catch (e) { mostrarToast('El archivo está dañado.'); return; }
       if (!o || typeof o !== 'object' || o.formato !== 'micartera-respaldo') {
         mostrarToast('Este archivo no es un respaldo de Mi Cartera.'); return;
@@ -5992,11 +6128,11 @@ function elegirArchivoRespaldo(desde13) {
       if (o.version > 1) {
         mostrarToast('Este respaldo es de una versión más nueva de Mi Cartera. Actualiza la app para recuperarlo.'); return;
       }
+      try { o = desdeB14(o); } catch (e) { mostrarToast('El archivo está dañado.'); return; }
       if (!respaldoCompleto(o)) { mostrarToast('El archivo está dañado.'); return; }
       respaldoPendiente = o;
       respaldoDesde13 = !!desde13;
-      var fechaC = o.creado ? new Date(o.creado) : HOY;
-      if (isNaN(fechaC.getTime())) fechaC = HOY;
+      var fechaC = aFecha(o.creado) || HOY;
       var nCl = o.clientes.length;
       var nPr = o.clientes.reduce(function (s, cl) { return s + (Array.isArray(cl.prestamos) ? cl.prestamos.length : (cl.prestamo ? 1 : 0)); }, 0);
       var nPg = Array.isArray(o.pagos) ? o.pagos.filter(function (p) { return !p.anulado; }).length : 0;
@@ -6069,13 +6205,14 @@ async function aplicarRespaldoPendiente() {
     seq = Math.max(seq, mayor(clientes, 'id')); seqPago = Math.max(seqPago, mayor(pagos, 'id'));
     siguienteVoucher = Math.max(o.siguienteVoucher, siguienteVoucher, mayor(pagos, 'voucher') + 1);
     ponerAjustesDeRespaldo(o.ajustes);
-    respaldoCfg.ultimoFecha = aFecha(o.creado);
+    respaldoCfg.ultimoFecha = diaDe(aFecha(o.creado));
   } catch (e) {
     restaurar(antes); respaldoOcupado = false; render();
     mostrarToast('El archivo está dañado.'); return;
   }
   var guardado = await guardar();
   respaldoOcupado = false;
+  if (guardado && diasDesdeUltimoRespaldo() < 7) quitarAvisoDeRespaldo();
   if (!guardado) { render(); return; }
   var n = clientes.length;
   if (respaldoDesde13) {
@@ -6357,11 +6494,6 @@ function bindConfigura() {
 }
 
 /* --- 16 Seguridad y bloqueo --- */
-function filaPrivacidad16(k, tit, sub, on) {
-  return '<button type="button" class="fila-priv-16" data-act="seg-priv" data-p="' + k + '" role="switch" aria-checked="' + on + '">' +
-    '<span><span class="tit" style="display:block;">' + esc(tit) + '</span><span class="sub" style="display:block;">' + esc(sub) + '</span></span>' +
-    '<span class="switch-pista' + (on ? ' on' : '') + '"><span class="switch-circ"></span></span></button>';
-}
 function renderSeguridad16() {
   var sinBlq = deteccionActiva() === 'SIN_BLOQUEO';
   var kp = clavePropiaActiva();
@@ -6385,9 +6517,8 @@ function renderSeguridad16() {
         (seguridad.tiempo === o[0] ? '<span class="donut"></span>' : '<span class="circ-vacio"></span>') + '</button>';
     }).join('') + '</div>';
   h += '<div class="seccion" style="margin-top:22px;">PRIVACIDAD</div>';
-  h += '<div class="tarjeta" style="padding:0;margin-top:8px;">' +
-    filaPrivacidad16('ocultar', 'Ocultar la app en "recientes"', 'No muestra tus deudores al cambiar de app', seguridad.ocultarRecientes) +
-    filaPrivacidad16('capturas', 'No permitir capturas de pantalla', 'Protege cédulas y teléfonos', seguridad.bloquearCapturas) + '</div>';
+  // Un navegador no deja hacer ninguna de las dos cosas: prometerlas daba una falsa seguridad (DECISIONES 41).
+  h += '<div class="ayuda-campo">La versión web no puede impedir las capturas de pantalla ni ocultarse en &quot;recientes&quot;. Esas dos opciones vienen en la app para Android.</div>';
   return h;
 }
 
@@ -6752,14 +6883,22 @@ elPantalla.addEventListener('touchend', function (e) {
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
   navigator.serviceWorker.addEventListener('message', function (e) {
-    if (!e.data || e.data.que !== 'ir-hoy' || !listo || !seguridad.bienvenidaTerminada) return;
+    var que = e.data && e.data.que;
+    if ((que !== 'ir-hoy' && que !== 'ir-respaldo') || !listo || !seguridad.bienvenidaTerminada) return;
     cerrarHoja(true); cerrarDialogo(true);
-    pila = [{ v: 'pestana', tab: 'hoy' }]; render();
+    if (que === 'ir-respaldo') irARespaldo();
+    else { pila = [{ v: 'pestana', tab: 'hoy' }]; render(); }
   });
+}
+/* Al tocar el recordatorio: Respaldo encima de Ajustes, y atrás vuelve a Ajustes. Si hay bloqueo, sale primero. */
+function irARespaldo() {
+  pila = [{ v: 'pestana', tab: 'ajustes' }];
+  irEn({ v: 'respaldo', correo: seguridad.correo || '', errCorreo: null });
 }
 
 /* ========================= arranque ========================= */
-history.replaceState({ d: 1 }, '');
+var abrirEnRespaldo = location.hash === '#respaldo'; // lo pone sw.js al tocar el recordatorio con la app cerrada
+history.replaceState({ d: 1 }, '', location.pathname + location.search);
 render();
 (async function () {
   var leido = false, corregidos = 0;
@@ -6789,7 +6928,8 @@ render();
   }
   listo = true;
   if (corregidos) guardar();
-  render();
+  if (abrirEnRespaldo && seguridad.bienvenidaTerminada) irARespaldo();
+  else render();
   escribirAgenda();
   if (navigator.serviceWorker) registrarAvisosDeFondo();
   descargarTasas(false);

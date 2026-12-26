@@ -1,5 +1,5 @@
-/* Service Worker de Mi Cartera (vitrina v0.12.4): offline real del shell y assets. */
-var CACHE = 'mi-cartera-v0.12.4';
+/* Service Worker de Mi Cartera (vitrina v0.12.5): offline real del shell y assets. */
+var CACHE = 'mi-cartera-v0.12.5';
 var SHELL = ['./', './index.html', './manifest.webmanifest',
   './assets/inter_regular.otf', './assets/inter_medium.otf', './assets/inter_semibold.otf',
   './assets/inter_bold.otf', './assets/inter_extrabold.otf', './assets/icono-a.svg',
@@ -29,7 +29,8 @@ self.addEventListener('fetch', function (e) {
 
 /* ---------- Aviso diario (B11, DECISIONES 40) ----------
    index.html deja en la base la clave 'avisos' (qué decir cada día, a qué hora y si suena).
-   'avisosHechos' = { dia, nivel }: 1 = salió callado antes de la hora, 2 = ya avisó hoy. */
+   'avisosHechos' = { dia, nivel }: 1 = salió callado antes de la hora, 2 = ya avisó hoy.
+   El recordatorio de respaldo de los viernes va en avisos.respaldo y 'respaldoHecho' (DECISIONES 41). */
 function abrirBase() {
   return new Promise(function (res, rej) {
     var p = indexedDB.open('mi-cartera');
@@ -51,23 +52,32 @@ async function avisarDelDia() {
   if (Notification.permission !== 'granted') return;
   var db = await abrirBase(), ahora = new Date();
   var dia = ahora.getFullYear() + '-' + dos(ahora.getMonth() + 1) + '-' + dos(ahora.getDate());
+  // Lo que toca decir ahora de una agenda ({ activo, minutos, dias }), y lo marca como dicho.
+  function tomar(ag, silencio, hecho, a, clave) {
+    var nivel = ag && ahora.getHours() * 60 + ahora.getMinutes() >= ag.minutos ? 2 : 1;
+    if (!ag || !ag.activo || !ag.dias[dia] || (hecho && hecho.dia === dia && hecho.nivel >= nivel)) return null;
+    a.put({ dia: dia, nivel: nivel }, clave);
+    return { avisos: ag.dias[dia], silencio: silencio || nivel === 1 };
+  }
   try {
     // Leer y marcar van juntos: con dos ventanas abiertas, solo una publica.
-    var agenda = await new Promise(function (res, rej) {
-      var toca = null, tx = db.transaction('estado', 'readwrite'), a = tx.objectStore('estado');
-      var q = a.get('avisos'), h = a.get('avisosHechos');
-      h.onsuccess = function () {
-        var ag = q.result, nivel = ag && ahora.getHours() * 60 + ahora.getMinutes() >= ag.minutos ? 2 : 1;
-        if (!ag || !ag.activo || !ag.dias[dia] || (h.result && h.result.dia === dia && h.result.nivel >= nivel)) return;
-        a.put({ dia: dia, nivel: nivel }, 'avisosHechos');
-        toca = { avisos: ag.dias[dia], silencio: ag.silencio || nivel === 1 };
+    var toca = await new Promise(function (res, rej) {
+      var t = {}, tx = db.transaction('estado', 'readwrite'), a = tx.objectStore('estado');
+      var q = a.get('avisos'), h = a.get('avisosHechos'), r = a.get('respaldoHecho');
+      r.onsuccess = function () {
+        var ag = q.result;
+        if (!ag) return;
+        t.cobros = tomar(ag, ag.silencio, h.result, a, 'avisosHechos');
+        t.respaldo = tomar(ag.respaldo, ag.silencio, r.result, a, 'respaldoHecho');
       };
-      tx.oncomplete = function () { res(toca); };
+      tx.oncomplete = function () { res(t); };
       tx.onabort = function () { rej(tx.error); };
     });
-    if (!agenda) return;
-    await publicar('atrasados', agenda.avisos.atrasados, agenda.silencio);
-    await publicar('cobros', agenda.avisos.cobros, agenda.silencio);
+    if (toca.cobros) {
+      await publicar('atrasados', toca.cobros.avisos.atrasados, toca.cobros.silencio);
+      await publicar('cobros', toca.cobros.avisos.cobros, toca.cobros.silencio);
+    }
+    if (toca.respaldo) await publicar('respaldo', toca.respaldo.avisos, toca.respaldo.silencio);
   } finally { db.close(); }
 }
 self.addEventListener('periodicsync', function (e) { if (e.tag === 'avisos') e.waitUntil(avisarDelDia()); });
@@ -80,10 +90,11 @@ self.addEventListener('message', function (e) {
   e.waitUntil(tarea.then(function () { responder(true); }, function () { responder(false); }));
 });
 self.addEventListener('notificationclick', function (e) {
+  var respaldo = e.notification.tag === 'respaldo';
   e.notification.close();
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (vs) {
-    if (!vs.length) return self.clients.openWindow('./');
-    vs[0].postMessage({ que: 'ir-hoy' });
+    if (!vs.length) return self.clients.openWindow(respaldo ? './#respaldo' : './');
+    vs[0].postMessage({ que: respaldo ? 'ir-respaldo' : 'ir-hoy' });
     return vs[0].focus();
   }));
 });
