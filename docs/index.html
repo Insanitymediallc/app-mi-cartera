@@ -396,10 +396,15 @@
   .btn-borde-verde { margin-top: 12px; width: 100%; min-height: 48px; border-radius: 14px; background: #FFFFFF; border: 1.5px solid #0F5A3C;
                      color: #0F5A3C; font-size: 15px; font-weight: 700; padding: 10px 14px; display: flex; align-items: center; justify-content: center; }
   .btn-borde-verde:disabled { opacity: 0.4; cursor: not-allowed; }
-  .chips-vars { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; }
-  .chip-var { min-height: 44px; padding: 0 12px; border-radius: 999px; background: #E3F0E8; border: 1px solid var(--borde-verde-claro); color: #0F5A3C; font-size: 13px; font-weight: 700; }
+  .chips-vars { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip-var { min-height: 44px; padding: 0 14px; border-radius: 999px; background: #FFFFFF; color: #0F5A3C; font-size: 13px; font-weight: 700; }
   .caja-msg { width: 100%; min-height: 92px; border-radius: 14px; background: var(--tarjeta); border: 1.5px solid transparent; padding: 12px 14px;
               font: inherit; font-size: 15px; line-height: 1.45; color: #17211C; resize: vertical; }
+  .tarjeta-msg { margin-top: 12px; padding: 14px; border-radius: 20px; background: var(--tarjeta); }
+  .tarjeta-msg label { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 16px; font-weight: 700; }
+  .tarjeta-msg label span { flex: none; width: 40px; height: 40px; border-radius: 50%; background: #E3F0E8; color: #0F5A3C; display: flex; align-items: center; justify-content: center; }
+  .tarjeta-msg label svg { width: 20px; height: 20px; }
+  .tarjeta-msg .caja-msg { display: block; background: #FFFFFF; }
   .caja-msg:focus { outline: none; border-color: #0F5A3C; }
   .caja-msg.wa-previa { background: var(--verde-claro); border: 0; border-radius: 14px; color: var(--texto); min-height: 108px; }
   .btn-wa-abrir { display: flex; align-items: center; justify-content: center; gap: 8px; }
@@ -564,30 +569,34 @@
   .item-pago-dlg .acciones { display: flex; gap: 8px; margin-top: 4px; }
   .item-pago-dlg .acciones button { min-height: 44px; padding: 0 8px; font-size: 14px; font-weight: 700; border-radius: 10px; }
   /* ====== Seguridad y bloqueo ====== */
-  .icono-app-bienvenida { width: 104px; height: 104px; border-radius: 23px; background: #0F5A3C; color: #FFFFFF;
-                          display: flex; align-items: center; justify-content: center; margin: 36px auto 0; }
+  .portada { margin-top: 10px; padding: 30px 20px; border-radius: 28px; background: var(--degradado); box-shadow: var(--sombra-verde); color: #FFFFFF; text-align: center; }
+  .portada .circ { width: 76px; height: 76px; margin: 0 auto; border-radius: 50%; background: #FFFFFF; color: #0F5A3C; display: flex; align-items: center; justify-content: center; }
+  .portada .circ svg { width: 40px; height: 40px; }
+  .franja-oscura { margin-top: 10px; padding: 16px; border-radius: 20px; background: var(--degradado); box-shadow: var(--sombra-verde); color: #FFFFFF; }
+  .franja-oscura .fila { display: flex; align-items: center; gap: 14px; font-size: 15px; font-weight: 500; line-height: 1.4; }
+  .franja-oscura .circ { flex: none; width: 48px; height: 48px; border-radius: 50%; background: #FFFFFF; color: #0F5A3C; display: flex; align-items: center; justify-content: center; }
+  .franja-oscura .circ svg { width: 22px; height: 22px; }
   .icono-app-bloqueo { width: 88px; height: 88px; border-radius: 20px; background: #0A4A31;
                        display: flex; align-items: center; justify-content: center; }
   .icono-app-bloqueo .circ { width: 60px; height: 60px; border-radius: 50%; background: #FFFFFF; color: #0F5A3C;
                              display: flex; align-items: center; justify-content: center; }
-  .bienvenida-tit { margin-top: 22px; font-size: 34px; font-weight: 800; text-align: center; line-height: 1.15; }
-  .bienvenida-sub { margin-top: 10px; font-size: 16px; font-weight: 500; color: #5A655F; text-align: center; line-height: 1.4; }
-  .beneficio { margin-top: 12px; display: flex; align-items: center; gap: 14px; background: var(--tarjeta);
-                border-radius: 20px; padding: 16px; text-align: left; }
-  .beneficio .caja { flex: none; width: 42px; height: 42px; border-radius: 999px; background: #E3F0E8; color: #0F5A3C;
+  .bienvenida-tit { margin-top: 18px; font-size: 28px; font-weight: 800; line-height: 1.15; }
+  .bienvenida-sub { margin-top: 8px; font-size: 15px; font-weight: 500; color: var(--verde-sub); line-height: 1.4; }
+  .beneficio { padding: 10px 0; display: flex; align-items: center; gap: 12px; text-align: left; }
+  .portada + .beneficio { margin-top: 10px; }
+  .beneficio .caja { flex: none; width: 48px; height: 48px; border-radius: 999px; background: #E3F0E8; color: #0F5A3C;
                      display: flex; align-items: center; justify-content: center; }
-  .beneficio .tit { font-size: 16px; font-weight: 800; color: #17211C; }
-  .beneficio .sub { margin-top: 2px; font-size: 14px; font-weight: 500; color: #5A655F; line-height: 1.35; }
+  .beneficio .tit { font-size: 16px; font-weight: 700; color: #17211C; }
+  .beneficio .sub { margin-top: 2px; font-size: 13px; font-weight: 500; color: #5A655F; line-height: 1.35; }
   .btn-recuperar { margin-top: 10px; width: 100%; min-height: 56px; border-radius: 14px; background: var(--tarjeta);
                    border: 1.5px solid transparent; color: #17211C; font-size: 16px; font-weight: 700;
                    display: flex; align-items: center; justify-content: center; gap: 8px; }
   .nota-bienvenida { margin-top: 14px; font-size: 13px; font-weight: 500; color: #5A655F; text-align: center; line-height: 1.4; }
-  .tit-pantalla-grande { font-size: 28px; font-weight: 800; line-height: 1.15; }
   .sub-pantalla-grande { margin-top: 6px; font-size: 16px; font-weight: 500; color: #5A655F; line-height: 1.4; }
   .enc-paso { margin-top: 20px; display: flex; align-items: center; gap: 10px; }
   .enc-paso .num { flex: none; width: 26px; height: 26px; border-radius: 50%; background: #0F5A3C; color: #FFFFFF;
                    font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
-  .enc-paso .txt { font-size: 18px; font-weight: 800; color: #17211C; }
+  .enc-paso .txt { font-size: 16px; font-weight: 700; color: #17211C; }
   .tarjeta-opcion { margin-top: 10px; width: 100%; background: var(--tarjeta); border-radius: 20px;
                     padding: 16px; display: flex; align-items: center; gap: 12px; text-align: left; }
   .tarjeta-opcion.elegida { border: 2px solid #0F5A3C; background: #E3F0E8; }
@@ -596,11 +605,18 @@
   .tarjeta-opcion .tit { font-size: 16px; font-weight: 800; color: #17211C; display: block; }
   .tarjeta-opcion .sub { margin-top: 4px; font-size: 14px; font-weight: 500; color: #5A655F; line-height: 1.35; }
   .tarjeta-opcion .sub b { color: #17211C; }
+  .tarjeta-opcion.con-icono { padding: 14px; }
+  .tarjeta-opcion.con-icono .tit { font-weight: 700; }
+  .tarjeta-opcion.con-icono .sub { margin-top: 2px; font-size: 13px; }
+  .tarjeta-opcion.con-icono.elegida { border: 0; background: var(--degradado); box-shadow: var(--sombra-verde); }
+  .con-icono.elegida .tit { color: #FFFFFF; }
+  .con-icono.elegida .sub { color: var(--verde-sub); }
   .marca-circ { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid #CFCBBF; box-sizing: border-box; }
   .marca-circ.on { background: #0F5A3C; border: 0; color: #FFFFFF; display: flex; align-items: center; justify-content: center; }
-  .caja-icono-17 { flex: none; width: 44px; height: 44px; border-radius: 999px; background: #E3F0E8; color: #0F5A3C;
+  .con-icono .marca-circ.on { background: #FFFFFF; color: #0F5A3C; }
+  .caja-icono-17 { flex: none; width: 48px; height: 48px; border-radius: 999px; background: #E3F0E8; color: #0F5A3C;
                    display: flex; align-items: center; justify-content: center; }
-  .caja-icono-17.elegida { background: #0F5A3C; color: #FFFFFF; }
+  .caja-icono-17.elegida { background: #FFFFFF; }
   .caja-icono-17 svg { width: 24px; height: 24px; }
   .beneficio .caja svg { width: 22px; height: 22px; }
   .chip-recomendado { display: inline-block; margin-top: 6px; background: #0F5A3C; color: #FFFFFF;
@@ -610,7 +626,8 @@
   .campo-correo::placeholder { color: #5A655F; font-weight: 500; }
   .campo-correo:focus { outline: none; border-color: #0F5A3C; }
   .campo-correo.error { border-color: #8A4B00; }
-  .boton-alerta-02 { margin-top: 12px; width: 100%; min-height: 48px; border-radius: 12px; background: #E3F0E8;
+  .alerta-02 { display: flex; align-items: center; gap: 12px; font-size: 13px; font-weight: 500; line-height: 1.4; color: #5A655F; }
+  .boton-alerta-02 { margin-top: 12px; width: 100%; min-height: 48px; border-radius: 14px; background: #FFFFFF;
                      color: #0F5A3C; font-size: 15px; font-weight: 800; display: flex; align-items: center;
                      justify-content: center; gap: 8px; }
   .nota-listo { margin-top: 8px; text-align: center; font-size: 13px; font-weight: 500; color: #5A655F; }
@@ -4105,16 +4122,13 @@ function bindTasaManual(s) {
 function renderMensajes(s) {
   var vars = ['{nombre}', '{cuota}', '{monto}', '{fecha}', '{bolivares}', '{cuando}'];
   return '<div class="encabezado-interno"><button class="volver" data-act="atras" aria-label="Volver">' + ICON.back + '</button>Mensajes de WhatsApp</div>' +
-    '<div class="ayuda-campo" style="margin-top:8px;">Toca un dato para insertarlo en el mensaje que estás editando:</div>' +
-    '<div class="chips-vars">' + vars.map(function (vr) {
+    franjaOscura(ICON.chat, 'Toca un dato para insertarlo en el mensaje que estás editando:', '<div class="chips-vars">' + vars.map(function (vr) {
       return '<button type="button" class="chip-var" data-act="ins-var" data-var="' + esc(vr) + '">' + esc(vr) + '</button>';
-    }).join('') + '</div>' +
-    '<div class="campo" style="margin-top:14px;"><label class="etiqueta" for="msgRec">Recordatorio de cuota</label>' +
-      '<textarea class="caja-msg" id="msgRec">' + esc(s.rec) + '</textarea><div class="error-campo" id="em-rec" hidden></div></div>' +
-    '<div class="campo"><label class="etiqueta" for="msgAtr">Cobro por atraso</label>' +
-      '<textarea class="caja-msg" id="msgAtr">' + esc(s.atr) + '</textarea><div class="error-campo" id="em-atr" hidden></div></div>' +
-    '<div class="campo"><label class="etiqueta" for="msgBla">Mensaje en blanco</label>' +
-      '<textarea class="caja-msg" id="msgBla">' + esc(s.bla) + '</textarea><div class="error-campo" id="em-bla" hidden></div></div>' +
+    }).join('') + '</div>') +
+    [['msgRec', 'rec', ICON.bell, 'Recordatorio de cuota'], ['msgAtr', 'atr', ICON.clock, 'Cobro por atraso'], ['msgBla', 'bla', ICON.chat, 'Mensaje en blanco']].map(function (m) {
+      return '<div class="tarjeta-msg"><label for="' + m[0] + '"><span>' + m[2] + '</span>' + m[3] + '</label>' +
+        '<textarea class="caja-msg" id="' + m[0] + '">' + esc(s[m[1]]) + '</textarea><div class="error-campo" id="em-' + m[1] + '" hidden></div></div>';
+    }).join('') +
     '<button class="boton-principal" data-act="guardar-msgs">Guardar cambios</button>' +
     '<button class="btn-borde-gris" data-act="pedir-orig-msgs">Volver a los textos originales</button>';
 }
@@ -5478,7 +5492,7 @@ function pdUsuario(id) { return pd.datos && pd.datos.usuarios.find(function (u) 
 function renderPanel(s) {
   if (!pdAbierto()) {
     return pdCabecera('Panel de dueño') + (pd.error ? pdAviso(pd.error) : '') +
-      '<p class="pd-texto">Aquí ves a quién le vendiste la app, creas seriales y puedes bloquear una licencia.</p>' +
+      franjaOscura(ICON.key, 'Aquí ves a quién le vendiste la app, creas seriales y puedes bloquear una licencia.') +
       '<div class="campo"><label class="etiqueta" for="pdCodigo">Código de dueño</label>' +
         '<input class="caja' + (s.err ? ' error' : '') + '" id="pdCodigo" type="password" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="DUEN-…" value="' + esc(s.codigo || '') + '"' + (pd.ocupado ? ' disabled' : '') + '>' +
         (s.err ? '<div class="error-campo" role="alert">' + esc(s.err) + '</div>' : '') + '</div>' +
@@ -6809,10 +6823,20 @@ function bindBloqueo(s) {
 }
 
 /* --- 01 Bienvenida --- */
+function portadaHtml(texto) {
+  return '<div class="portada"><span class="circ">' + ICON.dolar + '</span><div class="bienvenida-tit">Mi Cartera</div><div class="bienvenida-sub">' + texto + '</div></div>';
+}
+function franjaOscura(icono, texto, abajo) {
+  return '<div class="franja-oscura"><div class="fila"><span class="circ">' + icono + '</span><span>' + texto + '</span></div>' + (abajo || '') + '</div>';
+}
+function opcionElegible(datos, icono, tit, sub, elegida, apagada) {
+  return '<button class="tarjeta-opcion con-icono' + (elegida ? ' elegida' : '') + (apagada ? ' apagada' : '') + '" ' + datos + ' aria-pressed="' + !!elegida + '"' + (apagada ? ' disabled' : '') + '>' +
+    '<span class="caja-icono-17' + (elegida ? ' elegida' : '') + '">' + icono + '</span>' +
+    '<span class="cuerpo"><span class="tit">' + esc(tit) + '</span><div class="sub">' + esc(sub) + '</div></span>' +
+    '<span class="marca-circ' + (elegida ? ' on' : '') + '">' + (elegida ? ICON.check : '') + '</span></button>';
+}
 function renderErrorDatos() {
-  return '<div class="icono-app-bienvenida"><span style="width:52px;height:52px;display:block;">' + ICON.dolar + '</span></div>' +
-    '<div class="bienvenida-tit">Mi Cartera</div>' +
-    '<div class="bienvenida-sub">No se pudieron leer tus datos. No se borró nada. Cierra las otras ventanas de la app e inténtalo de nuevo.</div>' +
+  return portadaHtml('No se pudieron leer tus datos. No se borró nada. Cierra las otras ventanas de la app e inténtalo de nuevo.') +
     '<button class="boton-principal" style="margin-top:28px;" data-act="reintentar-datos">Reintentar</button>';
 }
 function renderBienvenida() {
@@ -6821,13 +6845,11 @@ function renderBienvenida() {
     [ICON.chat, 'WhatsApp y vouchers', 'Cobra y manda comprobantes en un toque'],
     [ICON.tabla, 'Respaldo en PDF', 'Recupera todo si pierdes el teléfono']
   ];
-  return '<div class="icono-app-bienvenida"><span style="width:52px;height:52px;display:block;">' + ICON.dolar + '</span></div>' +
-    '<div class="bienvenida-tit">Mi Cartera</div>' +
-    '<div class="bienvenida-sub">Lleva el control de quién te debe, sin papeles ni tickets acumulados.</div>' +
+  return portadaHtml('Lleva el control de quién te debe, sin papeles ni tickets acumulados.') +
     beneficios.map(function (b) {
       return '<div class="beneficio"><span class="caja">' + b[0] + '</span><span><span class="tit" style="display:block;">' + esc(b[1]) + '</span><span class="sub" style="display:block;">' + esc(b[2]) + '</span></span></div>';
     }).join('') +
-    '<button class="boton-principal" style="margin-top:28px;" data-act="bien-empezar">Empezar</button>' +
+    '<button class="boton-principal" style="margin-top:18px;" data-act="bien-empezar">Empezar</button>' +
     '<button class="btn-recuperar" data-act="bien-recuperar">' + ICON.upload + 'Recuperar mis datos de un respaldo</button>' +
     '<div class="nota-bienvenida">Tus datos se guardan solo en tu teléfono. Ningún deudor entra a la app.</div>';
 }
@@ -6848,26 +6870,19 @@ function renderConfigura() {
   var op1 = configAcceso.modo === 'TELEFONO';
   var op2 = configAcceso.modo === 'CLAVE_PROPIA';
   var titOp2 = op2 && seguridad.tipoClave ? textoClavePropiaCorta(seguridad.tipoClave) : 'Con una clave solo para esta app';
-  return '<div class="encabezado-interno"><button class="volver" data-act="atras" aria-label="Volver">' + ICON.back + '</button></div>' +
-    '<div class="tit-pantalla-grande" style="margin-top:8px;">Configura tu acceso</div>' +
-    '<div class="sub-pantalla-grande">Son 3 pasos y los puedes cambiar después en Ajustes.</div>' +
+  return '<div class="encabezado-interno"><button class="volver" data-act="atras" aria-label="Volver">' + ICON.back + '</button><span class="tit-pantalla-grande">Configura tu acceso</span></div>' +
+    franjaOscura(ICON.lock, 'Son 3 pasos y los puedes cambiar después en Ajustes.') +
     '<div class="enc-paso"><span class="num">1</span><span class="txt">¿Cómo quieres desbloquear la app?</span></div>' +
-    '<button class="tarjeta-opcion' + (op1 ? ' elegida' : '') + (sinBlq ? ' apagada' : '') + '" data-act="cfg-op1"' + (sinBlq ? ' disabled' : '') + '>' +
-      '<span class="cuerpo"><span class="tit">Con el bloqueo de mi teléfono</span>' +
-      '<div class="sub">' + esc(textoDeteccion02()) + '</div></span>' +
-      '<span class="marca-circ' + (op1 ? ' on' : '') + '">' + (op1 ? ICON.check : '') + '</span></button>' +
+    opcionElegible('data-act="cfg-op1"', ICON_METODO.PAGO_MOVIL, 'Con el bloqueo de mi teléfono', textoDeteccion02(), op1, sinBlq) +
     (sinBlq ? notaWebBloqueo() : '') +
-    '<button class="tarjeta-opcion' + (op2 ? ' elegida' : '') + '" data-act="cfg-op2">' +
-      '<span class="cuerpo"><span class="tit">' + esc(titOp2) + '</span>' +
-      '<div class="sub">PIN, patrón o contraseña distintos a los del teléfono.</div></span>' +
-      '<span class="marca-circ' + (op2 ? ' on' : '') + '">' + (op2 ? ICON.check : '') + '</span></button>' +
+    opcionElegible('data-act="cfg-op2"', ICON.key, titOp2, 'PIN, patrón o contraseña distintos a los del teléfono.', op2) +
     '<div class="enc-paso"><span class="num">2</span><span class="txt">Correo para tus respaldos</span></div>' +
     '<input class="campo-correo' + (configAcceso.errCorreo ? ' error' : '') + '" id="cfgCorreo" type="email" placeholder="tucorreo@gmail.com" value="' + esc(configAcceso.correo) + '" autocomplete="off">' +
     '<div class="ayuda-campo">Opcional. La app de Android lo pone como destinatario cuando envías tu respaldo.</div>' +
     (configAcceso.errCorreo ? '<div class="error-campo">Escribe un correo válido</div>' : '') +
     '<div class="enc-paso"><span class="num">3</span><span class="txt">Alertas de cobro</span></div>' +
     '<div class="tarjeta" style="margin-top:10px;">' +
-      '<div class="sub-pantalla-grande" style="margin-top:0;font-size:15px;">Para avisarte cada mañana quién te debe pagar hoy, con el sonido que elijas.</div>' +
+      '<div class="alerta-02"><span class="caja-icono-17">' + ICON.bell + '</span><span>Para avisarte cada mañana quién te debe pagar hoy, con el sonido que elijas.</span></div>' +
       '<button class="boton-alerta-02" data-act="cfg-alertas">' + (configAcceso.alertas ? ICON.check : ICON.bell) +
       (configAcceso.alertas ? 'Alertas activadas' : 'Permitir alertas') + '</button></div>' +
     '<button class="boton-principal" style="margin-top:24px;" data-act="cfg-listo"' + (configAcceso.modo ? '' : ' disabled') + '>Listo, entrar</button>' +
@@ -6925,15 +6940,10 @@ function renderClaveApp17(s) {
     ['CONTRASENA', 'Contraseña', 'Letras y números, mínimo 6', ICON.key]
   ];
   return encabezadoInterno('Clave solo para esta app') +
-    '<div class="sub-pantalla-grande" style="margin-top:8px;">Elige cómo quieres desbloquear esta app. Será distinto al bloqueo de tu teléfono.</div>' +
-    tipos.map(function (tp) {
-      var e = tipoElegida === tp[0];
-      return '<button class="tarjeta-opcion' + (e ? ' elegida' : '') + '" data-act="tipo-clave" data-t="' + tp[0] + '">' +
-        '<span class="caja-icono-17' + (e ? ' elegida' : '') + '"><span style="width:24px;height:24px;display:block;">' + tp[3] + '</span></span>' +
-        '<span class="cuerpo"><span class="tit">' + tp[1] + '</span><div class="sub">' + tp[2] + '</div></span>' +
-        '<span class="marca-circ' + (e ? ' on' : '') + '">' + (e ? ICON.check : '') + '</span></button>';
-    }).join('') +
-    '<div class="tarjeta" style="margin-top:12px;font-size:14px;font-weight:600;color:#5A655F;line-height:1.4;">Siempre puedes volver al bloqueo de tu teléfono desde Ajustes, en Seguridad y bloqueo.</div>' +
+    franjaOscura(ICON.lock, 'Elige cómo quieres desbloquear esta app. Será distinto al bloqueo de tu teléfono.') +
+    '<div class="sec-tit">Tipo de clave</div>' +
+    tipos.map(function (tp) { return opcionElegible('data-act="tipo-clave" data-t="' + tp[0] + '"', tp[3], tp[1], tp[2], tipoElegida === tp[0]); }).join('') +
+    '<div class="ayuda-campo" style="margin-top:12px;">Siempre puedes volver al bloqueo de tu teléfono desde Ajustes, en Seguridad y bloqueo.</div>' +
     '<button class="boton-principal" style="margin-top:24px;" data-act="clave-app-continuar">Continuar</button>';
 }
 
