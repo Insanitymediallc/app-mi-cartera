@@ -67,6 +67,26 @@
   .fila-ajustes .nombre { font-size: 17px; font-weight: 700; display: block; }
   .fila-ajustes .sub { font-size: 13px; font-weight: 600; color: #5A655F; display: block; margin-top: 2px; }
   .fila-ajustes .flecha { color: #17211C; }
+  .fila-ajustes.pd-fila { background: #E3F0E8; border: 2px solid #0F5A3C; }
+  .pd-fila .caja-icono { background: #0F5A3C; color: #FFFFFF; }
+  .pd-titulo { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pd-texto { margin: 14px 0 4px; font-size: 15px; line-height: 1.45; color: #3D4A43; }
+  .pd-chico { display: block; font-size: 13px; font-weight: 600; color: #5A655F; line-height: 1.4; }
+  .pd-resumen { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .pd-resumen > div { margin-top: 0; padding: 14px; min-width: 0; }
+  .pd-resumen .tarjeta .rotulo { font-size: 12px; font-weight: 700; color: #5A655F; }
+  .pd-resumen .tarjeta .grande { font-size: 22px; font-weight: 800; color: #0F5A3C; }
+  .boton-principal.con-ico svg, .btn-recuperar svg, .aviso-ambar-13 svg { flex: none; width: 20px; height: 20px; }
+  .pd-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pd-pie { margin: 16px 0 8px; display: flex; flex-direction: column; align-items: center; }
+  .pd-centro { text-align: center; }
+  .pd-serial { margin: 8px 0 10px; font-size: 26px; line-height: 1.3; font-weight: 800; color: #0F5A3C; user-select: all; }
+  .pd-ficha { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+  .pd-ficha .datos { flex: 1; min-width: 0; }
+  .btn-recuperar.pd-rojo { color: #A12B1F; border-color: #E8B9B3; }
+  .chip-usuario { flex: none; border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 700; white-space: nowrap; background: #E3F0E8; color: #0F5A3C; }
+  .chip-usuario.SIN_ACTIVAR, .iniciales.pd-SIN_ACTIVAR { background: #FFF0D9; color: #8A4B00; }
+  .chip-usuario.BLOQUEADO, .iniciales.pd-BLOQUEADO { background: #FBE9E7; color: #A12B1F; }
   .version-app { margin: 16px 0 12px; text-align: center; font-size: 14px; color: #5A655F; }
   .barra { display: flex; background: var(--superficie); border-top: 1px solid var(--borde-tarjeta);
            padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); flex: none; }
@@ -1923,6 +1943,10 @@ function render() {
   else if (s.v === 'alertas') h = renderAlertas();
   else if (s.v === 'respaldo') h = renderRespaldo13(s);
   else if (s.v === 'pdf') h = renderPdf14();
+  else if (s.v === 'panel') h = renderPanel(s);
+  else if (s.v === 'panel-venta') h = renderPanelVenta(s);
+  else if (s.v === 'panel-serial') h = renderPanelSerial(s);
+  else if (s.v === 'panel-usuario') h = renderPanelUsuario(s);
   else if (s.v === 'error-datos') h = renderErrorDatos();
   else if (s.v === 'bienvenida') h = renderBienvenida();
   else if (s.v === 'configura') h = renderConfigura();
@@ -1954,6 +1978,7 @@ function render() {
   if (s.v === 'tasa-manual') bindTasaManual(s);
   if (s.v === 'mensajes') bindMensajes(s);
   if (s.v === 'configura') bindConfigura();
+  if (s.v.indexOf('panel') === 0) bindPanel(s);
   if (s.v === 'crear-clave') bindCrearClave(s);
   if (s.v === 'verificar') bindBloqueo(s);
   if (s.v === 'exportar') bindExportar28(s);
@@ -3849,7 +3874,9 @@ function renderAjustes() {
     : diasR === 1 ? 'Último respaldo ayer'
     : ('Último respaldo hace ' + diasR + ' días');
   var tocaResp = diasR == null || diasR >= 7;
-  return '<div class="titulo">Ajustes</div>' + AJUSTES.map(function (a) {
+  return '<div class="titulo">Ajustes</div>' +
+    '<button class="fila-ajustes pd-fila" data-act="ir-panel"><span class="caja-icono">' + ICON.key + '</span><span class="txt-ajustes"><span class="nombre">Panel de dueño</span><span class="sub">Usuarios, ventas y seriales</span></span><span class="flecha">' + ICON.next + '</span></button>' +
+    AJUSTES.map(function (a) {
     var act = a[0] === 'Respaldo' ? ' data-act="ir-respaldo"'
       : a[0] === 'PDF de deudores' ? ' data-act="ir-pdf"'
       : a[0] === 'Tasas del dólar y euro' ? ' data-act="ir-tasas"'
@@ -4954,6 +4981,8 @@ document.getElementById('app').addEventListener('click', function (e) {
   /* Seguridad y bloqueo */
   else if (a === 'ir-respaldo') irEn({ v: 'respaldo' });
   else if (a === 'ir-pdf') irEn({ v: 'pdf' });
+  else if (a === 'ir-panel') { pd.error = null; irEn({ v: 'panel' }); pdCargar(); }
+  else if (a.indexOf('pd-') === 0 && s.v.indexOf('panel') === 0) accionPanel(a, t, s);
   else if ((a === 'resp-guardar' || a === 'resp-enviar') && s.v === 'respaldo') { if (toqueExterno()) hacerRespaldo(a === 'resp-guardar'); }
   else if (a === 'resp-rec' && s.v === 'respaldo') {
     if (respaldoOcupado) return;
@@ -5194,14 +5223,274 @@ document.getElementById('app').addEventListener('click', function (e) {
     }
   } else if (d === 'reparacion-vista') {
     avisoReparacion = []; cerrarDialogo(); guardar();
+  } else if (d === 'pd-bloquear' || d === 'pd-liberar') {
+    cerrarDialogo();
+    pdHacer(d.slice(3), +t.dataset.id, d === 'pd-bloquear' ? 'Bloqueado' : 'Listo: ya puede usar su serial en otro teléfono');
+  } else if (d === 'enviar-respaldo') {
+    var fr = respaldoListo; cerrarDialogo(); if (fr) enviarRespaldo(fr);
   } else if (d === 'confirmar-recuperar') {
     cerrarDialogo();
     aplicarRespaldoPendiente();
   } else {
-    respaldoPendiente = null;
+    respaldoPendiente = null; respaldoListo = null;
     cerrarDialogo();
   }
 });
+
+/* ========================= Panel de dueño (DECISIONES 43 y 45) =========================
+   Ventas y seriales de la app de Android. Aquí no hay secretos: sin el código del dueño, la libreta no responde nada. */
+var LIBRETA = 'https://mi-cartera-licencias.humanproject.workers.dev/v1/dueno/';
+var METODOS_VENTA = [['PAGO_MOVIL', 'Pago móvil'], ['ZELLE', 'Zelle'], ['EFECTIVO', 'Efectivo'], ['USDT', 'USDT']];
+var ESTADOS_USUARIO = { ACTIVO: 'Activo', SIN_ACTIVAR: 'Sin activar', BLOQUEADO: 'Bloqueado' };
+var CLAVE_PANEL = 'mi-cartera-panel'; // en este navegador, aparte de los datos: no viaja en el respaldo
+var pd = { datos: null, error: null, cargando: false, ocupado: false, ejemplo: null, texto: '', filtro: '' };
+function pdGuardado() { try { return JSON.parse(localStorage.getItem(CLAVE_PANEL)) || {}; } catch (e) { return {}; } }
+function pdGuardar(o) { try { localStorage.setItem(CLAVE_PANEL, JSON.stringify(o)); } catch (e) {} }
+function pdAzar(n) { return Array.from(crypto.getRandomValues(new Uint8Array(n)), function (b) { return b.toString(16).padStart(2, '0'); }).join(''); }
+function pdAbierto() { return !!(pd.ejemplo || pdGuardado().llave); }
+function pdLimpiar() { pd.datos = null; pd.error = null; pd.ejemplo = null; pd.texto = ''; pd.filtro = ''; }
+
+/* Devuelve la respuesta o lanza un Error con el texto para el dueño. */
+async function pdPedir(accion, datos) {
+  if (pd.ejemplo) return pdResponderEjemplo(accion, datos || {});
+  var g = pdGuardado(), cab = { 'content-type': 'application/json' }, r, j;
+  if (accion !== 'entrar') cab.authorization = 'Bearer ' + g.llave;
+  try {
+    r = await fetch(LIBRETA + accion, { method: 'POST', headers: cab, body: JSON.stringify(datos || {}), signal: AbortSignal.timeout(15000) });
+    j = await r.json();
+  } catch (e) { throw new Error('No pude conectarme. Revisa tu internet y prueba otra vez.'); }
+  if (r.ok) return j;
+  if (r.status === 429) throw new Error('Demasiados intentos. Espera un minuto y prueba otra vez.');
+  if (r.status === 401) {
+    if (accion === 'entrar') throw new Error('Ese código no es correcto.');
+    delete g.llave; pdGuardar(g); pd.datos = null;
+    throw new Error('Escribe tu código de dueño otra vez.');
+  }
+  if (r.status < 500) throw new Error('La libreta no aceptó esos datos. Revísalos.');
+  throw new Error('La libreta no respondió. Prueba otra vez.');
+}
+function pdPintar() { // solo si sigue mirando el panel y no hay nada encima
+  if (listo && !bloqueado && !dialogoActivo && pantallaActual().v.indexOf('panel') === 0) render();
+}
+async function pdCargar() {
+  if (pd.cargando || !pdAbierto()) return;
+  pd.cargando = true; pd.error = null;
+  try { pd.datos = await pdPedir('lista'); } catch (e) { pd.error = e.message; }
+  pd.cargando = false;
+  var foco = document.activeElement;
+  if (foco && foco.id === 'pdBuscar') { var z = document.getElementById('pdZona'); if (z) z.innerHTML = pdZona(); }
+  else if (!(foco && /^pd/.test(foco.id || '')) || !pantallaActual().v.endsWith('venta')) pdPintar();
+}
+function pdPoner(u) {
+  if (!pd.datos) return;
+  var i = pd.datos.usuarios.findIndex(function (x) { return x.id === u.id; });
+  if (i >= 0) pd.datos.usuarios[i] = u; else pd.datos.usuarios.unshift(u);
+}
+async function pdEntrar(s) {
+  if (pd.ocupado) return;
+  if (!(s.codigo || '').trim()) { s.err = 'Escribe tu código de dueño.'; render(); return; }
+  pd.ocupado = true; s.err = null; render();
+  var g = pdGuardado(); if (!g.aparato) g.aparato = pdAzar(32);
+  try {
+    var r = await pdPedir('entrar', { codigo: s.codigo.trim().slice(0, 80), dispositivo: g.aparato, reto: pdAzar(16) });
+    g.llave = r.llavePanel; pdGuardar(g); s.codigo = '';
+  } catch (e) { s.err = e.message; }
+  pd.ocupado = false; pdPintar();
+  if (!s.err) pdCargar();
+}
+async function pdVender(s) {
+  if (pd.ocupado) return;
+  s.revisar = true; s.err = null;
+  var cent = leerNumero(s.precio), tel = (s.telefono || '').trim();
+  if (!s.nombre.trim() || !normalizarTelWa(tel) || cent == null) { render(); return; }
+  // El mismo pedido al repetir sin cambios: si se cortó el internet, no se crean dos ventas
+  var firma = JSON.stringify([s.nombre, tel, cent, s.metodo, s.nota]);
+  if (s.firma !== firma) { s.firma = firma; s.pedido = pdAzar(16); }
+  pd.ocupado = true; render();
+  try {
+    var u = await pdPedir('venta', { pedido: s.pedido, nombre: s.nombre.trim(), telefono: tel, precioCentavos: cent, metodo: s.metodo, nota: s.nota.trim() });
+    pdPoner(u); pd.ocupado = false; pdCargar();
+    if (pantallaActual() === s) reemplazarEn({ v: 'panel-serial', id: u.id });
+    return;
+  } catch (e) { s.err = e.message + (pdAbierto() ? ' Si tocas otra vez sin cambiar nada, no se crea dos veces.' : ''); }
+  pd.ocupado = false; pdPintar();
+}
+async function pdHacer(accion, id, listoTxt) {
+  if (pd.ocupado) return;
+  pd.ocupado = true; pdPintar();
+  try { pdPoner(await pdPedir(accion, { id: id })); mostrarToast(listoTxt); } catch (e) { mostrarToast(e.message); }
+  pd.ocupado = false; pdPintar(); pdCargar();
+}
+async function pdSalir(demas) {
+  if (pd.ejemplo) { pdLimpiar(); render(); return; }
+  if (pd.ocupado) return;
+  pd.ocupado = true;
+  try {
+    await pdPedir('salir', { demas: demas });
+    if (demas) mostrarToast('Listo: tu panel quedó abierto solo aquí.');
+  } catch (e) { mostrarToast(e.message); }
+  if (!demas) { var g = pdGuardado(); delete g.llave; pdGuardar(g); pdLimpiar(); }
+  pd.ocupado = false; pdPintar();
+}
+
+/* Personas inventadas para ver el panel sin código. No sale nada a internet. */
+function pdCrearEjemplo() {
+  var dia = 864e5, t = Date.now();
+  function u(id, nombre, telefono, estado, creada, visto, modelo, metodo, serial) {
+    return { id: id, serial: serial, nombre: nombre, telefono: telefono, precioCentavos: 3000, metodo: metodo, nota: '', creadaEn: t - creada * dia,
+      activadaEn: modelo ? t - (creada - 0.2) * dia : null, modelo: modelo, version: modelo ? '1.0' : null, vistoEn: visto == null ? null : t - visto * dia,
+      bloqueadaEn: estado === 'BLOQUEADO' ? t - 2 * dia : null, estado: estado };
+  }
+  return [u(4, 'Carla Ejemplo', '04145550104', 'SIN_ACTIVAR', 0, null, null, 'PAGO_MOVIL', 'MCAR-AAAA-BBBB-CCC4'), u(3, 'Pedro Ejemplo', '04145550103', 'ACTIVO', 4, 0, 'Redmi 14C', 'ZELLE', 'MCAR-AAAA-BBBB-CCC3'),
+    u(2, 'Luisa Ejemplo', '04145550102', 'BLOQUEADO', 9, 3, 'Samsung A15', 'EFECTIVO', 'MCAR-AAAA-BBBB-CCC2'), u(1, 'José Ejemplo', '04145550101', 'ACTIVO', 12, 1, 'Tecno Spark 20', 'USDT', 'MCAR-AAAA-BBBB-CCC5')];
+}
+function pdResponderEjemplo(accion, c) {
+  var L = pd.ejemplo, u = L.find(function (x) { return x.id === c.id; });
+  if (accion === 'venta') {
+    u = { id: L.length + 1, serial: 'MCAR-AAAA-BBBB-CCC' + (L.length + 2), nombre: c.nombre, telefono: c.telefono, precioCentavos: c.precioCentavos, metodo: c.metodo, nota: c.nota,
+      creadaEn: Date.now(), activadaEn: null, modelo: null, version: null, vistoEn: null, bloqueadaEn: null, estado: 'SIN_ACTIVAR' };
+    L.unshift(u); return u;
+  }
+  if (accion === 'bloquear') { u.bloqueadaEn = Date.now(); u.estado = 'BLOQUEADO'; return u; }
+  if (accion === 'desbloquear') { u.bloqueadaEn = null; u.estado = u.modelo ? 'ACTIVO' : 'SIN_ACTIVAR'; return u; }
+  if (accion === 'liberar') { u.modelo = u.version = u.activadaEn = u.vistoEn = null; if (!u.bloqueadaEn) u.estado = 'SIN_ACTIVAR'; return u; }
+  function n(e) { return L.filter(function (x) { return x.estado === e; }).length; }
+  return { usuarios: L.slice(), ventas: L.length, vendidoCentavos: L.reduce(function (s, x) { return s + x.precioCentavos; }, 0), activos: n('ACTIVO'), bloqueados: n('BLOQUEADO'), sinActivar: n('SIN_ACTIVAR') };
+}
+
+function pdHace(ms) {
+  var d = soloDia(new Date(ms)), n = diasEntre(d, HOY);
+  return n <= 0 ? 'hoy' : n === 1 ? 'ayer' : n < 30 ? 'hace ' + n + ' días' : 'el ' + fechaSinDia(d);
+}
+function pdLinea(u) {
+  return u.estado === 'BLOQUEADO' ? 'Bloqueado ' + pdHace(u.bloqueadaEn) : u.estado === 'SIN_ACTIVAR' ? 'Serial creado ' + pdHace(u.creadaEn) : 'Abrió la app ' + pdHace(u.vistoEn || u.creadaEn);
+}
+function pdPrimerNombre(u) { return u.nombre.trim().split(/\s+/)[0]; }
+function pdIniciales(u) { return u.nombre.trim().split(/\s+/).slice(0, 2).map(function (x) { return x[0]; }).join('').toUpperCase(); }
+function pdChip(u) { return '<span class="chip-usuario ' + u.estado + '">' + ESTADOS_USUARIO[u.estado] + '</span>'; }
+function pdCabecera(titulo) {
+  return '<div class="encabezado-interno"><button class="volver" data-act="atras" aria-label="Volver">' + ICON.back + '</button><span class="pd-titulo">' + esc(titulo) + '</span></div>' +
+    (pd.ejemplo ? '<div class="aviso-ambar-13">' + ICON.info + '<span>Esto es un ejemplo con personas inventadas.</span></div>' : '');
+}
+function pdAviso(txt) { return '<div class="aviso-ambar-13" role="alert">' + ICON.alertaTri + '<span>' + esc(txt) + '</span></div>'; }
+function pdUsuario(id) { return pd.datos && pd.datos.usuarios.find(function (u) { return u.id === id; }); }
+
+function renderPanel(s) {
+  if (!pdAbierto()) {
+    return pdCabecera('Panel de dueño') + (pd.error ? pdAviso(pd.error) : '') +
+      '<p class="pd-texto">Aquí ves a quién le vendiste la app, creas seriales y puedes bloquear una licencia.</p>' +
+      '<div class="campo"><label class="etiqueta" for="pdCodigo">Código de dueño</label>' +
+        '<input class="caja' + (s.err ? ' error' : '') + '" id="pdCodigo" type="password" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="DUEN-…" value="' + esc(s.codigo || '') + '"' + (pd.ocupado ? ' disabled' : '') + '>' +
+        (s.err ? '<div class="error-campo" role="alert">' + esc(s.err) + '</div>' : '') + '</div>' +
+      '<button class="boton-principal" data-act="pd-entrar"' + (pd.ocupado ? ' disabled' : '') + '>' + (pd.ocupado ? 'Entrando…' : 'Entrar') + '</button>' +
+      '<button type="button" class="btn-recuperar" data-act="pd-ejemplo">Ver un ejemplo</button>';
+  }
+  var d = pd.datos, h = pdCabecera('Panel de dueño');
+  if (pd.error) h += pdAviso(pd.error + (d ? ' Lo que ves puede no estar al día.' : '')) + '<button type="button" class="btn-recuperar" data-act="pd-cargar">Probar otra vez</button>';
+  if (!d) return h + (pd.error ? '' : '<div class="vacio">Leyendo tus usuarios…</div>');
+  return h + '<div class="pd-resumen"><div class="tarjeta-verde"><div class="rotulo">Vendido en total</div><div class="grande">' + fmtM(d.vendidoCentavos) + '</div><div class="pie-verde">' + cantTxt(d.ventas, 'venta', 'ventas') + '</div></div>' +
+      '<div class="tarjeta"><div class="rotulo">Usando la app</div><div class="grande">' + d.activos + '</div><div class="pd-chico">' + d.sinActivar + ' sin activar<br>' + cantTxt(d.bloqueados, 'bloqueado', 'bloqueados') + '</div></div></div>' +
+    '<button class="boton-principal con-ico" data-act="pd-nueva">' + ICON.plus + '<span>Nueva venta</span></button>' +
+    (d.usuarios.length ? '<div class="buscador">' + ICON.search + '<input id="pdBuscar" type="search" placeholder="Buscar por nombre o teléfono" aria-label="Buscar por nombre o teléfono" value="' + esc(pd.texto) + '"></div><div id="pdZona">' + pdZona() + '</div>'
+      : '<div class="vacio">Aún no has vendido la app. Toca Nueva venta para crear el primer serial.</div>') +
+    '<div class="pd-pie">' + (pd.ejemplo ? '<button type="button" class="boton-texto" data-act="pd-salir">Salir del ejemplo</button>'
+      : '<button type="button" class="boton-texto" data-act="pd-salir-demas">Cerrar el panel en mis otros aparatos</button><button type="button" class="boton-texto secundario" data-act="pd-salir">Cerrar el panel aquí</button>') + '</div>';
+}
+function pdZona() {
+  var d = pd.datos, q = normalizar(pd.texto), dig = q.replace(/\D/g, '');
+  var lista = d.usuarios.filter(function (u) {
+    return q ? normalizar(u.nombre).indexOf(q) >= 0 || (dig.length >= 3 && u.telefono.replace(/\D/g, '').indexOf(dig) >= 0) : !pd.filtro || u.estado === pd.filtro;
+  });
+  return '<div class="chips-filtro" role="group" aria-label="Filtros">' + [['', 'Todos', d.ventas], ['ACTIVO', 'Activos', d.activos], ['SIN_ACTIVAR', 'Sin activar', d.sinActivar], ['BLOQUEADO', 'Bloqueados', d.bloqueados]].map(function (f) {
+    var el = !q && pd.filtro === f[0];
+    return '<button class="chip-filtro' + (el ? ' elegido' : '') + '" data-act="pd-filtro" data-f="' + f[0] + '" aria-pressed="' + el + '">' + f[1] + ' ' + f[2] + '</button>';
+  }).join('') + '</div>' + (lista.length ? lista.map(function (u) {
+    return '<button class="fila-deudor" data-act="pd-ver" data-id="' + u.id + '"><span class="iniciales pd-' + u.estado + '">' + esc(pdIniciales(u)) + '</span><span class="datos"><span class="nombre">' + esc(u.nombre) + '</span><span class="plan">' + esc(pdLinea(u)) + '</span></span>' + pdChip(u) + '</button>';
+  }).join('') : '<div class="vacio" aria-live="polite">' + (q ? 'No encontré a nadie con ese nombre o teléfono.' : 'No hay nadie en este grupo.') + '</div>');
+}
+function renderPanelVenta(s) {
+  var des = pd.ocupado ? ' disabled' : '', cent = leerNumero(s.precio);
+  function campo(id, et, valor, error, extra) {
+    return '<div class="campo"><label class="etiqueta" for="' + id + '">' + et + '</label><input class="caja' + (error ? ' error' : '') + '" id="' + id + '" autocomplete="off" value="' + esc(valor) + '"' + (extra || '') + des + '>' + (error ? '<div class="error-campo">' + error + '</div>' : '') + '</div>';
+  }
+  return pdCabecera('Nueva venta') + (s.err ? pdAviso(s.err) : '') +
+    campo('pdNombre', 'Nombre del comprador', s.nombre, s.revisar && !s.nombre.trim() ? 'Escribe el nombre' : '', ' maxlength="80" autocapitalize="words"') +
+    campo('pdTelefono', 'Teléfono (WhatsApp)', s.telefono, s.revisar && !normalizarTelWa(s.telefono) ? 'Revisa el teléfono' : '', ' maxlength="20" inputmode="tel" placeholder="0414-555 0142"') +
+    campo('pdPrecio', 'Precio en dólares', s.precio, s.revisar && cent == null ? 'Revisa el precio' : '', ' maxlength="12" inputmode="decimal"') +
+    '<div class="campo"><span class="etiqueta">Cómo te pagó</span><div class="pd-chips" role="group" aria-label="Cómo te pagó">' + METODOS_VENTA.map(function (m) {
+      return '<button type="button" class="chip-filtro' + (s.metodo === m[0] ? ' elegido' : '') + '" data-act="pd-metodo" data-m="' + m[0] + '" aria-pressed="' + (s.metodo === m[0]) + '"' + des + '>' + m[1] + '</button>';
+    }).join('') + '</div></div>' +
+    campo('pdNota', 'Nota (opcional)', s.nota, '', ' maxlength="200"') +
+    '<div class="ayuda-campo">Al generar el serial, la venta queda anotada en tu panel.</div>' +
+    '<button class="boton-principal con-ico" data-act="pd-vender"' + des + '>' + ICON.key + '<span>' + (pd.ocupado ? 'Generando…' : 'Generar serial') + '</span></button>';
+}
+function renderPanelSerial(s) {
+  var u = pdUsuario(s.id);
+  if (!u) return pdCabecera('Serial listo') + '<div class="vacio">' + esc(pd.error || 'Leyendo…') + '</div>';
+  return pdCabecera('Serial listo') +
+    '<div class="tarjeta pd-centro"><div class="pd-chico">Serial de ' + esc(u.nombre) + '</div><div class="pd-serial">' + esc(u.serial.slice(0, 9)) + '-<br>' + esc(u.serial.slice(10)) + '</div><div class="pd-chico">Sirve para un solo teléfono</div>' +
+      '<button type="button" class="boton-texto" data-act="pd-copiar">Copiar serial</button></div>' +
+    '<button class="boton-principal con-ico" data-act="pd-enviar">' + ICON.chat + '<span>Enviar el serial por WhatsApp</span></button>' +
+    '<div class="nota-verde">La app (.apk) se envía desde la app de Android: ahí este mismo botón te lleva al segundo paso y la manda por WhatsApp.</div>' +
+    '<button type="button" class="btn-recuperar" data-act="atras">Volver al panel</button>';
+}
+function renderPanelUsuario(s) {
+  var u = pdUsuario(s.id), des = pd.ocupado ? ' disabled' : '';
+  if (!u) return pdCabecera('Usuario') + '<div class="vacio">' + esc(pd.error || 'Leyendo…') + '</div>';
+  var partes = u.serial.split('-'), datos = [['Serial', partes[0] + '-••••-••••-' + partes[3]], ['Cómo pagó', (METODOS_VENTA.find(function (m) { return m[0] === u.metodo; }) || ['', u.metodo])[1]]];
+  if (u.activadaEn) datos.push(['Activada el', fechaSinDia(new Date(u.activadaEn))]);
+  if (u.modelo) datos.push(['Teléfono', u.modelo]);
+  if (u.version) datos.push(['Versión', u.version]);
+  datos.push(['Estado', pdLinea(u)]);
+  if (u.nota) datos.push(['Nota', u.nota]);
+  return pdCabecera(u.nombre) +
+    '<div class="tarjeta pd-ficha"><span class="iniciales pd-' + u.estado + '">' + esc(pdIniciales(u)) + '</span><span class="datos"><b>' + esc(fmtTelefono(u.telefono)) + '</b><span class="pd-chico">Compró el ' + fechaSinDia(new Date(u.creadaEn)) + ' · ' + fmtM(u.precioCentavos) + '</span></span>' + pdChip(u) + '</div>' +
+    '<div class="tarjeta" style="padding:0;margin-top:12px;">' + datos.map(function (f) { return '<div class="fila-dato"><span class="et">' + f[0] + '</span><span class="va">' + esc(f[1]) + '</span></div>'; }).join('') + '</div>' +
+    '<button type="button" class="btn-recuperar" data-act="pd-escribir">' + ICON.chat + '<span>Escribirle por WhatsApp</span></button>' +
+    (u.activadaEn ? '<button type="button" class="btn-recuperar" data-act="pd-pasar"' + des + '>Pasar a otro teléfono</button>' : '') +
+    '<button type="button" class="btn-recuperar" data-act="pd-serial">Ver y reenviar el serial</button>' +
+    (u.estado === 'BLOQUEADO' ? '<button type="button" class="btn-recuperar" data-act="pd-desbloquear"' + des + '>Desbloquear</button>'
+      : '<button type="button" class="btn-recuperar pd-rojo" data-act="pd-bloquear"' + des + '>' + ICON.lock + '<span>Bloquear</span></button>') +
+    '<div class="ayuda-campo">No ves sus deudores ni sus montos: eso se queda en el teléfono de cada quien.</div>';
+}
+function bindPanel(s) {
+  function unir(id, campo) { var e = document.getElementById(id); if (e) e.addEventListener('input', function () { s[campo] = e.value; }); return e; }
+  var cod = unir('pdCodigo', 'codigo');
+  if (cod) cod.addEventListener('keydown', function (e) { if (e.key === 'Enter') pdEntrar(s); });
+  unir('pdNombre', 'nombre'); unir('pdTelefono', 'telefono'); unir('pdNota', 'nota');
+  var pr = unir('pdPrecio', 'precio');
+  if (pr) pr.addEventListener('blur', function () { var c = leerNumero(s.precio); if (c != null) { s.precio = fmtNum(c); pr.value = s.precio; } });
+  var bu = document.getElementById('pdBuscar');
+  if (bu) bu.addEventListener('input', function () { pd.texto = bu.value; document.getElementById('pdZona').innerHTML = pdZona(); });
+}
+function pdConfirmar(texto, dlg, id, boton, peligro) {
+  abrirDialogo('<p>' + esc(texto) + '</p><div class="acciones-dialogo"><button class="boton-texto secundario" data-dlg="cancelar">Cancelar</button><button class="boton-texto' + (peligro ? ' peligro' : '') + '" data-dlg="' + dlg + '" data-id="' + id + '">' + boton + '</button></div>');
+}
+function accionPanel(a, t, s) {
+  var u = s.id != null ? pdUsuario(s.id) : null;
+  if (a === 'pd-entrar') pdEntrar(s);
+  else if (a === 'pd-ejemplo') { pdLimpiar(); pd.ejemplo = pdCrearEjemplo(); render(); pdCargar(); }
+  else if (a === 'pd-cargar') { pd.error = null; render(); pdCargar(); }
+  else if (a === 'pd-salir') pdSalir(false);
+  else if (a === 'pd-salir-demas') pdSalir(true);
+  else if (a === 'pd-nueva') irEn({ v: 'panel-venta', nombre: '', telefono: '', precio: '30,00', metodo: 'PAGO_MOVIL', nota: '' });
+  else if (a === 'pd-filtro') { pd.filtro = t.dataset.f; pd.texto = ''; render(); }
+  else if (a === 'pd-ver') irEn({ v: 'panel-usuario', id: +t.dataset.id });
+  else if (a === 'pd-metodo') { s.metodo = t.dataset.m; render(); }
+  else if (a === 'pd-vender') pdVender(s);
+  else if (!u) return;
+  else if (a === 'pd-serial') irEn({ v: 'panel-serial', id: u.id });
+  else if (a === 'pd-copiar') navigator.clipboard.writeText(u.serial).then(function () { mostrarToast('Serial copiado'); }, function () { mostrarToast('No se pudo copiar.'); });
+  else if (a === 'pd-pasar') pdConfirmar('¿Pasar a otro teléfono? Su serial queda libre para activarlo una vez más. El teléfono de ahora dejará de abrir la app cuando se conecte a internet. Antes, pídele que haga un respaldo.', 'pd-liberar', u.id, 'Sí, pasar');
+  else if (a === 'pd-bloquear') pdConfirmar('¿Bloquear a ' + u.nombre + '? La app dejará de abrirle cuando su teléfono se conecte a internet. Sus datos no se borran y puedes desbloquearlo cuando quieras.', 'pd-bloquear', u.id, 'Sí, bloquear', true);
+  else if (a === 'pd-desbloquear') pdHacer('desbloquear', u.id, 'Desbloqueado');
+  else if (a === 'pd-enviar' || a === 'pd-escribir') {
+    if (pd.ejemplo) { mostrarToast('En el ejemplo no se envía nada.'); return; }
+    if (!toqueExterno()) return;
+    abrirWhatsApp(normalizarTelWa(u.telefono), a === 'pd-escribir' ? 'Hola ' + pdPrimerNombre(u) + ', '
+      : 'Hola ' + pdPrimerNombre(u) + ', gracias por comprar Mi Cartera.\n\nTu serial es:\n' + u.serial + '\n\n1. Ahora te envío la app en este chat. Tócala para instalarla.\n2. Si tu teléfono pregunta, permite instalar apps desde WhatsApp.\n3. Ábrela con internet, escribe el serial y toca Activar.\n\nEl serial sirve para un solo teléfono. No lo compartas.');
+  }
+}
 
 /* ========================= Seguridad y bloqueo ========================= */
 function clavePropiaActiva() { return seguridad.modo === 'CLAVE_PROPIA' && seguridad.hash != null; }
@@ -5885,7 +6174,7 @@ async function descomprimirGzipBytes(u8) {
   if (u8.length >= 2 && u8[0] === 0x1F && u8[1] === 0x8B) {
     if (typeof DecompressionStream === 'undefined') throw new Error('sin gzip');
     var ds = new DecompressionStream('gzip');
-    var w = ds.writable.getWriter(); w.write(u8); w.close();
+    var w = ds.writable.getWriter(); w.write(u8).catch(function () {}); w.close().catch(function () {}); // el error sale abajo, al leer
     var buf = await new Response(ds.readable).arrayBuffer();
     if (buf.byteLength > 50 * 1024 * 1024) throw new Error('muy grande');
     return new TextDecoder().decode(buf);
@@ -6016,29 +6305,38 @@ async function crearArchivoRespaldo() {
   var todo = ponerDatosEnPdf(pdf, await comprimirGzipBytes(exportarJsonRespaldoB14()));
   return new File([todo], 'Mi Cartera - Respaldo completo ' + isoFecha(HOY) + '.pdf', { type: 'application/pdf' });
 }
+var respaldoListo = null; // PDF hecho que espera un segundo toque
 async function hacerRespaldo(guardarAqui) {
   if (respaldoOcupado) return;
   respaldoOcupado = true; render();
   mostrarToast('Preparando tu respaldo…');
   try {
-    var archivo = await crearArchivoRespaldo(), r = 'descargado';
-    if (guardarAqui) descargarArchivo(archivo);
-    else {
-      var vivos = pagos.filter(function (p) { return !p.anulado; }).length;
-      r = await compartirArchivos([archivo], 'Respaldo de Mi Cartera del ' + fechaConAnio(HOY) + ': ' + cantTxt(clientes.length, 'cliente', 'clientes') + ', ' +
-        cantTxt(todosLosPrestamosW().length, 'préstamo', 'préstamos') + ' y ' + cantTxt(vivos, 'pago', 'pagos') +
-        '. Guarda este PDF: con él recuperas todo. En Mi Cartera toca "Recuperar mis datos de un respaldo" y elígelo.');
-    }
-    if (r === 'cancelado') { mostrarToast('No se envió el respaldo.'); return; }
-    respaldoCfg.ultimoFecha = new Date(HOY);
-    quitarAvisoDeRespaldo();
-    guardar();
-    mostrarToast(r === 'descargado' ? 'Listo. Está en tu carpeta Descargas.' : 'Listo, respaldo enviado.');
+    var archivo = await crearArchivoRespaldo();
+    if (guardarAqui) { descargarArchivo(archivo); respaldoHecho('descargado'); }
+    else if (navigator.canShare && navigator.userActivation && !navigator.userActivation.isActive) {
+      // Pasados unos segundos del toque, el teléfono ya no deja abrir WhatsApp: hace falta otro
+      respaldoListo = archivo;
+      abrirDialogo('<p>Tu respaldo está listo. ¿Lo envías?</p><div class="acciones-dialogo"><button class="boton-texto secundario" data-dlg="cancelar">Cancelar</button><button class="boton-texto" data-dlg="enviar-respaldo">Enviar</button></div>');
+    } else await enviarRespaldo(archivo);
   } catch (e) {
     mostrarToast('No se pudo crear el archivo. Inténtalo de nuevo.');
   } finally {
     respaldoOcupado = false; render();
   }
+}
+async function enviarRespaldo(archivo) {
+  respaldoListo = null;
+  var vivos = pagos.filter(function (p) { return !p.anulado; }).length;
+  respaldoHecho(await compartirArchivos([archivo], 'Respaldo de Mi Cartera del ' + fechaConAnio(HOY) + ': ' + cantTxt(clientes.length, 'cliente', 'clientes') + ', ' +
+    cantTxt(todosLosPrestamosW().length, 'préstamo', 'préstamos') + ' y ' + cantTxt(vivos, 'pago', 'pagos') +
+    '. Guarda este PDF: con él recuperas todo. En Mi Cartera toca "Recuperar mis datos de un respaldo" y elígelo.'));
+}
+function respaldoHecho(r) {
+  if (r === 'cancelado') { mostrarToast('No se envió el respaldo.'); return; }
+  respaldoCfg.ultimoFecha = new Date(HOY);
+  quitarAvisoDeRespaldo();
+  guardar(); render();
+  mostrarToast(r === 'descargado' ? 'Listo. Está en tu carpeta Descargas.' : 'Listo, respaldo enviado.');
 }
 async function accionPdf14(act) {
   var cnt = conteoPdfActual();
