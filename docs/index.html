@@ -1174,7 +1174,7 @@ function pideBloqueo() {
   return false;
 }
 
-var VERSION_APP = '0.12.5'; // la misma de sw.js
+var VERSION_APP = '0.13.0'; // la misma de sw.js
 
 /* --- http: tasas reales (B8) con timeout de 10 s y parseo decimal exacto --- */
 function decimalACentavos(t) {
@@ -1854,7 +1854,7 @@ var ICON = {
   prev: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>'
 };
 var AJUSTES = [
-  ['Respaldo por correo', '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>'],
+  ['Respaldo', '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>'],
   ['PDF de deudores', '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5"/><path d="M9 12h6M9 16h6"/></svg>'],
   ['Alertas y sonido', ICON.bell],
   ['Seguridad y bloqueo', '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'],
@@ -1953,7 +1953,6 @@ function render() {
   if (s.v === 'pago') bindRegistrarPago(s);
   if (s.v === 'tasa-manual') bindTasaManual(s);
   if (s.v === 'mensajes') bindMensajes(s);
-  if (s.v === 'respaldo') bindRespaldo13(s);
   if (s.v === 'configura') bindConfigura();
   if (s.v === 'crear-clave') bindCrearClave(s);
   if (s.v === 'verificar') bindBloqueo(s);
@@ -3851,19 +3850,19 @@ function renderAjustes() {
     : ('Último respaldo hace ' + diasR + ' días');
   var tocaResp = diasR == null || diasR >= 7;
   return '<div class="titulo">Ajustes</div>' + AJUSTES.map(function (a) {
-    var act = a[0] === 'Respaldo por correo' ? ' data-act="ir-respaldo"'
+    var act = a[0] === 'Respaldo' ? ' data-act="ir-respaldo"'
       : a[0] === 'PDF de deudores' ? ' data-act="ir-pdf"'
       : a[0] === 'Tasas del dólar y euro' ? ' data-act="ir-tasas"'
       : a[0] === 'Mensajes de WhatsApp' ? ' data-act="ir-mensajes"'
       : a[0] === 'Alertas y sonido' ? ' data-act="ir-alertas"'
       : a[0] === 'Seguridad y bloqueo' ? ' data-act="ir-seguridad"'
       : (' data-act="interna" data-titulo="' + esc(a[0]) + '"');
-    var sub = a[0] === 'Respaldo por correo' ? subResp
+    var sub = a[0] === 'Respaldo' ? subResp
       : a[0] === 'PDF de deudores' ? 'Un estado de cuenta por deudor'
       : a[0] === 'Alertas y sonido' ? subtituloAlertas()
       : a[0] === 'Seguridad y bloqueo' ? subtituloSeguridad()
       : a[2];
-    var chipExtra = (a[0] === 'Respaldo por correo' && tocaResp) ? '<span class="chip-tetoca">Te toca</span>' : '';
+    var chipExtra = (a[0] === 'Respaldo' && tocaResp) ? '<span class="chip-tetoca">Te toca</span>' : '';
     return '<button class="fila-ajustes"' + act + '>' +
       '<span class="caja-icono">' + a[1] + '</span>' +
       '<span class="txt-ajustes"><span class="nombre">' + esc(a[0]) + '</span>' +
@@ -4953,9 +4952,9 @@ document.getElementById('app').addEventListener('click', function (e) {
   else if (a === 'atras') atras();
   else if (a === 'interna') irEn({ v: 'interna', titulo: t.dataset.titulo });
   /* Seguridad y bloqueo */
-  else if (a === 'ir-respaldo') irEn({ v: 'respaldo', correo: seguridad.correo || '', errCorreo: null });
+  else if (a === 'ir-respaldo') irEn({ v: 'respaldo' });
   else if (a === 'ir-pdf') irEn({ v: 'pdf' });
-  else if (a === 'resp-enviar' && s.v === 'respaldo') enviarRespaldoAhora(s);
+  else if ((a === 'resp-guardar' || a === 'resp-enviar') && s.v === 'respaldo') { if (toqueExterno()) hacerRespaldo(a === 'resp-guardar'); }
   else if (a === 'resp-rec' && s.v === 'respaldo') {
     if (respaldoOcupado) return;
     respaldoCfg.recordatorio = !respaldoCfg.recordatorio;
@@ -5363,19 +5362,15 @@ function renderRespaldo13(s) {
     : dias >= 7 ? ('Tu último respaldo fue hace ' + dias + ' días. Haz uno nuevo para no perder pagos recientes.')
     : null;
   var des = respaldoOcupado ? ' disabled' : '';
-  return '<div class="encabezado-interno"><button class="volver" data-act="atras" aria-label="Volver">' + ICON.back + '</button>Respaldo por correo</div>' +
+  return '<div class="encabezado-interno"><button class="volver" data-act="atras" aria-label="Volver">' + ICON.back + '</button>Respaldo</div>' +
     (aviso ? '<div class="aviso-ambar-13">' + ICON.alertaTri + '<span>' + esc(aviso) + '</span></div>' : '') +
-    '<div class="campo" style="margin-top:16px;"><label class="etiqueta" for="respCorreo">Correo donde llega el respaldo</label>' +
-      '<input class="campo-correo' + (s.errCorreo ? ' error' : '') + '" style="margin-top:0;" id="respCorreo" type="email" placeholder="tucorreo@gmail.com" autocomplete="off" value="' + esc(s.correo || '') + '"' + des + '>' +
-      (s.errCorreo ? '<div class="error-campo" id="errRespCorreo">' + esc(s.errCorreo) + '</div>' : '<div class="error-campo" id="errRespCorreo" hidden></div>') +
+    '<div class="seccion">HACER UN RESPALDO</div>' +
+    '<button class="boton-principal con-ico" style="margin-top:8px;" data-act="resp-guardar"' + des + '>' + ICON.download + '<span>Guardar en este teléfono</span></button>' +
+    '<button type="button" class="btn-recuperar" data-act="resp-enviar"' + des + '>' + ICON.chat + '<span>Enviar por WhatsApp o correo</span></button>' +
+    '<div class="tarjeta" style="padding:0;margin-top:12px;">' +
+      '<div class="fila-info-13"><span class="ico-13">' + ICON.doc + '</span><div><div class="tit">Un solo PDF</div><div class="sub">Lo abres para leer tus deudores y sirve para recuperar todo en otro teléfono.</div></div></div>' +
     '</div>' +
-    '<button class="boton-principal con-ico" style="margin-top:14px;" data-act="resp-enviar"' + des + '>' + ICON.mail + '<span>Enviar respaldo ahora</span></button>' +
-    '<div class="seccion">QUÉ LLEGA EN EL CORREO</div>' +
-    '<div class="tarjeta" style="padding:0;margin-top:8px;">' +
-      '<div class="fila-info-13"><span class="ico-13">' + ICON.doc + '</span><div><div class="tit">PDF de deudores</div><div class="sub">Para leer: cada deudor en hoja aparte, con su historial.</div></div></div>' +
-      '<div class="fila-info-13"><span class="ico-13">' + ICON.download + '</span><div><div class="tit">Archivo de respaldo</div><div class="sub">Para recuperar todo en otro teléfono. No se abre a mano.</div></div></div>' +
-    '</div>' +
-    '<div class="ayuda-campo">Se abre tu correo con los dos archivos ya adjuntos. Tú tocas Enviar.</div>' +
+    '<div class="ayuda-campo">Envíate una copia: si pierdes el teléfono, la que está guardada en él se pierde también.</div>' +
     '<div class="seccion">RECORDATORIO</div>' +
     '<div class="tarjeta" style="padding:0;margin-top:8px;">' +
       '<button type="button" class="fila-priv-16" data-act="resp-rec" role="switch" aria-checked="' + respaldoCfg.recordatorio + '"' + des + '>' +
@@ -5387,32 +5382,9 @@ function renderRespaldo13(s) {
       ? 'Las alertas están bloqueadas: este recordatorio no llegará. <button type="button" class="boton-texto" style="padding:0;min-height:0;font-size:inherit;text-decoration:underline;" data-act="al-permitir">Permitirlas</button>'
       : avisosDeFondo ? 'Con la app cerrada, el teléfono decide cuándo dejarlo pasar.' : 'Llega solo si la app está abierta a esa hora.') + '</div>' : '') +
     '<div class="seccion">RECUPERAR MIS DATOS</div>' +
-    '<button type="button" class="btn-recuperar" style="margin-top:8px;" data-act="resp-elegir"' + des + '>' + ICON.upload + '<span>Elegir archivo de respaldo</span></button>' +
-    '<div class="ayuda-campo">Al recuperar, la app reemplaza lo que tiene ahora por lo que trae el archivo. Antes te pide confirmar.</div>';
+    '<button type="button" class="btn-recuperar" style="margin-top:8px;" data-act="resp-elegir"' + des + '>' + ICON.upload + '<span>Recuperar desde un PDF</span></button>' +
+    '<div class="ayuda-campo">Elige el PDF que dice «Respaldo completo». La app reemplaza lo que tiene ahora por lo que trae el archivo; antes te pide confirmar.</div>';
 }
-function bindRespaldo13(s) {
-  var inp = document.getElementById('respCorreo');
-  if (!inp) return;
-  inp.addEventListener('input', function () {
-    s.correo = inp.value;
-    if (s.errCorreo) {
-      s.errCorreo = null; inp.classList.remove('error');
-      var er = document.getElementById('errRespCorreo'); if (er) er.hidden = true;
-    }
-  });
-  inp.addEventListener('blur', function () {
-    var limpio = (s.correo || '').trim();
-    if (!limpio) {
-      s.correo = ''; s.errCorreo = null; seguridad.correo = ''; guardar();
-    } else if (esCorreoValido(limpio)) {
-      s.correo = limpio; inp.value = limpio; s.errCorreo = null; seguridad.correo = limpio; guardar();
-    } else {
-      s.errCorreo = 'Escribe un correo válido'; inp.classList.add('error');
-      var er = document.getElementById('errRespCorreo'); if (er) { er.hidden = false; er.textContent = s.errCorreo; }
-    }
-  });
-}
-
 function clientesParaPdf(soloConDeuda) {
   var list = soloConDeuda ? clientes.filter(function (c) { var e = estadoDe(c); return e !== 'TERMINADO' && e !== 'PERDIDO'; }) : clientes.slice();
   var orden = { ATRASADO: 0, HOY: 1, AL_DIA: 2, TERMINADO: 3, PERDIDO: 4 };
@@ -6019,31 +5991,49 @@ function exportarJsonRespaldoB14() {
     clientes: clientesB14()
   });
 }
-async function enviarRespaldoAhora(s) {
-  var limpio = (s.correo || '').trim();
-  if (!limpio || !esCorreoValido(limpio)) {
-    s.errCorreo = 'Escribe un correo válido'; render(); return;
-  }
+/* El respaldo es un solo PDF: se lee en cualquier teléfono y lleva dentro los datos para recuperarlos (DECISIONES 45).
+   Van al final como comentarios del PDF, en líneas de texto; se repite «startxref» para que los lectores lo abran igual. */
+var MARCA_RESPALDO = '%MICARTERA-RESPALDO-1', FIN_RESPALDO = '%MICARTERA-FIN';
+var MAX_RESPALDO = 20 * 1024 * 1024;
+function ponerDatosEnPdf(pdf, gz) {
+  var lector = new TextDecoder('latin1'), cola = lector.decode(pdf.subarray(Math.max(0, pdf.length - 1024)));
+  var m = /startxref\s+(\d+)\s+%%EOF\s*$/.exec(cola);
+  if (!m) throw new Error('pdf');
+  var lineas = (bytesAB64(gz).match(/.{1,200}/g) || []).map(function (l) { return '%' + l; }).join('\n');
+  var extra = new TextEncoder().encode('\n' + MARCA_RESPALDO + '\n' + lineas + '\n' + FIN_RESPALDO + '\nstartxref\n' + m[1] + '\n%%EOF\n');
+  var todo = new Uint8Array(pdf.length + extra.length);
+  todo.set(pdf); todo.set(extra, pdf.length);
+  return todo;
+}
+function sacarDatosDePdf(u8) { // null = el PDF no trae datos
+  var t = new TextDecoder('latin1').decode(u8), i = t.lastIndexOf('\n' + MARCA_RESPALDO), f = i < 0 ? -1 : t.indexOf('\n' + FIN_RESPALDO, i);
+  if (f < 0) return null;
+  return b64ABytes(t.slice(i + 1 + MARCA_RESPALDO.length, f).replace(/[%\s]/g, ''));
+}
+async function crearArchivoRespaldo() {
+  if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  var pdf = new Uint8Array(await construirPdfDeudoresBlob({ soloConDeuda: false, historial: true, cuotas: true }).arrayBuffer());
+  var todo = ponerDatosEnPdf(pdf, await comprimirGzipBytes(exportarJsonRespaldoB14()));
+  return new File([todo], 'Mi Cartera - Respaldo completo ' + isoFecha(HOY) + '.pdf', { type: 'application/pdf' });
+}
+async function hacerRespaldo(guardarAqui) {
   if (respaldoOcupado) return;
-  s.correo = limpio; s.errCorreo = null; seguridad.correo = limpio;
   respaldoOcupado = true; render();
-  mostrarToast('Preparando PDF…');
+  mostrarToast('Preparando tu respaldo…');
   try {
-    if (document.fonts && document.fonts.ready) await document.fonts.ready;
-    var pdfBlob = construirPdfDeudoresBlob({ soloConDeuda: false, historial: true, cuotas: true });
-    var gzBytes = await comprimirGzipBytes(exportarJsonRespaldoB14());
-    var hoyIso = isoFecha(HOY);
-    var fPdf = new File([pdfBlob], 'Mi Cartera - Respaldo ' + hoyIso + '.pdf', { type: 'application/pdf' });
-    var fRes = new File([gzBytes], 'Mi Cartera - Respaldo ' + hoyIso + '.micartera', { type: 'application/octet-stream' });
-    var pagosVivos = pagos.filter(function (p) { return !p.anulado; }).length;
-    var cuerpo = 'Respaldo del ' + fechaConAnio(HOY) + ': ' + cantTxt(clientes.length, 'cliente', 'clientes') + ', ' +
-      cantTxt(todosLosPrestamosW().length, 'préstamo', 'préstamos') + ' y ' + cantTxt(pagosVivos, 'pago', 'pagos') +
-      '. Para recuperar, instala Mi Cartera en el teléfono nuevo, toca "Recuperar mis datos de un respaldo" y elige el archivo .micartera adjunto.';
-    await compartirArchivos([fPdf, fRes], cuerpo);
+    var archivo = await crearArchivoRespaldo(), r = 'descargado';
+    if (guardarAqui) descargarArchivo(archivo);
+    else {
+      var vivos = pagos.filter(function (p) { return !p.anulado; }).length;
+      r = await compartirArchivos([archivo], 'Respaldo de Mi Cartera del ' + fechaConAnio(HOY) + ': ' + cantTxt(clientes.length, 'cliente', 'clientes') + ', ' +
+        cantTxt(todosLosPrestamosW().length, 'préstamo', 'préstamos') + ' y ' + cantTxt(vivos, 'pago', 'pagos') +
+        '. Guarda este PDF: con él recuperas todo. En Mi Cartera toca "Recuperar mis datos de un respaldo" y elígelo.');
+    }
+    if (r === 'cancelado') { mostrarToast('No se envió el respaldo.'); return; }
     respaldoCfg.ultimoFecha = new Date(HOY);
     quitarAvisoDeRespaldo();
     guardar();
-    mostrarToast('Listo, respaldo preparado.');
+    mostrarToast(r === 'descargado' ? 'Listo. Está en tu carpeta Descargas.' : 'Listo, respaldo enviado.');
   } catch (e) {
     mostrarToast('No se pudo crear el archivo. Inténtalo de nuevo.');
   } finally {
@@ -6097,7 +6087,7 @@ async function enviarEstadoCuentaWeb(c) {
 }
 function elegirArchivoRespaldo(desde13) {
   var inp = document.createElement('input');
-  inp.type = 'file'; // sin filtro: el teléfono no conoce .micartera y lo escondía; el contenido se revisa abajo
+  inp.type = 'file'; inp.accept = 'application/pdf'; // los .micartera de antes se siguen leyendo si se eligen
   inp.style.display = 'none';
   document.body.appendChild(inp);
   salidaExterna = Date.now();
@@ -6106,15 +6096,20 @@ function elegirArchivoRespaldo(desde13) {
     inp.remove();
     if (!f) return;
     respaldoOcupado = true; render();
-    f.arrayBuffer().then(async function (buf) {
-      if (buf.byteLength > 20 * 1024 * 1024) { mostrarToast('El archivo está dañado.'); return; }
-      var u8 = new Uint8Array(buf);
+    // Los datos van al final del PDF: con muchos deudores las hojas pesan, y no hace falta leerlas
+    f.slice(0, 4).text().then(async function (inicio) {
+      var esPdf = inicio === '%PDF';
+      if (!esPdf && f.size > MAX_RESPALDO) { mostrarToast('El archivo está dañado.'); return; }
+      var u8 = new Uint8Array(await f.slice(Math.max(0, f.size - MAX_RESPALDO)).arrayBuffer());
+      if (esPdf) {
+        try { u8 = sacarDatosDePdf(u8); } catch (e) { mostrarToast('El archivo está dañado.'); return; }
+        if (!u8) { mostrarToast('Ese PDF no trae tus datos. Elige el que dice «Respaldo completo».'); return; }
+      }
       var txt = null;
       if (u8.length >= 2 && u8[0] === 0x1F && u8[1] === 0x8B) {
         try { txt = await descomprimirGzipBytes(u8); } catch (e) { mostrarToast('El archivo está dañado.'); return; }
       } else {
-        var esPdf = u8.length >= 4 && u8[0] === 0x25 && u8[1] === 0x50 && u8[2] === 0x44 && u8[3] === 0x46;
-        mostrarToast(esPdf ? 'Ese es el PDF, solo para leer. Elige el que termina en .micartera.' : 'Este archivo no es un respaldo de Mi Cartera.'); return;
+        mostrarToast('Este archivo no es un respaldo de Mi Cartera.'); return;
       }
       var o = null;
       try {
@@ -6426,7 +6421,7 @@ function renderBienvenida() {
   var beneficios = [
     [ICON.calendario, 'Cuotas y fechas al día', 'Cada deudor con su plan de pago'],
     [ICON.chat, 'WhatsApp y vouchers', 'Cobra y manda comprobantes en un toque'],
-    [ICON.tabla, 'Respaldo por correo', 'Recupera todo si pierdes el teléfono']
+    [ICON.tabla, 'Respaldo', 'Recupera todo si pierdes el teléfono']
   ];
   return '<div class="icono-app-bienvenida"><span style="width:52px;height:52px;display:block;">' + ICON.dolar + '</span></div>' +
     '<div class="bienvenida-tit">Mi Cartera</div>' +
@@ -6470,7 +6465,7 @@ function renderConfigura() {
       '<span class="marca-circ' + (op2 ? ' on' : '') + '">' + (op2 ? ICON.check : '') + '</span></button>' +
     '<div class="enc-paso"><span class="num">2</span><span class="txt">Correo para tus respaldos</span></div>' +
     '<input class="campo-correo' + (configAcceso.errCorreo ? ' error' : '') + '" id="cfgCorreo" type="email" placeholder="tucorreo@gmail.com" value="' + esc(configAcceso.correo) + '" autocomplete="off">' +
-    '<div class="ayuda-campo">Ahí te llega el PDF con todos tus deudores y el archivo para recuperarlos.</div>' +
+    '<div class="ayuda-campo">Opcional. La app de Android lo pone como destinatario cuando envías tu respaldo.</div>' +
     (configAcceso.errCorreo ? '<div class="error-campo">Escribe un correo válido</div>' : '') +
     '<div class="enc-paso"><span class="num">3</span><span class="txt">Alertas de cobro</span></div>' +
     '<div class="tarjeta" style="margin-top:10px;">' +
@@ -6894,7 +6889,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 /* Al tocar el recordatorio: Respaldo encima de Ajustes, y atrás vuelve a Ajustes. Si hay bloqueo, sale primero. */
 function irARespaldo() {
   pila = [{ v: 'pestana', tab: 'ajustes' }];
-  irEn({ v: 'respaldo', correo: seguridad.correo || '', errCorreo: null });
+  irEn({ v: 'respaldo' });
 }
 
 /* ========================= arranque ========================= */
