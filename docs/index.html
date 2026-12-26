@@ -759,7 +759,7 @@ var NB = '\u00A0';
 var HOY = new Date(); HOY.setHours(0, 0, 0, 0);
 function actualizarHoy() {
   var n = new Date(); n.setHours(0, 0, 0, 0);
-  if (n.getTime() !== HOY.getTime()) { HOY = n; if (listo) render(); }
+  if (n.getTime() !== HOY.getTime()) { HOY = n; if (listo) { escribirAgenda(); render(); } }
 }
 var LIM = 100000000; // $ 1.000.000,00 en centavos
 var DIAS_C = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
@@ -1000,6 +1000,7 @@ function guardar(opts) {
   ultimaEscritura = escribirConReintento(json, esperada).then(function () {
     escriturasPendientes--;
     ultimoGuardado = json;
+    escribirAgenda();
     if (canalVentanas) { try { canalVentanas.postMessage(rev); } catch (e) {} }
     return true;
   }, function (e) {
@@ -1080,6 +1081,7 @@ function restaurar(json) {
   whatsappNoPago = !!o.whatsappNoPago;
   if (o.periodoReportes) periodoReportes = o.periodoReportes;
   if (o.alertasCfg) alertasCfg = Object.assign(alertasCfg, o.alertasCfg);
+  if (alertasCfg.sonido === 'Campana clara') alertasCfg.sonido = 'sonido de notificación del teléfono'; // nunca sonó: la web no puede elegirlo
   if (o.respaldoCfg) respaldoCfg = Object.assign(respaldoCfg, o.respaldoCfg);
   if (o.pdfCfg) pdfCfg = Object.assign(pdfCfg, o.pdfCfg);
   if (o.exportarCfg) exportarCfg = Object.assign(exportarCfg, o.exportarCfg);
@@ -1140,7 +1142,7 @@ function pideBloqueo() {
   return false;
 }
 
-var VERSION_APP = '0.12.3'; // la misma de sw.js
+var VERSION_APP = '0.12.4'; // la misma de sw.js
 
 /* --- http: tasas reales (B8) con timeout de 10 s y parseo decimal exacto --- */
 function decimalACentavos(t) {
@@ -1236,7 +1238,114 @@ function permisoAlertas() { return (typeof Notification !== 'undefined') ? Notif
 async function pedirPermisoAlertas() {
   if (typeof Notification === 'undefined') return 'denied';
   salidaExterna = Date.now();
-  try { return await Notification.requestPermission(); } catch (e) { return 'denied'; }
+  var p = 'denied';
+  try { p = await Notification.requestPermission(); } catch (e) {}
+  registrarAvisosDeFondo();
+  return p;
+}
+/* Aviso diario (B11, DECISIONES 40). Una página web no puede poner una alarma: la app deja escritos en disco los
+   avisos de los próximos días y sw.js los publica, a la hora si la app está abierta o cuando el teléfono lo despierte. */
+var DIAS_AGENDA = 45, avisosDeFondo = false, ultimaRevisionAviso = Date.now();
+function listaNombres(filas) {
+  var vistos = {}, n = [];
+  filas.forEach(function (it) { if (!vistos[it.c.id]) { vistos[it.c.id] = true; n.push((it.c.nombre + ' ' + it.c.apellido).trim()); } });
+  var texto = n.length > 3 ? n[0] + ', ' + n[1] + ' y ' + (n.length - 2) + ' más'
+    : n.length > 1 ? n.slice(0, -1).join(', ') + ' y ' + n[n.length - 1] : n[0];
+  return { cuantos: n.length, texto: texto };
+}
+function avisosDeHoy() {
+  var l = listasDeHoyW(), out = { cobros: null, atrasados: null };
+  if (l.hoy.length) {
+    var h = listaNombres(l.hoy);
+    out.cobros = { titulo: 'Hoy toca cobrar a ' + h.cuantos + (h.cuantos === 1 ? ' persona' : ' personas'),
+      texto: h.texto + ' · ' + fmtM(l.hoy.reduce(function (s, it) { return s + cuotaSaldo(objetivoPrestamoW(it.p), it.p); }, 0)) };
+  }
+  if (l.atrasados.length && alertasCfg.atrasados) {
+    var a = listaNombres(l.atrasados);
+    out.atrasados = { titulo: 'Tienes ' + a.cuantos + (a.cuantos === 1 ? ' deudor atrasado' : ' deudores atrasados'),
+      texto: a.texto + ' · ' + fmtM(l.atrasados.reduce(function (s, it) {
+        return s + it.p.cuotas.reduce(function (x, q) { return x + (diasEntre(q.fecha, HOY) > 0 ? cuotaSaldo(q, it.p) : 0); }, 0);
+      }, 0)) };
+  }
+  return out;
+}
+function agendaDeAvisos() {
+  var real = HOY, dias = {};
+  try {
+    for (var i = 0; i < DIAS_AGENDA; i++) {
+      HOY = new Date(real.getFullYear(), real.getMonth(), real.getDate() + i);
+      dias[iso(HOY)] = avisosDeHoy();
+    }
+  } finally { HOY = real; }
+  return { activo: alertasCfg.cobro, minutos: alertasCfg.hora * 60 + alertasCfg.min, silencio: alertasCfg.sonido === 'Sin sonido', dias: dias };
+}
+function escribirAparte(clave, valor) {
+  return new Promise(function (res) {
+    try {
+      var tx = DB.transaction('estado', 'readwrite');
+      tx.objectStore('estado').put(valor, clave);
+      tx.oncomplete = tx.onabort = res;
+    } catch (e) { res(); }
+  });
+}
+/* Va aparte del guardado de los datos: si falla, no estorba, y se vuelve a escribir al abrir la app. */
+function escribirAgenda() { return DB ? escribirAparte('avisos', agendaDeAvisos()) : Promise.resolve(); }
+/* Al cambiar la hora o encender los avisos: hoy si esa hora no ha pasado; si ya pasó, mañana. */
+function reiniciarAvisoDeHoy() {
+  var n = new Date(), paso = n.getHours() * 60 + n.getMinutes() >= alertasCfg.hora * 60 + alertasCfg.min;
+  escribirAparte('avisosHechos', { dia: iso(n), nivel: paso ? 2 : 0 });
+}
+async function pedirASw(mensaje) {
+  if (!navigator.serviceWorker) return false;
+  var reg = await Promise.race([navigator.serviceWorker.ready, new Promise(function (r) { setTimeout(r, 5000); })]);
+  if (!reg || !reg.active) return false;
+  return new Promise(function (res) {
+    var canal = new MessageChannel();
+    canal.port1.onmessage = function (e) { res(e.data === true); };
+    setTimeout(function () { res(false); }, 5000);
+    reg.active.postMessage(mensaje, [canal.port2]);
+  });
+}
+/* Con la app abierta (o sin cerrar del todo): al llegar la hora elegida se publica el aviso del día. */
+function revisarHoraDeAviso() {
+  var ahora = Date.now(), n = new Date();
+  var hora = new Date(n.getFullYear(), n.getMonth(), n.getDate(), alertasCfg.hora, alertasCfg.min).getTime();
+  var llego = ultimaRevisionAviso < hora && ahora >= hora;
+  ultimaRevisionAviso = ahora;
+  if (llego && listo && alertasCfg.cobro) pedirASw({ que: 'avisar' });
+}
+/* Con la app cerrada: el teléfono despierta a sw.js cuando él decide (solo app instalada en Android). */
+async function registrarAvisosDeFondo() {
+  var puede = false;
+  try {
+    var reg = await navigator.serviceWorker.ready;
+    if (reg.periodicSync) {
+      var p = await navigator.permissions.query({ name: 'periodic-background-sync' });
+      if (p.state === 'granted' && permisoAlertas() === 'granted' && alertasCfg.cobro) {
+        await reg.periodicSync.register('avisos', { minInterval: 12 * 3600 * 1000 });
+        puede = true;
+      } else await reg.periodicSync.unregister('avisos');
+    }
+  } catch (e) { puede = false; }
+  if (puede === avisosDeFondo) return;
+  avisosDeFondo = puede;
+  if (listo && !bloqueado && pantallaActual().v === 'alertas') render();
+}
+function desbloquearAlertas() {
+  if (permisoAlertas() === 'default') {
+    pedirPermisoAlertas().then(function (p) { if (p === 'denied') comoPermitirAlertas(); render(); });
+  } else comoPermitirAlertas();
+}
+function comoPermitirAlertas() {
+  abrirDialogo('<h3>Permitir las alertas</h3><p>' + (typeof Notification === 'undefined'
+    ? 'Este navegador solo deja avisar a las apps instaladas. Agrega Mi Cartera a la pantalla de inicio, ábrela desde su ícono y vuelve aquí.'
+    : 'Abre los ajustes del teléfono, entra en Aplicaciones, busca Mi Cartera (o Chrome, si no la instalaste) y enciende Notificaciones.') +
+    '</p><div class="acciones-dialogo"><button class="boton-texto" data-dlg="cancelar">Entendido</button></div>');
+}
+function notaDeAvisos() {
+  if (avisosDeFondo) return 'Con la app abierta, el aviso llega a la hora que elegiste. Con la app cerrada, el teléfono decide cuándo dejarlo pasar: puede llegar a otra hora o faltar algún día. Para ayudar, deja la batería de esta app &quot;sin restricciones&quot; en los ajustes del teléfono.';
+  if (window.matchMedia('(display-mode: standalone)').matches) return 'En este teléfono, los avisos llegan solo mientras la app está abierta. Con la app cerrada no llegan.';
+  return 'Por ahora los avisos llegan solo mientras la app está abierta. Para que puedan llegar con la app cerrada, instálala: en el menú de Chrome toca &quot;Agregar a la pantalla principal&quot; y ábrela desde su ícono.';
 }
 function nombreTasa(tipo) {
   return tipo === 'EURO_BCV' ? 'Euro BCV' : tipo === 'USDT' ? 'USDT' : tipo === 'MANUAL' ? 'Tasa manual' : 'Dólar BCV';
@@ -3071,6 +3180,21 @@ function renderTarjetaTasasHoy() {
 }
 
 /* ========================= Hoy (04) ========================= */
+var ORDEN_ES = new Intl.Collator('es', { sensitivity: 'base' });
+function listasDeHoyW() {
+  var hoy = [], atrasados = [];
+  todosLosPrestamosW().forEach(function (it) {
+    var e = estadoPrestamoW(it.p);
+    if (e === 'HOY') hoy.push(it); else if (e === 'ATRASADO') atrasados.push(it);
+  });
+  function porNombre(a, b) {
+    var cmp = ORDEN_ES.compare(a.c.nombre + ' ' + a.c.apellido, b.c.nombre + ' ' + b.c.apellido);
+    return cmp !== 0 ? cmp : (a.p.numero - b.p.numero);
+  }
+  hoy.sort(porNombre);
+  atrasados.sort(function (a, b) { return (atrasoPrestamoW(b.p) - atrasoPrestamoW(a.p)) || porNombre(a, b); });
+  return { hoy: hoy, atrasados: atrasados };
+}
 function renderHoy() {
   var h = '<div class="cabecera-hoy">' +
     '<div class="cabecera-hoy-top">' +
@@ -3113,17 +3237,7 @@ function renderHoy() {
       '<span class="tarjeta-hoy-sub">' + pagosMes.length + ' ' + (pagosMes.length === 1 ? 'pago' : 'pagos') + '</span>' +
     '</div></div>';
 
-  var filasHoy = todosActivosP.filter(function (it) { return estadoPrestamoW(it.p) === 'HOY'; }).sort(function (a, b) {
-    var cmp = (a.c.nombre + ' ' + a.c.apellido).localeCompare(b.c.nombre + ' ' + b.c.apellido, 'es', { sensitivity: 'base' });
-    return cmp !== 0 ? cmp : (a.p.numero - b.p.numero);
-  });
-  var filasAtr = todosActivosP.filter(function (it) { return estadoPrestamoW(it.p) === 'ATRASADO'; }).sort(function (a, b) {
-    var da = atrasoPrestamoW(b.p) - atrasoPrestamoW(a.p);
-    if (da !== 0) return da;
-    var cmp = (a.c.nombre + ' ' + a.c.apellido).localeCompare(b.c.nombre + ' ' + b.c.apellido, 'es', { sensitivity: 'base' });
-    return cmp !== 0 ? cmp : (a.p.numero - b.p.numero);
-  });
-
+  var listas = listasDeHoyW(), filasHoy = listas.hoy, filasAtr = listas.atrasados;
   var totHoy = filasHoy.reduce(function (s, it) { return s + cuotaSaldo(objetivoPrestamoW(it.p), it.p); }, 0);
   var totHoyBs = 0;
   filasHoy.forEach(function (it) {
@@ -3707,6 +3821,7 @@ function renderAjustes() {
 function renderAlertas() {
   var des = !alertasCfg.cobro;
   return '<div class="encabezado-interno"><button class="volver" data-act="atras" aria-label="Volver">' + ICON.back + '</button>Alertas y sonido</div>' +
+    (permisoAlertas() === 'granted' ? '' : '<button class="aviso-ambar-hoy" data-act="al-permitir">' + ICON.alertaTri + '<span>Las alertas están bloqueadas. Toca para permitirlas.</span></button>') +
     '<div class="tarjeta" style="padding:0;margin-top:14px;">' +
       '<button type="button" class="fila-alerta" data-act="al-cobro" role="switch" aria-checked="' + alertasCfg.cobro + '">' +
         '<span style="font-size:15px;font-weight:700;">Avisarme los días de cobro</span>' +
@@ -3723,7 +3838,7 @@ function renderAlertas() {
       '<span class="ico">' + ICON.sound + '</span>' +
       '<span class="txt"><div class="tit">Elegir el sonido</div><div class="sub">Ahora: ' + esc(alertasCfg.sonido) + '</div></span>' +
       '<span style="color:#0F5A3C;">' + ICON.next + '</span></button>' +
-    '<div class="ayuda-campo">Se abre la lista de sonidos de tu teléfono. Escoge el que quieras, igual que en WhatsApp o Telegram.</div>' +
+    '<div class="ayuda-campo">Para poner otro sonido, abre los ajustes del teléfono: Aplicaciones, Mi Cartera, Notificaciones.</div>' +
     '<div class="seccion">ASÍ TE LLEGAN</div>' +
     '<div class="tarjeta-aviso-prev"><span class="app-ico">$</span><div class="body"><div class="top"><span>Mi Cartera</span><span>' + esc(sinCortes('8:00 a. m.')) + '</span></div>' +
       '<div class="tit">Hoy toca cobrar a 3 personas</div><div class="sub">' + esc(sinCortes('Ana Gómez, José Rodríguez y María Pérez · $ 120,00')) + '</div></div></div>' +
@@ -3731,7 +3846,7 @@ function renderAlertas() {
       '<div class="tit">Tienes 2 deudores atrasados</div><div class="sub">' + esc(sinCortes('Luis Torres y Carmen Silva · $ 90,00')) + '</div></div></div>' +
     '<button type="button" class="btn-borde-gris" style="margin-top:16px;min-height:52px;" data-act="al-probar">' + ICON.bell + '<span>Probar la alerta ahora</span></button>' +
     '<div class="aviso-ambar" style="margin-top:16px;"><div style="font-weight:800;margin-bottom:4px;">Para que lleguen a tiempo</div>' +
-      'Deja la batería de esta app &quot;sin restricciones&quot; en los ajustes del teléfono. Si no, Android puede retrasar los avisos.</div>';
+      notaDeAvisos() + '</div>';
 }
 
 function renderTasas() {
@@ -4676,7 +4791,8 @@ document.getElementById('app').addEventListener('click', function (e) {
   }
   else if (a === 'ir-tasas') irEn({ v: 'tasas' });
   else if (a === 'ir-alertas') irEn({ v: 'alertas' });
-  else if (a === 'al-cobro') { alertasCfg.cobro = !alertasCfg.cobro; guardar(); render(); }
+  else if (a === 'al-cobro') { alertasCfg.cobro = !alertasCfg.cobro; if (alertasCfg.cobro) reiniciarAvisoDeHoy(); guardar(); registrarAvisosDeFondo(); render(); }
+  else if (a === 'al-permitir') desbloquearAlertas();
   else if (a === 'al-atr' && alertasCfg.cobro) { alertasCfg.atrasados = !alertasCfg.atrasados; guardar(); render(); }
   else if (a === 'al-hora' && alertasCfg.cobro) {
     var vHora = pad2(alertasCfg.hora) + ':' + pad2(alertasCfg.min);
@@ -4684,22 +4800,13 @@ document.getElementById('app').addEventListener('click', function (e) {
       '<div class="acciones-dialogo"><button class="boton-texto secundario" data-dlg="cancelar">Cancelar</button>' +
       '<button class="boton-texto" data-dlg="guardar-hora">Aceptar</button></div>');
   } else if (a === 'al-sonido') {
-    var sonidos = ['sonido de notificación del teléfono', 'Campana clara', 'Sin sonido'];
+    var sonidos = ['sonido de notificación del teléfono', 'Sin sonido'];
     abrirDialogo('<h3>Elegir el sonido</h3><div style="display:flex;flex-direction:column;gap:6px;">' +
       sonidos.map(function (nomS) {
         return '<button class="boton-texto" style="text-align:left;" data-dlg="set-sonido" data-s="' + esc(nomS) + '">' + esc(nomS) + (alertasCfg.sonido === nomS ? ' ✓' : '') + '</button>';
       }).join('') + '</div><div class="acciones-dialogo"><button class="boton-texto secundario" data-dlg="cancelar">Cancelar</button></div>');
   } else if (a === 'al-probar') {
-    var activosP = clientes.filter(function (cl) { var es = estadoDe(cl); return es !== 'TERMINADO' && es !== 'PERDIDO'; });
-    var hoyP = activosP.filter(function (cl) { return estadoDe(cl) === 'HOY'; });
-    var atrP = activosP.filter(function (cl) { return estadoDe(cl) === 'ATRASADO'; });
-    var txtP = hoyP.length
-      ? ('Hoy toca cobrar a ' + hoyP.length + ' ' + (hoyP.length === 1 ? 'persona' : 'personas') + ' · ' + fmtM(hoyP.reduce(function (ac, cl) { return ac + cuotaSaldo(objetivoDe(cl), cl.prestamo); }, 0)))
-      : 'Así te llegarán los avisos de cobro · Hoy no le toca pagar a nadie.';
-    if (alertasCfg.cobro && alertasCfg.atrasados && atrP.length) {
-      txtP += ' | Tienes ' + atrP.length + (atrP.length === 1 ? ' deudor atrasado' : ' deudores atrasados') + ' · ' + fmtM(atrP.reduce(function (ac, cl) { return ac + atrasadoTotalDe(cl); }, 0));
-    }
-    probarAlertaReal(txtP);
+    probarAlertaReal();
   }
   else if (a === 'ir-mensajes') irEn({ v: 'mensajes', rec: plantillasWa.recordatorio, atr: plantillasWa.atraso, bla: plantillasWa.enBlanco, ultimoCampo: 'msgRec' });
   else if (a === 'ir-manual') irEn({ v: 'tasa-manual', txt: tasas.manual != null ? fmtNum(tasas.manual) : '', todas: false, err: null });
@@ -5002,6 +5109,7 @@ document.getElementById('app').addEventListener('click', function (e) {
     if (inpH && /^\d{2}:\d{2}$/.test(inpH.value)) {
       var pts = inpH.value.split(':');
       alertasCfg.hora = +pts[0]; alertasCfg.min = +pts[1];
+      reiniciarAvisoDeHoy();
     }
     guardar(); cerrarDialogo(); render();
   } else if (d === 'set-sonido') {
@@ -5761,16 +5869,12 @@ async function aplicarRespaldoPendiente() {
   }
   mostrarToast(n === 1 ? 'Listo, se recuperó 1 cliente.' : ('Listo, se recuperaron ' + n + ' clientes.'));
 }
-function probarAlertaReal(txtP) {
-  if (typeof Notification === 'undefined') { mostrarToast('Aviso de prueba: ' + txtP); return; }
-  if (Notification.permission === 'granted') {
-    new Notification('Mi Cartera', { body: txtP, tag: 'mi-cartera-prueba' });
-    return;
-  }
-  pedirPermisoAlertas().then(function (p) {
-    if (p === 'granted') new Notification('Mi Cartera', { body: txtP, tag: 'mi-cartera-prueba' });
-    else mostrarToast('Las alertas están bloqueadas. Toca para permitirlas en los ajustes del navegador.');
-  });
+async function probarAlertaReal() {
+  if (permisoAlertas() !== 'granted') { desbloquearAlertas(); return; }
+  var av = avisosDeHoy();
+  if (!av.cobros) av.cobros = { titulo: 'Así te llegarán los avisos de cobro', texto: 'Hoy no le toca pagar a nadie.' };
+  if (!alertasCfg.cobro) av.atrasados = null;
+  if (!await pedirASw({ que: 'probar', avisos: av, silencio: alertasCfg.sonido === 'Sin sonido' })) mostrarToast('No se pudo mostrar el aviso. Cierra la app, ábrela e inténtalo de nuevo.');
 }
 
 /* --- componentes de clave (B12 / 03 / 18) --- */
@@ -6402,7 +6506,8 @@ function registrarOculto() { if (!ocultoEn) ocultoEn = Date.now(); }
 window.addEventListener('pagehide', registrarOculto);
 document.addEventListener('visibilitychange', function () {
   if (document.visibilityState === 'hidden') { registrarOculto(); return; }
-  actualizarHoy(); ponerseAlDia();
+  actualizarHoy(); ponerseAlDia(); revisarHoraDeAviso(); registrarAvisosDeFondo();
+  if (listo && !bloqueado && pantallaActual().v === 'alertas') render();
   var salio = ocultoEn; ocultoEn = 0;
   var ext = salidaExterna; salidaExterna = 0;
   if (!listo || bloqueado || !seguridad.bienvenidaTerminada || !pideBloqueo()) return;
@@ -6414,6 +6519,7 @@ document.addEventListener('visibilitychange', function () {
   }
 });
 setInterval(actualizarHoy, 60000);
+setInterval(revisarHoraDeAviso, 15000);
 var pullY = null;
 elPantalla.addEventListener('touchstart', function (e) {
   var s = pantallaActual();
@@ -6426,6 +6532,11 @@ elPantalla.addEventListener('touchend', function (e) {
 }, { passive: true });
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  navigator.serviceWorker.addEventListener('message', function (e) {
+    if (!e.data || e.data.que !== 'ir-hoy' || !listo || !seguridad.bienvenidaTerminada) return;
+    cerrarHoja(true); cerrarDialogo(true);
+    pila = [{ v: 'pestana', tab: 'hoy' }]; render();
+  });
 }
 
 /* ========================= arranque ========================= */
@@ -6460,6 +6571,8 @@ render();
   listo = true;
   if (corregidos) guardar();
   render();
+  escribirAgenda();
+  if (navigator.serviceWorker) registrarAvisosDeFondo();
   descargarTasas(false);
 })();
 </script>
