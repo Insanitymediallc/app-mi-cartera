@@ -1,5 +1,5 @@
-/* Service Worker de Mi Cartera (vitrina v0.14.0): offline real del shell y assets. */
-var CACHE = 'mi-cartera-v0.14.0';
+/* Service Worker de Mi Cartera (vitrina v0.15.0): offline real del shell y assets. */
+var CACHE = 'mi-cartera-v0.15.0';
 var SHELL = ['./', './index.html', './manifest.webmanifest',
   './assets/inter_regular.otf', './assets/inter_medium.otf', './assets/inter_semibold.otf',
   './assets/inter_bold.otf', './assets/inter_extrabold.otf', './assets/icono-a.svg',
