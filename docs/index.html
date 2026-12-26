@@ -7302,7 +7302,7 @@ var VOZ_VOCABULARIO = vozPalabras([
   'informes rodar pestana quiere quieren quisiera reciba reciban pide piden pidio necesita necesitan suene sabra parece creo pienso mensualidad semanalidad razon quedado quedada demora demorando demorado tardando tarda tardado paz salvo devolver devuelva devolvera totalidad acorde acordamos acordado semanales quincenales mensuales diarios suele suelen record atrasa endeudado endeudada endeudados endeudadas moneda nacional carga cargan produjo puros puro puritos leer leas lee marca suprime suprimir arregla arreglar arreglame saca remite remitele remitir mandaselo mandasela metete farmacia fiarle fiar sin uso usar usa usas usarte utilizar realizados realizado cumplir relacion respecto acerca parte vez veces cosa cosas caso manera forma medio mitad resto restante cuestion tema esperar espera esperan esperando esperado calculas supuestamente supone falte faltando ademas aparte incluyendo juntos juntas llevamos vamos pudo quiso promedio diferencia'
 ].join(' '));
 
-var VOZ_N = '(\\d+|un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|doce|quince|veinte|treinta|noventa)';
+var VOZ_N = '(\\d{1,4}|un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|doce|quince|veinte|treinta|noventa)';
 var VOZ_MESES = 'enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split(' ');
 var VOZ_DIAS = 'lunes martes miercoles jueves viernes sabado domingo'.split(' ');
 var VOZ_UNIDAD = { semana: 'SEMANA', quincena: 'QUINCENA', mes: 'MES', ano: 'ANO' };
@@ -7324,7 +7324,7 @@ function vozLeerPeriodo(t, i, conocidas) {
   if (r('(antes que|antes de que|hasta que) (se )?(acabe|termine|cierre|finalice) ((el|la|este|esta) )?(semana|mes|ano)')) return da('RESTO_' + uni());
   if (/^(aqui|hoy|ahora|ahorita)$/.test(antes) ? r('(a|al|hasta el|hasta)') : r('(hasta el|hasta|antes de|antes del|de aqui a|de aqui al)')) {
     var tras = i + m[0].trim().split(' ').length, dias = /^(\S+) dias? /.exec(t.slice(tras, tras + 3).map(function (p) { return p.n; }).join(' ') + ' ');
-    if (dias && cant(dias[1])) return { p: '+' + cant(dias[1]), sig: tras + 2 };
+    if (dias && cant(dias[1]) > 0 && cant(dias[1]) < 10000) return { p: '+' + cant(dias[1]), sig: tras + 2 };
     var fijo = vozLeerPeriodo([{ n: 'el' }].concat(t.slice(tras)), 1, conocidas);
     if (fijo && /^[DF]\d/.test(fijo.p)) return { p: fijo.p === 'D7' ? 'RESTO_SEMANA' : 'H' + fijo.p.replace(/[+]$/, ''), sig: tras + fijo.sig - 1 };
   }
